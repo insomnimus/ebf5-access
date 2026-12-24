@@ -52,6 +52,7 @@ class DevHostTest(unittest.TestCase):
         self.assertEqual(request("speech", since=page["next"])["lines"], [])
         self.assertRaises(RuntimeError, request, "input", action="unknown")
         self.check_options()
+        self.check_languages()
         request("key", code=35)
         request("key", code=13)
         self.assertEqual(wait("title")["focused"], 3)
@@ -120,6 +121,53 @@ class DevHostTest(unittest.TestCase):
             key(code, fine)
         self.assertEqual(feedback(cursor), [f"{start + step*n}%" for n in (5, 6, 5, 0)])
         self.assertEqual(wait("options")["items"], items)
+
+    def check_languages(self):
+        def action(name):
+            return request("input", action="ui." + name)
+
+        options = action("last")
+        action("up")
+        total = len(options["items"])
+        current = total - 1
+        # Walk the picker in display order, then restore English.
+        expected = [
+            ("spa", "selector", f"{current} de {total}"),
+            ("por", "seletor", f"{current} de {total}"),
+            ("fre", "sélecteur", f"{current} sur {total}"),
+            ("ger", "Auswahlliste", f"{current} von {total}"),
+            ("pol", "lista wyboru", f"{current} z {total}"),
+            ("rus", "список выбора", f"{current} из {total}"),
+            ("chs", "选择器", f"第{current}项，共{total}项"),
+            ("cht", "選擇器", f"第{current}項，共{total}項"),
+            ("vie", "danh sách lựa chọn", f"{current} trên {total}"),
+            ("kor", "선택 목록", f"총 {total}개 중 {current}번째"),
+            ("jap", "選択リスト", f"全{total}件中{current}件目"),
+            ("eng", "picker", f"{current} of {total}"),
+        ]
+        for code, role, position in expected:
+            action("activate")
+            choices = action("first" if code == "eng" else "down")
+            choice = choices["items"][choices["focused"]]
+            self.assertEqual(choice["id"], code)
+            cursor = request("speech")["next"]
+            action("activate")
+            view = wait("options")
+            item = view["items"][view["focused"]]
+            self.assertEqual(item["id"], "language")
+            line, = request("speech", since=cursor)["lines"]
+            self.assertEqual(line["text"], f"{item['label']} {role} {choice['label']}, {position}")
+            self.assertTrue(line["interrupt"])
+            if code == "spa":
+                action("first")
+                action("down")
+                cursor = request("speech")["next"]
+                action("activate")
+                action("activate")
+                lines = request("speech", since=cursor)["lines"]
+                self.assertCountEqual([line["text"] for line in lines], ["Marcada", "Desmarcada"])
+                action("last")
+                action("up")
 
     def test_silent_queue(self):
         if request("status")["speech"] != "capture":

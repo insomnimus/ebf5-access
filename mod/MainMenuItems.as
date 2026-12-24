@@ -7,7 +7,11 @@ package {
 
     // Build one ordered list for speech, keyboard input and the dev inspector.
     public class MainMenuItems {
-        public function MainMenuItems() {}
+        private var locale:Localization;
+
+        public function MainMenuItems(localization:Localization) {
+            locale = localization;
+        }
 
         private static const LANGUAGES:Array = ["English", "Español", "Português", "Français",
             "Deutsch", "Polski", "Русский", "简体中文", "繁體中文", "Tiếng Việt", "한국어", "日本語"];
@@ -25,8 +29,8 @@ package {
             return t && t.visible ? t.text.replace(/\s+/g, " ").replace(/^ | $/g, "") : "";
         }
 
-        private static function checked(tick:MovieClip):String {
-            return tick.currentLabel == "on" ? "Checked" : "Unchecked";
+        private function checked(tick:MovieClip):String {
+            return locale.text(tick.currentLabel == "on" ? "checked" : "unchecked");
         }
 
         private function add(id:String, label:String, target:DisplayObject = null, role:String = "text", value:String = ""):void {
@@ -49,7 +53,7 @@ package {
             if (page == "intro") {
                 // The intro's full-screen mouse target is transparent.
                 var skip:DisplayObject = menu.getChildByName("skip");
-                if (skip && skip.hasEventListener(MouseEvent.MOUSE_DOWN)) add("skip", "Skip intro", skip, "button");
+                if (skip && skip.hasEventListener(MouseEvent.MOUSE_DOWN)) add("skip", locale.text("skipIntro"), skip, "button");
                 return;
             }
             if (page == "language" || page == "title") {
@@ -63,7 +67,7 @@ package {
             if (page == "medals" && menu.icons) {
                 for each (var icon:MovieClip in menu.icons) {
                     var medal:Object = icon.data;
-                    add("medal." + medal.SID, medal.name + (medal.unlocked ? ", unlocked. " : ", locked. ") + medal.desc,
+                    add("medal." + medal.SID, medal.name + ", " + locale.text(medal.unlocked ? "unlocked" : "locked") + ". " + medal.desc,
                         medal.unlocked ? icon : null);
                 }
             }
@@ -85,7 +89,7 @@ package {
 
         // A picker keeps the real game buttons as targets, but only clicks on confirmation.
         private function picker(panel:MovieClip, id:String, heading:int, names:Array, first:int = 0):void {
-            var choices:MainMenuItems = new MainMenuItems();
+            var choices:MainMenuItems = new MainMenuItems(locale);
             choices.screen = "picker." + id;
             choices.back = "cancel";
             var value:String = "";
@@ -99,7 +103,11 @@ package {
                 }
             }
             pickers[id] = choices;
-            add(id, field(panel, "tx" + heading).replace(/:$/, ""), null, "picker", value);
+            add(id, headingText(panel, heading), null, "picker", value);
+        }
+
+        private static function headingText(panel:MovieClip, number:int):String {
+            return field(panel, "tx" + number).replace(/\s*[:：]$/, "");
         }
 
         private function options(panel:MovieClip):void {
@@ -108,8 +116,8 @@ package {
             option(panel, "background", 5, 2);
             option(panel, "speed", 25);
             option(panel, "fullscreen", 20);
-            add("music", field(panel, "tx4").replace(/:$/, ""), null, "slider", field(panel, "text1"));
-            add("sound", field(panel, "tx5").replace(/:$/, ""), null, "slider", field(panel, "text2"));
+            add("music", headingText(panel, 4), null, "slider", field(panel, "text1"));
+            add("sound", headingText(panel, 5), null, "slider", field(panel, "text2"));
             var filters:Array = ["tips", "blood", "flashes", "cleavage", "mature"];
             for (var i:int = 0; i < filters.length; i++) option(panel, filters[i], 7 + i, 6);
             option(panel, "shake", 24, 6);

@@ -4,6 +4,8 @@ EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a
 
 ## Menu controls
 
+Speech follows the game's language across all 12 supported languages. The mod uses game labels and translates control roles, states and menu positions. Language names appear in their own language. Changing the game language leaves the screen reader's voice settings alone.
+
 All menus use one vertical list, including grids. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
 
 | Key | Action |
@@ -24,6 +26,7 @@ In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or lang
 | [mod/AccessMod.as](mod/AccessMod.as) | Reloadable ActionScript 3 entry point. Attaches and removes listeners, handles keyboard events and exposes game state and the display tree. |
 | [mod/MenuDriver.as](mod/MenuDriver.as) | Builds the menu model shared by keyboard navigation, speech and the development client's `gui` and `input` commands. |
 | [mod/MainMenuItems.as](mod/MainMenuItems.as) | Maps each main menu screen to rows of labels and game controls. |
+| [mod/Localization.as](mod/Localization.as) | Mod speech translations and position templates keyed by the game's language constants, with English fallback. |
 | [dev/host/Host.as](dev/host/Host.as) | Persistent Adobe AIR host. Loads the game once, swaps mod generations, records diagnostics and captures screenshots. |
 | [dev/host/ControlServer.as](dev/host/ControlServer.as) | Loopback TCP server for the running development game. |
 | [dev/host/Speech.as](dev/host/Speech.as) | Captures announcement requests and manages the native speech helper across mod reloads. |

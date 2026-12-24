@@ -24,6 +24,8 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 ## Driving the mod
 
+The smoke test also cycles through all 12 languages in Options and returns to English. It checks localized speech and focus restoration after each confirmation.
+
 For silent automation use `start -CaptureOnly`. For real speech, build with `./speech/build.ps1` first and omit `-CaptureOnly`. The launcher stages the executable and DLLs. The host starts the helper on the first announcement and keeps it across reloads. Restart the host after rebuilding Rust.
 
 ```powershell

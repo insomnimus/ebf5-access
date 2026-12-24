@@ -8,6 +8,8 @@ package {
         private var game:MovieClip;
         private var domain:ApplicationDomain;
         private var speak:Function;
+        private var options:Object;
+        private var locale:Localization;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
@@ -22,6 +24,8 @@ package {
             game = root;
             domain = gameDomain;
             speak = announce;
+            options = domain.getDefinition("Options");
+            locale = new Localization(options);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -41,10 +45,11 @@ package {
                 break;
             }
             var changed:Boolean = current != panel || screen != page;
-            if (!changed && !refresh && (index >= 0 || !current) &&
+            var languageChanged:Boolean = locale.selectLanguage(options.language);
+            if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
-            var next:MainMenuItems = new MainMenuItems();
+            var next:MainMenuItems = new MainMenuItems(locale);
             next.build(current, screen);
             if (changed || !next.pickers[picker]) picker = null;
             if (picker) next = next.pickers[picker];
@@ -59,17 +64,17 @@ package {
             for (i = 0; i < list.items.length; i++) {
                 if (list.items[i].id == wanted) index = i;
             }
-            if (index >= 0 && (changed || oldId != list.items[index].id)) announce();
+            if (index >= 0 && (languageChanged || changed || oldId != list.items[index].id)) announce();
         }
 
         private function announce():void {
             var item:Object = list.items[index];
             var text:String = item.label;
             var hasRole:Boolean = item.role != "text" && item.role != "choice";
-            if (hasRole) text += " " + item.role;
+            if (hasRole) text += " " + locale.text(item.role);
             if (item.value) text += " " + item.value;
             var separator:String = hasRole && !item.value ? " " : ", ";
-            speak(text + separator + (index + 1) + " of " + list.items.length, true);
+            speak(text + separator + locale.position(index, list.items.length), true);
         }
 
         private function actions():Array {
@@ -89,7 +94,6 @@ package {
 
         private function volume(id:String, delta:int):void {
             // The original slider samples mouseX even for synthetic events.
-            var options:Object = domain.getDefinition("Options");
             if (delta) options[id] = Math.max(0, Math.min(100, options[id] + delta));
             else if (id == "music") options.toggleMusic();
             else options.toggleSound();

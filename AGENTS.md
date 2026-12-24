@@ -112,6 +112,15 @@ Python automation can import `request` and `wait` from `dev/client.py`.
 - This ensures announcements are observable through the dev server.
 - Default to interrupting speech. Queue only when explicitly requested.
 
+# Localization
+- Support all 12 game languages. Follow Options.language at runtime,
+  including changes made with the mouse and after hot reloads.
+- Reuse localized game labels and content. Put all mod-authored player
+  text in mod/Localization.as and supply every translation with each new key.
+- Use complete templates for phrases whose word order varies by language.
+  Keep action IDs, role IDs and diagnostic output stable across languages.
+- Test language changes and localized speech through the dev server.
+
 # Menu interaction
 - Flatten every menu and grid into one vertical list. Up and Down move
   one item. Home and End go to the first and last item. Left and Right
