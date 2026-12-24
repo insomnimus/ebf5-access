@@ -219,6 +219,109 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(state["player"], start["player"])
         self.assertEqual(state["errors"], start["errors"])
 
+    def test_items(self):
+        initial = wait("overworld")
+        start = request("state")
+        changes = start["cues"]["tabChange"]
+
+        def key(code, ctrl=False, shift=False):
+            cursor = request("speech")["next"]
+            self.assertEqual(request("key", code=code, ctrl=ctrl, shift=shift)["leaked"], [])
+            line, = request("speech", since=cursor)["lines"]
+            self.assertTrue(line["interrupt"])
+            return line["text"]
+
+        self.assertEqual(key(40, True), "No buffer")
+        self.assertTrue(key(73, True).startswith("Food, tab 1 of 4"))
+        self.assertEqual(request("state")["cues"]["tabChange"], changes)
+        for code, shift, tab in [(9, True, 4), (9, False, 1), (50, False, 2), (51, False, 3),
+                                 (52, False, 4), (49, False, 1)]:
+            label = ["Food", "Steroids", "Crafting", "Key"][tab - 1]
+            self.assertTrue(key(code, True, shift).startswith(f"{label}, tab {tab} of 4"))
+            view = wait("overworld.items")
+            self.assertEqual((view["tab"], view["focused"]), (tab, -1))
+            self.assertEqual(key(37, True), "No buffer")
+            changes += 1
+            self.assertEqual(request("state")["cues"]["tabChange"], changes)
+            rows = view["items"]
+            for arrow, action in [(37, "ui.left"), (39, "ui.right")]:
+                self.assertNotIn(action, view["actions"])
+                request("key", code=arrow)
+                self.assertEqual(request("gui")["focused"], -1)
+            if rows:
+                for i in range(min(len(rows), 4)):
+                    self.assertTrue(key(40).endswith(f", {i + 1} of {len(rows)}"))
+                for i in reversed(range(min(len(rows), 4) - 1)):
+                    self.assertTrue(key(38).endswith(f", {i + 1} of {len(rows)}"))
+                key(48 + tab, True)
+            if tab == 4:
+                self.assertEqual(len(rows), 65)
+                owned = sum(not row.get("missing") for row in rows)
+                self.assertEqual([bool(row.get("missing")) for row in rows],
+                                 [False] * owned + [True] * (65 - owned))
+                self.assertEqual(key(52, True), f"Key, tab 4 of 4, {65 - owned} missing")
+                if owned < len(rows):
+                    self.assertEqual(key(35), "Missing key item, 65 of 65")
+                    self.assertEqual(key(40, True), "No buffer")
+                key(52, True)
+                if not owned:
+                    continue
+            if view["items"]:
+                first = view["items"][0]
+                usable = ", usable" if first["usable"] else ""
+                self.assertEqual(key(40), f"{first['label']} {first['value']}{usable}, 1 of {len(view['items'])}")
+                description = key(40, True)
+                self.assertNotEqual(description, "No buffer")
+                cursor = request("speech")["next"]
+                request("input", action="buffer.down")
+                prices = request("speech", since=cursor)["lines"]
+                if tab in (2, 4):
+                    self.assertEqual(prices, [])
+                elif prices:
+                    price, = prices
+                    self.assertTrue(price["text"].startswith("Sell "))
+                    self.assertNotIn("Buy", price["text"])
+                self.assertEqual(key(39, True), "Details")
+                if len(view["items"]) > 1:
+                    key(35)
+                    key(36)
+                    self.assertEqual(key(40, True), description)
+                if tab == 1 and any(row["id"] == "bru" for row in view["items"]):
+                    brew = next(i for i, row in enumerate(view["items"]) if row["id"] == "bru")
+                    for _ in range(brew):
+                        request("input", action="ui.next")
+                    self.assertFalse(view["items"][brew]["usable"])
+                    self.assertEqual(key(13), "Can't use Iron Brew. Only usable in battle")
+                    request("input", action="ui.first")
+                if first["usable"]:
+                    key(13)
+                    self.assertEqual(wait("overworld.items.target")["focused"], 0)
+                    self.assertEqual(key(38, True), "No buffer")
+                    key(27)
+                    self.assertEqual(request("gui")["focused"], 0)
+        key(49, True)
+        self.assertEqual(request("state")["cues"]["tabChange"], changes)
+        request("key", code=27)
+        self.assertEqual(request("gui"), initial)
+        self.assertEqual(request("state")["errors"], start["errors"])
+
+    def test_stats(self):
+        initial = wait("overworld")
+        selector = request("input", action="overworld.stats")
+        request("key", code=35)
+        last = request("gui")
+        request("key", code=13)
+        view = wait("overworld.stats.details")
+        rows = view["items"]
+        self.assertEqual(rows[0]["label"], selector["items"][-1]["label"])
+        self.assertEqual(len(rows), 32)
+        self.assertTrue(all(i["role"] == "text" and i["value"] for i in rows))
+        self.assertIn("Base x Equips", rows[3]["value"])
+        self.assertTrue(all(i["value"].endswith("%") for i in rows[10:]))
+        self.assertEqual(request("input", action="ui.last")["focused"], len(rows) - 1)
+        self.assertEqual(request("input", action="ui.back"), last)
+        self.assertEqual(request("input", action="ui.back"), initial)
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -232,14 +335,21 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.assertEqual(key["leaked"], [])
             view = request("gui")
             self.assertEqual(view["screen"], action)
-            self.assertEqual(view["items"][0]["label"], name)
-            self.assertEqual(view["actions"], ["mod.open", "ui.back"])
+            expected = name
+            if name == "Items":
+                self.assertEqual(view["tab"], 1)
+                expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
+            elif name == "Stats":
+                expected = f"Stats, {view['items'][0]['label']}, 1 of {len(view['items'])}"
+            else:
+                self.assertEqual(view["items"][0]["label"], name)
+                self.assertEqual([a for a in view["actions"] if not a.startswith("buffer.")], ["mod.open", "ui.back"])
             self.assertEqual(request("key", code=87)["leaked"], [])
             self.assertEqual(request("gui"), view)
             self.assertEqual(request("key", code=27)["leaked"], [])
             self.assertEqual(request("gui"), initial)
             line, = request("speech", since=cursor)["lines"]
-            self.assertEqual(line["text"], name)
+            self.assertEqual(line["text"], expected)
             self.assertTrue(line["interrupt"])
             state = request("state")
             cues["menuOpen"] += 1

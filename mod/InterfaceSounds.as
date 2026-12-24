@@ -8,11 +8,11 @@ package {
     public class InterfaceSounds {
         private var options:Object;
         private var samples:Object = {
-            menuOpen:new MenuOpen(), menuClose:new MenuClose(), selection:new MenuSelection(),
+            tabChange:new TabChange(), menuOpen:new MenuOpen(), menuClose:new MenuClose(), selection:new MenuSelection(),
             dialogueBegin:new DialogueBegin(), dialogueEnd:new DialogueEnd()
         };
         private var channels:Object = {};
-        public var counts:Object = {menuOpen:0, menuClose:0, selection:0, dialogueBegin:0, dialogueEnd:0};
+        public var counts:Object = {tabChange:0, menuOpen:0, menuClose:0, selection:0, dialogueBegin:0, dialogueEnd:0};
 
         public function InterfaceSounds(settings:Object) {
             options = settings;
@@ -26,7 +26,7 @@ package {
             var page:String = hud.currentMenu || "";
             switch (page) {
                 case "items":
-                    if (hud.itemMenu.visible) return "items/" + hud.itemMenu.currentFrame;
+                    if (hud.cursor && hud.selectedItem) return "items/target";
                     break;
                 case "forge":
                     if (hud.forgeMenu2.visible) return "forge/list/detail";

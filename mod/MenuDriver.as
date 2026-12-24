@@ -17,6 +17,7 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         private var world:Overworld;
+        private var buffers:Buffers;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
@@ -39,7 +40,8 @@ package {
             dialogue = new Dialogue(domain, locale, speak);
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
-            world = new Overworld(locale, speak, footsteps, cursor, scanner);
+            buffers = new Buffers(locale, speak);
+            world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -155,6 +157,13 @@ package {
         }
 
         public function inspect():Object {
+            var view:Object = currentView();
+            if (view.screen != "mod.capture" && view.screen != "mod.confirm")
+                view.actions = view.actions.concat(Buffers.ACTIONS);
+            return view;
+        }
+
+        private function currentView():Object {
             update(true);
             if (overlay.active) return overlay.inspect();
             if (world.active) return world.inspect();
@@ -191,14 +200,19 @@ package {
             var modal:Boolean = overlay.active;
             var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
-            if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
+            if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
             return modal || mode == "dialogues" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.interact" || (world.active && world.mode == "menus");
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(true);
+            if (Buffers.ACTIONS.indexOf(action) >= 0) {
+                buffers.input(action);
+                return keyboard ? null : inspect();
+            }
             if (overlay.active || action == KeyBindings.OPEN) {
+                buffers.clear();
                 var depth:int = overlay.depth;
                 var focus:int = overlay.focus;
                 overlay.input(action);

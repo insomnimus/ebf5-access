@@ -4,6 +4,17 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "missingKey":"Missing key item", "missingCount":"{0} missing",
+                "battleOnly":"Only usable in battle", "absentTarget":"{0} is not in the party",
+                "forgeMaterial":"Use this material in the Forge", "keyUse":"Key items cannot be used from this menu",
+                "fullHP":"HP is already full", "aliveTarget":"The target is already alive",
+                "fullLimit":"The limit bar is already full", "noCooldown":"No skills are on cooldown",
+                "fullHPNoCooldown":"HP is full and no skills are on cooldown",
+                "buffer.previous":"Previous buffer", "buffer.next":"Next buffer", "buffer.up":"Previous line in buffer",
+                "buffer.down":"Next line in buffer", "noBuffer":"No buffer", "tabs":"Tabs",
+                "tab.next":"Next tab", "tab.previous":"Previous tab", "focusTab":"Focus tab {0}",
+                "tabLabel":"{0}, tab {1}", "details":"Details", "usableItem":"{0}, usable",
+                "allAllies":"All allies", "cantUse":"Can't use {0}", "usedItem":"Used {0} on {1}",
                 "mattConsole":"Game console", "mattPC":"Computer",
                 "scanner":"Scanner", "scanner.nextCategory":"Next scanner category",
                 "scanner.previousCategory":"Previous scanner category", "scanner.next":"Next item in category",
@@ -67,6 +78,17 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "missingKey":"Objeto clave faltante", "missingCount":"Faltan {0}",
+                "battleOnly":"Solo se puede usar en combate", "absentTarget":"{0} no está en el grupo",
+                "forgeMaterial":"Usa este material en la forja", "keyUse":"Los objetos clave no se pueden usar desde este menú",
+                "fullHP":"La salud ya está al máximo", "aliveTarget":"El objetivo ya está vivo",
+                "fullLimit":"La barra de límite ya está llena", "noCooldown":"No hay habilidades en recarga",
+                "fullHPNoCooldown":"La salud está al máximo y no hay habilidades en recarga",
+                "buffer.previous":"Búfer anterior", "buffer.next":"Búfer siguiente", "buffer.up":"Línea anterior del búfer",
+                "buffer.down":"Línea siguiente del búfer", "noBuffer":"Sin búfer", "tabs":"Pestañas",
+                "tab.next":"Pestaña siguiente", "tab.previous":"Pestaña anterior", "focusTab":"Ir a la pestaña {0}",
+                "tabLabel":"{0}, pestaña {1}", "details":"Detalles", "usableItem":"{0}, utilizable",
+                "allAllies":"Todos los aliados", "cantUse":"No se puede usar {0}", "usedItem":"Se usó {0} en {1}",
                 "mattConsole":"Consola de videojuegos", "mattPC":"Ordenador",
                 "scanner":"Escáner", "scanner.nextCategory":"Categoría siguiente",
                 "scanner.previousCategory":"Categoría anterior", "scanner.next":"Elemento siguiente",
@@ -137,6 +159,17 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "missingKey":"Item-chave ausente", "missingCount":"Faltam {0}",
+                "battleOnly":"Só pode ser usado em batalha", "absentTarget":"{0} não está no grupo",
+                "forgeMaterial":"Use este material na forja", "keyUse":"Itens-chave não podem ser usados neste menu",
+                "fullHP":"A vida já está cheia", "aliveTarget":"O alvo já está vivo",
+                "fullLimit":"A barra de limite já está cheia", "noCooldown":"Nenhuma habilidade está recarregando",
+                "fullHPNoCooldown":"A vida está cheia e nenhuma habilidade está recarregando",
+                "buffer.previous":"Buffer anterior", "buffer.next":"Próximo buffer", "buffer.up":"Linha anterior do buffer",
+                "buffer.down":"Próxima linha do buffer", "noBuffer":"Nenhum buffer", "tabs":"Abas",
+                "tab.next":"Próxima aba", "tab.previous":"Aba anterior", "focusTab":"Ir para a aba {0}",
+                "tabLabel":"{0}, aba {1}", "details":"Detalhes", "usableItem":"{0}, utilizável",
+                "allAllies":"Todos os aliados", "cantUse":"Não é possível usar {0}", "usedItem":"Usou {0} em {1}",
                 "mattConsole":"Console de videogame", "mattPC":"Computador",
                 "scanner":"Scanner", "scanner.nextCategory":"Próxima categoria",
                 "scanner.previousCategory":"Categoria anterior", "scanner.next":"Próximo item",
@@ -207,6 +240,17 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "missingKey":"Objet clé manquant", "missingCount":"Il en manque {0}",
+                "battleOnly":"Utilisable uniquement en combat", "absentTarget":"{0} ne fait pas partie du groupe",
+                "forgeMaterial":"Utilisez ce matériau à la forge", "keyUse":"Les objets clés ne peuvent pas être utilisés depuis ce menu",
+                "fullHP":"Les PV sont déjà au maximum", "aliveTarget":"La cible est déjà en vie",
+                "fullLimit":"La jauge de limite est déjà pleine", "noCooldown":"Aucune compétence en recharge",
+                "fullHPNoCooldown":"Les PV sont au maximum et aucune compétence n’est en recharge",
+                "buffer.previous":"Tampon précédent", "buffer.next":"Tampon suivant", "buffer.up":"Ligne précédente du tampon",
+                "buffer.down":"Ligne suivante du tampon", "noBuffer":"Aucun tampon", "tabs":"Onglets",
+                "tab.next":"Onglet suivant", "tab.previous":"Onglet précédent", "focusTab":"Aller à l’onglet {0}",
+                "tabLabel":"{0}, onglet {1}", "details":"Détails", "usableItem":"{0}, utilisable",
+                "allAllies":"Tous les alliés", "cantUse":"Impossible d’utiliser {0}", "usedItem":"Utilisation de {0} sur {1}",
                 "mattConsole":"Console de jeux", "mattPC":"Ordinateur",
                 "scanner":"Scanner", "scanner.nextCategory":"Catégorie suivante",
                 "scanner.previousCategory":"Catégorie précédente", "scanner.next":"Élément suivant",
@@ -277,6 +321,17 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "missingKey":"Fehlender Schlüsselgegenstand", "missingCount":"{0} fehlen",
+                "battleOnly":"Nur im Kampf einsetzbar", "absentTarget":"{0} ist nicht in der Gruppe",
+                "forgeMaterial":"Verwende dieses Material in der Schmiede", "keyUse":"Schlüsselgegenstände können in diesem Menü nicht verwendet werden",
+                "fullHP":"Die Gesundheit ist bereits voll", "aliveTarget":"Das Ziel lebt bereits",
+                "fullLimit":"Die Limit-Leiste ist bereits voll", "noCooldown":"Keine Fähigkeit hat Abklingzeit",
+                "fullHPNoCooldown":"Die Gesundheit ist voll und keine Fähigkeit hat Abklingzeit",
+                "buffer.previous":"Vorheriger Puffer", "buffer.next":"Nächster Puffer", "buffer.up":"Vorherige Zeile im Puffer",
+                "buffer.down":"Nächste Zeile im Puffer", "noBuffer":"Kein Puffer", "tabs":"Registerkarten",
+                "tab.next":"Nächste Registerkarte", "tab.previous":"Vorherige Registerkarte", "focusTab":"Zur Registerkarte {0}",
+                "tabLabel":"{0}, Registerkarte {1}", "details":"Details", "usableItem":"{0}, verwendbar",
+                "allAllies":"Alle Verbündeten", "cantUse":"{0} kann nicht verwendet werden", "usedItem":"{0} auf {1} angewendet",
                 "mattConsole":"Spielkonsole", "mattPC":"Computer",
                 "scanner":"Scanner", "scanner.nextCategory":"Nächste Kategorie",
                 "scanner.previousCategory":"Vorherige Kategorie", "scanner.next":"Nächster Eintrag",
@@ -346,6 +401,17 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "missingKey":"Brakujący przedmiot kluczowy", "missingCount":"Brakuje {0}",
+                "battleOnly":"Można użyć tylko w walce", "absentTarget":"Brak postaci {0} w drużynie",
+                "forgeMaterial":"Użyj tego materiału w kuźni", "keyUse":"Przedmiotów kluczowych nie można używać w tym menu",
+                "fullHP":"Zdrowie jest już pełne", "aliveTarget":"Cel już żyje",
+                "fullLimit":"Pasek limitu jest już pełny", "noCooldown":"Żadna umiejętność się nie odnawia",
+                "fullHPNoCooldown":"Zdrowie jest pełne i żadna umiejętność się nie odnawia",
+                "buffer.previous":"Poprzedni bufor", "buffer.next":"Następny bufor", "buffer.up":"Poprzedni wiersz bufora",
+                "buffer.down":"Następny wiersz bufora", "noBuffer":"Brak bufora", "tabs":"Karty",
+                "tab.next":"Następna karta", "tab.previous":"Poprzednia karta", "focusTab":"Przejdź do karty {0}",
+                "tabLabel":"{0}, karta {1}", "details":"Szczegóły", "usableItem":"{0}, do użycia",
+                "allAllies":"Wszyscy sojusznicy", "cantUse":"Nie można użyć {0}", "usedItem":"Użyto {0} na {1}",
                 "mattConsole":"Konsola do gier", "mattPC":"Komputer",
                 "scanner":"Skaner", "scanner.nextCategory":"Następna kategoria",
                 "scanner.previousCategory":"Poprzednia kategoria", "scanner.next":"Następny element",
@@ -415,6 +481,17 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "missingKey":"Отсутствующий ключевой предмет", "missingCount":"Не хватает {0}",
+                "battleOnly":"Можно использовать только в бою", "absentTarget":"{0} не в отряде",
+                "forgeMaterial":"Используйте этот материал в кузнице", "keyUse":"Ключевые предметы нельзя использовать из этого меню",
+                "fullHP":"Здоровье уже полное", "aliveTarget":"Цель уже жива",
+                "fullLimit":"Шкала предела уже заполнена", "noCooldown":"Нет навыков на перезарядке",
+                "fullHPNoCooldown":"Здоровье полное и нет навыков на перезарядке",
+                "buffer.previous":"Предыдущий буфер", "buffer.next":"Следующий буфер", "buffer.up":"Предыдущая строка буфера",
+                "buffer.down":"Следующая строка буфера", "noBuffer":"Нет буфера", "tabs":"Вкладки",
+                "tab.next":"Следующая вкладка", "tab.previous":"Предыдущая вкладка", "focusTab":"Перейти на вкладку {0}",
+                "tabLabel":"{0}, вкладка {1}", "details":"Подробности", "usableItem":"{0}, можно использовать",
+                "allAllies":"Все союзники", "cantUse":"Нельзя использовать {0}", "usedItem":"Использовано {0} на {1}",
                 "mattConsole":"Игровая приставка", "mattPC":"Компьютер",
                 "scanner":"Сканер", "scanner.nextCategory":"Следующая категория",
                 "scanner.previousCategory":"Предыдущая категория", "scanner.next":"Следующий элемент",
@@ -484,6 +561,17 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "missingKey":"缺少的关键物品", "missingCount":"还缺{0}件",
+                "battleOnly":"只能在战斗中使用", "absentTarget":"{0}不在队伍中",
+                "forgeMaterial":"请在锻造界面使用此材料", "keyUse":"无法从此菜单使用关键物品",
+                "fullHP":"生命值已满", "aliveTarget":"目标仍然活着",
+                "fullLimit":"极限槽已满", "noCooldown":"没有技能在冷却",
+                "fullHPNoCooldown":"生命值已满且没有技能在冷却",
+                "buffer.previous":"上一个缓冲区", "buffer.next":"下一个缓冲区", "buffer.up":"缓冲区上一行",
+                "buffer.down":"缓冲区下一行", "noBuffer":"无缓冲区", "tabs":"选项卡",
+                "tab.next":"下一个选项卡", "tab.previous":"上一个选项卡", "focusTab":"转到第{0}个选项卡",
+                "tabLabel":"{0}，选项卡{1}", "details":"详情", "usableItem":"{0}，可使用",
+                "allAllies":"全体友军", "cantUse":"无法使用{0}", "usedItem":"对{1}使用了{0}",
                 "mattConsole":"游戏机", "mattPC":"电脑",
                 "scanner":"扫描器", "scanner.nextCategory":"下一个类别", "scanner.previousCategory":"上一个类别",
                 "scanner.next":"下一项", "scanner.previous":"上一项", "scanner.sort":"下一个排序方式",
@@ -534,6 +622,17 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "missingKey":"缺少的關鍵物品", "missingCount":"還缺{0}件",
+                "battleOnly":"只能在戰鬥中使用", "absentTarget":"{0}不在隊伍中",
+                "forgeMaterial":"請在鍛造介面使用此材料", "keyUse":"無法從此選單使用關鍵物品",
+                "fullHP":"生命值已滿", "aliveTarget":"目標仍然活著",
+                "fullLimit":"極限槽已滿", "noCooldown":"沒有技能在冷卻",
+                "fullHPNoCooldown":"生命值已滿且沒有技能在冷卻",
+                "buffer.previous":"上一個緩衝區", "buffer.next":"下一個緩衝區", "buffer.up":"緩衝區上一行",
+                "buffer.down":"緩衝區下一行", "noBuffer":"無緩衝區", "tabs":"索引標籤",
+                "tab.next":"下一個索引標籤", "tab.previous":"上一個索引標籤", "focusTab":"前往第{0}個索引標籤",
+                "tabLabel":"{0}，索引標籤{1}", "details":"詳細資訊", "usableItem":"{0}，可使用",
+                "allAllies":"全體友軍", "cantUse":"無法使用{0}", "usedItem":"對{1}使用了{0}",
                 "mattConsole":"遊戲機", "mattPC":"電腦",
                 "scanner":"掃描器", "scanner.nextCategory":"下一個類別", "scanner.previousCategory":"上一個類別",
                 "scanner.next":"下一項", "scanner.previous":"上一項", "scanner.sort":"下一種排序方式",
@@ -584,6 +683,17 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "missingKey":"Vật phẩm quan trọng còn thiếu", "missingCount":"Còn thiếu {0}",
+                "battleOnly":"Chỉ dùng được trong trận chiến", "absentTarget":"{0} không có trong đội",
+                "forgeMaterial":"Dùng nguyên liệu này ở lò rèn", "keyUse":"Không thể dùng vật phẩm quan trọng từ trình đơn này",
+                "fullHP":"Máu đã đầy", "aliveTarget":"Mục tiêu vẫn còn sống",
+                "fullLimit":"Thanh giới hạn đã đầy", "noCooldown":"Không có kỹ năng nào đang hồi",
+                "fullHPNoCooldown":"Máu đã đầy và không có kỹ năng nào đang hồi",
+                "buffer.previous":"Bộ đệm trước", "buffer.next":"Bộ đệm tiếp theo", "buffer.up":"Dòng trước trong bộ đệm",
+                "buffer.down":"Dòng tiếp theo trong bộ đệm", "noBuffer":"Không có bộ đệm", "tabs":"Thẻ",
+                "tab.next":"Thẻ tiếp theo", "tab.previous":"Thẻ trước", "focusTab":"Chuyển đến thẻ {0}",
+                "tabLabel":"{0}, thẻ {1}", "details":"Chi tiết", "usableItem":"{0}, có thể dùng",
+                "allAllies":"Tất cả đồng minh", "cantUse":"Không thể dùng {0}", "usedItem":"Đã dùng {0} cho {1}",
                 "mattConsole":"Máy chơi game", "mattPC":"Máy tính",
                 "scanner":"Máy quét", "scanner.nextCategory":"Danh mục tiếp theo",
                 "scanner.previousCategory":"Danh mục trước", "scanner.next":"Mục tiếp theo",
@@ -649,6 +759,17 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "missingKey":"없는 중요 아이템", "missingCount":"{0}개 부족",
+                "battleOnly":"전투 중에만 사용 가능", "absentTarget":"{0} 캐릭터가 파티에 없습니다",
+                "forgeMaterial":"대장간에서 사용하는 재료입니다", "keyUse":"이 메뉴에서는 중요 아이템을 사용할 수 없습니다",
+                "fullHP":"체력이 이미 가득 찼습니다", "aliveTarget":"대상이 이미 살아 있습니다",
+                "fullLimit":"리미트 게이지가 이미 가득 찼습니다", "noCooldown":"재사용 대기 중인 스킬이 없습니다",
+                "fullHPNoCooldown":"체력이 가득 찼고 재사용 대기 중인 스킬이 없습니다",
+                "buffer.previous":"이전 버퍼", "buffer.next":"다음 버퍼", "buffer.up":"버퍼의 이전 줄",
+                "buffer.down":"버퍼의 다음 줄", "noBuffer":"버퍼 없음", "tabs":"탭",
+                "tab.next":"다음 탭", "tab.previous":"이전 탭", "focusTab":"{0}번 탭으로 이동",
+                "tabLabel":"{0}, 탭 {1}", "details":"세부 정보", "usableItem":"{0}, 사용 가능",
+                "allAllies":"아군 전체", "cantUse":"{0} 사용 불가", "usedItem":"{1}에게 {0} 사용",
                 "mattConsole":"게임기", "mattPC":"컴퓨터",
                 "scanner":"스캐너", "scanner.nextCategory":"다음 범주", "scanner.previousCategory":"이전 범주",
                 "scanner.next":"다음 항목", "scanner.previous":"이전 항목", "scanner.sort":"다음 정렬 방식",
@@ -702,6 +823,17 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "missingKey":"未所持の大事なもの", "missingCount":"残り{0}個",
+                "battleOnly":"戦闘中のみ使用できます", "absentTarget":"{0}がパーティーにいません",
+                "forgeMaterial":"鍛冶で使う素材です", "keyUse":"大事なものはこのメニューから使用できません",
+                "fullHP":"HPはすでに満タンです", "aliveTarget":"対象はすでに生きています",
+                "fullLimit":"リミットゲージはすでに満タンです", "noCooldown":"再使用待ちのスキルがありません",
+                "fullHPNoCooldown":"HPが満タンで再使用待ちのスキルもありません",
+                "buffer.previous":"前のバッファー", "buffer.next":"次のバッファー", "buffer.up":"バッファーの前の行",
+                "buffer.down":"バッファーの次の行", "noBuffer":"バッファーなし", "tabs":"タブ",
+                "tab.next":"次のタブ", "tab.previous":"前のタブ", "focusTab":"タブ{0}に移動",
+                "tabLabel":"{0}、タブ{1}", "details":"詳細", "usableItem":"{0}、使用可能",
+                "allAllies":"味方全体", "cantUse":"{0}は使用できません", "usedItem":"{1}に{0}を使用しました",
                 "mattConsole":"ゲーム機", "mattPC":"パソコン",
                 "scanner":"スキャナー", "scanner.nextCategory":"次のカテゴリ", "scanner.previousCategory":"前のカテゴリ",
                 "scanner.next":"次の項目", "scanner.previous":"前の項目", "scanner.sort":"次の並べ替え方法",
@@ -800,6 +932,7 @@ package {
         }
 
         public function text(key:String):String {
+            if (/^tab\.[1-4]$/.test(key)) return format("focusTab", key.substr(4));
             var move:Object = cursorMoves[key];
             if (move) return format(move.move + "Cursor", text(move.direction));
             if (pageLabels[key]) return format("openPage", pageName(key));

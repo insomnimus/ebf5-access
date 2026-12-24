@@ -111,7 +111,7 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
         modes = keys(36, 13)
         self.assertEqual([it["id"] for it in modes["items"]],
                          ["global", "menus", "dialogues", "combat", "overworld", "inventory", "reset"])
-        self.assertEqual(keys(13)["items"][0]["role"], "text")
+        self.assertEqual(keys(13)["items"][0]["role"], "binding")
         nav = keys(27, 40, 13, 40, 40, 13)
         self.assertEqual([it["value"] for it in nav["items"]], ["Arrow down", "Arrow up", "Home", "End"])
         cursor = request("speech")["next"]

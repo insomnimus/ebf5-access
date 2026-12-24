@@ -8,6 +8,10 @@ package {
 
         // Registration order defines the menu order. IDs are stable config keys.
         public static const actions:Array = [
+            {id:"buffer.previous", mode:"global", key:"Ctrl+37"},
+            {id:"buffer.next", mode:"global", key:"Ctrl+39"},
+            {id:"buffer.up", mode:"global", key:"Ctrl+38"},
+            {id:"buffer.down", mode:"global", key:"Ctrl+40"},
             {id:"ui.activate", mode:"menus", key:"13"},
             {id:"ui.back", mode:"menus", key:"27"},
             {id:"ui.down", mode:"menus", group:"navigation", key:"40"},
@@ -18,6 +22,12 @@ package {
             {id:"ui.left", mode:"menus", group:"sliders", key:"37"},
             {id:"ui.fineRight", mode:"menus", group:"sliders", key:"Shift+39"},
             {id:"ui.fineLeft", mode:"menus", group:"sliders", key:"Shift+37"},
+            {id:"tab.next", mode:"menus", group:"tabs", key:"Ctrl+9"},
+            {id:"tab.previous", mode:"menus", group:"tabs", key:"Ctrl+Shift+9"},
+            {id:"tab.1", mode:"menus", group:"tabs", key:"Ctrl+49"},
+            {id:"tab.2", mode:"menus", group:"tabs", key:"Ctrl+50"},
+            {id:"tab.3", mode:"menus", group:"tabs", key:"Ctrl+51"},
+            {id:"tab.4", mode:"menus", group:"tabs", key:"Ctrl+52"},
             {id:"dialogue.advance", mode:"dialogues", key:"32"},
             {id:"dialogue.repeat", mode:"dialogues", key:"82"},
             {id:"overworld.north", mode:"overworld", group:"movement", key:"87", dx:0, gameKey:38},

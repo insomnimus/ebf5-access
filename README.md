@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue and basic overworld controls.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats and basic overworld controls.
 
 ## Starting and reloading
 
@@ -23,7 +23,7 @@ To change a sound, replace its file in `extra-sounds/` using the same filename a
 
 Speech follows the game's language across all 12 supported languages. The mod uses game labels and translates control roles, states and menu positions. Language names appear in their own language. Changing the game language leaves the screen reader's voice settings alone.
 
-All menus use one vertical list, including grids. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
+Menus use vertical lists, including inventory tabs. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
 
 | Key | Action |
 | --- | --- |
@@ -87,7 +87,7 @@ Items and categories cycle in both directions. The scanner keeps your selection 
 
 ### Overworld pages
 
-Each shortcut opens a page and announces its name. Press **Backspace** for Options, which uses the same controls as the title screen. **Escape** cancels an open picker or closes the page and returns to the overworld. The separate Cheats & Challenges panel and the contents of the other pages are not yet accessible.
+Items, Stats and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
 
 | Key | Page |
 |---|---|
@@ -106,9 +106,21 @@ Each shortcut opens a page and announces its name. Press **Backspace** for Optio
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
+### Items and buffers
+
+**Ctrl+I** opens the Food tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle through Food, Steroids, Crafting and Key. **Ctrl+1** through **Ctrl+4** focus a tab directly.
+
+Use Up and Down to move one item at a time in each tab. Food, Steroids and Crafting list only items you have. Key lists owned items first, then one entry for each missing item. Home and End jump to the first and last items. Press Enter on a usable item, choose a target with Up or Down, then press Enter again to use it or Escape to cancel.
+
+Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue with **Ctrl+Down** or go back with **Ctrl+Up**. The description includes the item's effects. The sell price follows when available. **Ctrl+Left** and **Ctrl+Right** select buffers. Each remembers its line until focus changes. These shortcuts are under **Key Bindings → Global**.
+
+### Stats
+
+Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and Down to read level, EXP, AP, HP, stats, equipment multipliers and resistances. Enter repeats the current line. Escape returns to the character selector, then Escape closes Stats.
+
 ## Mod menu
 
-Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize menu controls. Menu navigation and Sliders each open a group of related actions.
+Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize menu controls. Menu navigation, Sliders and Tabs each open a group of related actions.
 
 Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. Alt+F10 closes the menu and discards a pending change.
 

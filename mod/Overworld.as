@@ -1,5 +1,6 @@
 package {
     import flash.display.MovieClip;
+    import flash.system.ApplicationDomain;
     import flash.events.KeyboardEvent;
 
     public class Overworld {
@@ -13,12 +14,18 @@ package {
         private var pages:Object = {};
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
+        private var inventory:ItemsPage;
+        private var stats:StatsPage;
+        private var detail:Object;
         private var repeating:Object;
         private var heldKey:uint;
         private var heldPlayer:Object;
         private var frames:int;
 
-        public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner) {
+        public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner,
+                                  domain:ApplicationDomain, cues:InterfaceSounds, buffers:Buffers) {
+            inventory = new ItemsPage(domain, language, announce, cues, buffers);
+            stats = new StatsPage(domain, language, announce, cues);
             scanner = reader;
             cursor = pointer;
             footsteps = sounds;
@@ -43,16 +50,21 @@ package {
             cursor.update(map);
             scanner.update(map);
             page = hud ? pages[hud.currentMenu] : null;
-            if (page && (page != old || restore)) speak(locale.pageName(page.id), true);
+            detail = page && page.menu == "items" ? inventory : page && page.menu == "stats" ? stats : null;
+            inventory.update(detail == inventory ? hud : null, restore);
+            stats.update(detail == stats ? hud : null, restore);
+            if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
 
         public function actions():Array {
+            if (detail) return detail.actions();
             if (hud.currentMenu) return ["mod.open", "ui.back"];
             if (hud.gallery || hud.treasurebox.visible) return ["mod.open", "overworld.interact"];
             return shortcuts;
         }
 
         public function inspect():Object {
+            if (detail) return detail.inspect();
             var items:Array = [];
             if (page) items.push({id:page.id, role:"text", label:locale.pageName(page.id), value:""});
             return {screen:page ? page.id : "overworld", items:items,
@@ -81,6 +93,10 @@ package {
         }
 
         public function input(action:String, volume:int, code:uint = 0):void {
+            if (detail) {
+                detail.input(action);
+                return;
+            }
             if (action == "ui.back") {
                 hud.closeMenus();
                 return;
