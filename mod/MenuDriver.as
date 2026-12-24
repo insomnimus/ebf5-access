@@ -10,6 +10,8 @@ package {
         private var speak:Function;
         private var options:Object;
         private var locale:Localization;
+        private var bindings:KeyBindings;
+        private var overlay:ModMenu;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
@@ -20,17 +22,24 @@ package {
             "continue":"b2", custom:"b7", options:"b3", medals:"b4", credits:"b5"
         };
 
-        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function) {
+        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, keys:KeyBindings) {
             game = root;
             domain = gameDomain;
             speak = announce;
             options = domain.getDefinition("Options");
             locale = new Localization(options);
+            bindings = keys;
+            overlay = new ModMenu(locale, bindings, speak);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
         // on transitions and on demand, including after a mouse interaction.
-        public function update(refresh:Boolean = false):void {
+        public function update(refresh:Boolean = false, restore:Boolean = false):void {
+            var languageChanged:Boolean = locale.selectLanguage(options.language);
+            if (overlay.active) {
+                if (languageChanged) overlay.refresh();
+                return;
+            }
             var current:MovieClip;
             var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
@@ -45,7 +54,6 @@ package {
                 break;
             }
             var changed:Boolean = current != panel || screen != page;
-            var languageChanged:Boolean = locale.selectLanguage(options.language);
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
@@ -64,22 +72,30 @@ package {
             for (i = 0; i < list.items.length; i++) {
                 if (list.items[i].id == wanted) index = i;
             }
-            if (index >= 0 && (languageChanged || changed || oldId != list.items[index].id)) announce();
+            if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) announce();
         }
 
         private function announce():void {
-            var item:Object = list.items[index];
+            announceItem(locale, speak, list.items, index);
+        }
+
+        public static function announceItem(locale:Localization, speak:Function, items:Array, index:int, prefix:String = ""):void {
+            var item:Object = items[index];
+            if (item.role == "binding") {
+                speak(prefix + locale.format("binding", item.label, item.value) + ", " + locale.position(index, items.length), true);
+                return;
+            }
             var text:String = item.label;
             var hasRole:Boolean = item.role != "text" && item.role != "choice";
             if (hasRole) text += " " + locale.text(item.role);
             if (item.value) text += " " + item.value;
             var separator:String = hasRole && !item.value ? " " : ", ";
-            speak(text + separator + locale.position(index, list.items.length), true);
+            speak(prefix + text + separator + locale.position(index, items.length), true);
         }
 
         private function actions():Array {
-            if (index < 0) return [];
-            var result:Array = ["ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
+            if (index < 0) return ["mod.open"];
+            var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
             if (list.back) result.push("ui.back");
             result.push("ui.up", "ui.down");
             if (list.items[index].role == "slider")
@@ -89,6 +105,7 @@ package {
 
         public function inspect():Object {
             update(true);
+            if (overlay.active) return overlay.inspect();
             return {screen:list.screen, items:list.items, focused:index, actions:actions()};
         }
 
@@ -103,8 +120,29 @@ package {
             speak(list.items[index].value, true);
         }
 
+        public static function move(action:String, index:int, count:int):int {
+            if (action == "ui.first") return 0;
+            if (action == "ui.last") return count - 1;
+            if ((action == "ui.next" || action == "ui.down") && index < count - 1) return index + 1;
+            if ((action == "ui.previous" || action == "ui.up") && index > 0) return index - 1;
+            return index;
+        }
+
+        public function handleKey(key:String):Boolean {
+            update();
+            var modal:Boolean = overlay.active;
+            var action:String = modal ? overlay.keyAction(key) : bindings.lookup(index >= 0 ? "menus" : "global", key);
+            if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true);
+            return modal || action == KeyBindings.OPEN;
+        }
+
         public function input(action:String, keyboard:Boolean = false):Object {
             update(true);
+            if (overlay.active || action == KeyBindings.OPEN) {
+                overlay.input(action);
+                if (!overlay.active) update(true, true);
+                return keyboard ? null : inspect();
+            }
             var available:Array = actions();
             if (available.indexOf(action) < 0) {
                 if (keyboard) return null;
@@ -136,10 +174,7 @@ package {
                 }
                 return {activated:id, screen:previous};
             } else {
-                if (action == "ui.first") index = 0;
-                if (action == "ui.last") index = n - 1;
-                if ((action == "ui.next" || action == "ui.down") && index < n - 1) index++;
-                if ((action == "ui.previous" || action == "ui.up") && index > 0) index--;
+                index = move(action, index, n);
                 if (old != index || action == "ui.read") announce();
             }
             return keyboard ? null : inspect();

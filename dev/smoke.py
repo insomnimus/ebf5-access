@@ -1,5 +1,7 @@
 """Run against a fresh development session, before selecting a language."""
 from pathlib import Path
+import json
+import os
 import unittest
 
 from client import request, wait
@@ -67,6 +69,61 @@ class DevHostTest(unittest.TestCase):
             request("key", code=27)
             self.assertEqual(wait("title")["focused"], position)
         self.assertEqual(request("state")["errors"], state["errors"])
+        self.check_bindings()
+
+    def check_bindings(self):
+        config = Path(os.environ["APPDATA"], "org.ebf5access.dev", "Local Store", "ebf5-access.json")
+        if config.exists() and json.loads(config.read_text(encoding="utf-8")).get("bindings"):
+            self.fail("Binding tests require a dev profile with default bindings")
+
+        def keys(*codes, **modifiers):
+            for code in codes:
+                request("key", code=code, **modifiers)
+            return request("gui")
+
+        def overrides():
+            return json.loads(config.read_text(encoding="utf-8"))["bindings"]
+
+        title = wait("title")
+        root = keys(121)
+        self.assertEqual([it["label"] for it in root["items"]], ["Key Bindings", "About"])
+        about = keys(40, 13, 40)
+        self.assertEqual(about["items"][1]["role"], "text")
+        self.assertRegex(about["items"][1]["label"], r"^Version: \d+\.\d+\.\d+$")
+        self.assertEqual(keys(13, 27), dict(root, focused=1))
+        modes = keys(36, 13)
+        self.assertEqual([it["id"] for it in modes["items"]],
+                         ["global", "menus", "combat", "overworld", "inventory", "reset"])
+        self.assertEqual(keys(13)["items"][0]["role"], "text")
+        nav = keys(27, 40, 13, 40, 40, 13)
+        self.assertEqual([it["value"] for it in nav["items"]], ["Arrow down", "Arrow up", "Home", "End"])
+        cursor = request("speech")["next"]
+        self.assertEqual(keys(13, 16, 17, 18)["screen"], "mod.capture")
+        line, = request("speech", since=cursor)["lines"]
+        self.assertEqual(line["text"], "Press a key or key combination for Next item")
+        self.assertTrue(line["interrupt"])
+        self.assertIn("will unbind Previous item", keys(38)["items"][0]["label"])
+        self.assertEqual(keys(27), nav)
+        chord = dict(ctrl=True, alt=True, shift=True)
+        keys(13)
+        self.assertIn("Ctrl + Alt + Shift + K", keys(75, **chord)["items"][0]["label"])
+        keys(13)
+        self.assertEqual(overrides(), {"ui.down": "Ctrl+Alt+Shift+75"})
+        self.assertEqual(keys(121), title)
+        request("reload")
+        wait("title")
+        self.assertEqual(keys(36, 40)["focused"], 0)
+        self.assertEqual(keys(75, **chord)["focused"], 1)
+        # Enter can itself be the candidate. Confirm it with a separate press.
+        keys(121, 13)
+        keys(75, **chord)
+        keys(13, 35, 13, 13, 13, 13)
+        self.assertIsNone(overrides()["ui.activate"])
+        self.assertEqual(keys(27)["items"][0]["value"], "Unbound")
+        keys(27, 35, 13)
+        self.assertEqual(overrides(), {})
+        self.assertEqual(keys(121, 36, 40)["focused"], 1)
+        keys(36)
 
     def check_options(self):
         def key(code, shift=False):
@@ -158,6 +215,13 @@ class DevHostTest(unittest.TestCase):
             line, = request("speech", since=cursor)["lines"]
             self.assertEqual(line["text"], f"{item['label']} {role} {choice['label']}, {position}")
             self.assertTrue(line["interrupt"])
+            cursor = request("speech")["next"]
+            overlay = request("input", action="mod.open")
+            label = overlay["items"][0]["label"]
+            self.assertEqual(label == "Key Bindings", code == "eng")
+            line, = request("speech", since=cursor)["lines"]
+            self.assertTrue(line["text"].startswith(label + " "))
+            self.assertEqual(action("back"), view)
             if code == "spa":
                 action("first")
                 action("down")

@@ -1,0 +1,144 @@
+package {
+    import flash.net.URLRequest;
+    import flash.net.navigateToURL;
+
+    public class ModMenu {
+        private static const VERSION:String = "0.1.0";
+        private var locale:Localization;
+        private var bindings:KeyBindings;
+        private var speak:Function;
+        private var stack:Array = [];
+        private var items:Array;
+        private var target:Object;
+        private var candidate:String;
+
+        public function ModMenu(language:Localization, keys:KeyBindings, announce:Function) {
+            locale = language;
+            bindings = keys;
+            speak = announce;
+        }
+
+        public function get active():Boolean { return stack.length > 0; }
+        private function get page():Object { return stack[stack.length - 1]; }
+        public function get recovery():Boolean {
+            return active && (!bindings.binding("ui.activate") || !bindings.binding("ui.back") ||
+                              !bindings.binding("ui.down") || !bindings.binding("ui.up"));
+        }
+
+        private function button(id:String):void {
+            items.push({id:id, label:locale.text(id), role:"button", value:""});
+        }
+
+        private function build():void {
+            items = [];
+            var id:String = page.id;
+            if (id == "mod") {
+                button("bindings");
+                button("about");
+            } else if (id == "about") {
+                button("homepage");
+                items.push({id:"version", role:"text", label:locale.format("version", VERSION), value:""});
+            } else if (id == "bindings") {
+                for each (var mode:String in KeyBindings.MODES) button(mode);
+                button("reset");
+            } else {
+                var groups:Object = {};
+                for each (var action:Object in KeyBindings.actions) {
+                    if (action.mode == id && action.group) {
+                        if (!groups[action.group]) button(action.group);
+                        groups[action.group] = true;
+                    } else if ((action.group || action.mode) == id) {
+                        items.push({id:action.id, role:"binding", label:locale.text(action.id),
+                                    value:locale.keyName(bindings.binding(action.id))});
+                    }
+                }
+                if (!items.length) items.push({id:"empty", role:"text", label:locale.text("empty"), value:""});
+            }
+        }
+
+        private function push(id:String):void {
+            stack.push({id:id, index:0});
+            refresh();
+        }
+
+        private function prompt():String {
+            if (!candidate) return locale.format("press", locale.text(target.id));
+            var names:Array = [];
+            for each (var id:String in bindings.conflicts(target, candidate)) names.push(locale.text(id));
+            var key:String = locale.keyName(candidate);
+            return names.length ? locale.format("conflict", key, names.join(", ")) : locale.format("confirm", key);
+        }
+
+        public function refresh(prefix:String = ""):void {
+            build();
+            if (target) speak(prompt(), true);
+            else {
+                if (recovery) prefix += locale.text("recovery") + " ";
+                MenuDriver.announceItem(locale, speak, items, page.index, prefix);
+            }
+        }
+
+        public function actions():Array {
+            var available:Array = ["mod.open", "ui.read"];
+            if (!target) available.push("ui.activate", "ui.back", "ui.next", "ui.previous",
+                                      "ui.down", "ui.up", "ui.first", "ui.last");
+            else if (candidate) available.push("ui.activate", "ui.back");
+            return available;
+        }
+
+        public function inspect():Object {
+            if (target) return {screen:candidate ? "mod.confirm" : "mod.capture", focused:0,
+                items:[{id:target.id, role:"text", label:prompt(), value:""}], actions:actions()};
+            return {screen:page.id == "mod" ? "mod" : "mod." + page.id,
+                    focused:page.index, items:items, actions:actions()};
+        }
+
+        public function keyAction(key:String):String {
+            if (key == KeyBindings.OPEN_KEY) return KeyBindings.OPEN;
+            if (!target) return bindings.lookup("menus", key, recovery);
+            if (!key) return null;
+            if (!candidate) {
+                candidate = key;
+                speak(prompt(), true);
+            } else if (key == "13") return "ui.activate";
+            else if (key == "27") return "ui.back";
+            return null;
+        }
+
+        public function input(action:String):void {
+            if (action == KeyBindings.OPEN) {
+                if (!active) push("mod");
+                else {
+                    stack.length = 0;
+                    target = null;
+                    candidate = null;
+                }
+                return;
+            }
+            if (actions().indexOf(action) < 0) throw new Error("Unavailable action: " + action);
+            if (action == "ui.read") refresh();
+            else if (target) {
+                var ok:Boolean = action == "ui.back" || bindings.assign(target, candidate);
+                target = null;
+                candidate = null;
+                refresh(ok ? "" : locale.text("saveError") + " ");
+            } else if (action == "ui.back") {
+                stack.pop();
+                if (active) refresh();
+            } else if (action == "ui.activate") {
+                var item:Object = items[page.index];
+                if (item.role == "text") refresh();
+                else if (item.id == "homepage") navigateToURL(new URLRequest("https://github.com/insomnimus/ebf5-access"));
+                else if (item.id == "reset") refresh(locale.text(bindings.reset() ? "restored" : "saveError") + " ");
+                else if (item.role == "binding") {
+                    for each (var entry:Object in KeyBindings.actions) if (entry.id == item.id) target = entry;
+                    speak(prompt(), true);
+                } else push(item.id);
+            } else {
+                var old:int = page.index;
+                page.index = MenuDriver.move(action, old, items.length);
+                if (old != page.index) MenuDriver.announceItem(locale, speak, items, page.index);
+            }
+        }
+    }
+}

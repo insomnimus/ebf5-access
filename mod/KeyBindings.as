@@ -1,0 +1,98 @@
+package {
+    import flash.events.KeyboardEvent;
+
+    public class KeyBindings {
+        public static const MODES:Array = ["global", "menus", "combat", "overworld", "inventory"];
+        public static const OPEN:String = "mod.open";
+        public static const OPEN_KEY:String = "121"; // F10
+
+        // Registration order defines the menu order. IDs are stable config keys.
+        public static const actions:Array = [
+            {id:"ui.activate", mode:"menus", key:"13"},
+            {id:"ui.back", mode:"menus", key:"27"},
+            {id:"ui.down", mode:"menus", group:"navigation", key:"40"},
+            {id:"ui.up", mode:"menus", group:"navigation", key:"38"},
+            {id:"ui.first", mode:"menus", group:"navigation", key:"36"},
+            {id:"ui.last", mode:"menus", group:"navigation", key:"35"},
+            {id:"ui.right", mode:"menus", group:"sliders", key:"39"},
+            {id:"ui.left", mode:"menus", group:"sliders", key:"37"},
+            {id:"ui.fineRight", mode:"menus", group:"sliders", key:"Shift+39"},
+            {id:"ui.fineLeft", mode:"menus", group:"sliders", key:"Shift+37"}
+        ];
+
+        private var config:ModConfig;
+        private var keys:Object;
+
+        public function KeyBindings(settings:ModConfig) {
+            config = settings;
+            resolveKeys();
+        }
+
+        public static function chord(event:KeyboardEvent):String {
+            var code:uint = event.keyCode;
+            if (!code || code == 16 || code == 17 || code == 18) return null;
+            return (event.ctrlKey ? "Ctrl+" : "") + (event.altKey ? "Alt+" : "") +
+                   (event.shiftKey ? "Shift+" : "") + code;
+        }
+
+        public function binding(id:String):String { return keys[id]; }
+
+        public function lookup(mode:String, key:String, defaults:Boolean = false):String {
+            if (key == OPEN_KEY) return OPEN;
+            if (key) for each (var action:Object in actions) {
+                if ((action.mode == mode || action.mode == "global") &&
+                    (defaults ? action.key : keys[action.id]) == key) return action.id;
+            }
+            return null;
+        }
+
+        public function conflicts(target:Object, key:String):Array {
+            var result:Array = [];
+            for each (var other:Object in actions) {
+                if (other.id != target.id && keys[other.id] == key &&
+                    (target.mode == "global" || other.mode == "global" || target.mode == other.mode))
+                    result.push(other.id);
+            }
+            return result;
+        }
+
+        // Resolve explicit choices first, even when a later release adds a
+        // colliding default. An explicit null means the player displaced it.
+        private function resolveKeys():void {
+            var overrides:Object = config.bindings;
+            keys = {};
+            var action:Object;
+            for each (action in actions) {
+                if (!(action.id in overrides)) continue;
+                var key:* = overrides[action.id];
+                if (key === null) keys[action.id] = null;
+                else if (key is String && /^(Ctrl\+)?(Alt\+)?(Shift\+)?[1-9]\d*$/.test(key) &&
+                         key != OPEN_KEY && !conflicts(action, key).length) keys[action.id] = key;
+            }
+            for each (action in actions) {
+                if (!(action.id in keys))
+                    keys[action.id] = action.key && !conflicts(action, action.key).length ? action.key : null;
+            }
+        }
+
+        public function assign(target:Object, key:String):Boolean {
+            if (key == OPEN_KEY) return false;
+            if (keys[target.id] == key) return true;
+            var overrides:Object = config.bindings;
+            var next:Object = {};
+            for (var id:String in overrides) next[id] = overrides[id];
+            for each (id in conflicts(target, key)) next[id] = null;
+            if (key == target.key) delete next[target.id];
+            else next[target.id] = key;
+            return save(next);
+        }
+
+        public function reset():Boolean { return save({}); }
+
+        private function save(next:Object):Boolean {
+            if (!config.save("bindings", next)) return false;
+            resolveKeys();
+            return true;
+        }
+    }
+}

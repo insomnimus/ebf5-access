@@ -35,7 +35,7 @@ function Build-Swf($Source, $Name, $Library) {
     [IO.File]::Move("$PWD/$dir/$Name.new.swf","$PWD/$dir/$Name.swf",$true)
 }
 function Update-Mod {
-    Build-Swf mod/AccessMod.as AccessMod playerglobal32_0
+    Build-Swf mod/AccessMod.as AccessMod airglobal
     if ($Action -in 'reload','watch') {
         python dev/client.py reload
         if ($LASTEXITCODE) { throw 'Reload failed' }

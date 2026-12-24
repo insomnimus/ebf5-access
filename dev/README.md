@@ -24,6 +24,10 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 ## Driving the mod
 
+Use `input mod.open` or `key 121` to toggle the mod menu. The inspector reports `mod.capture` while waiting for a key and `mod.confirm` while waiting for Enter or Escape. For example, `key 75 --ctrl --alt --shift` sends Ctrl+Alt+Shift+K.
+
+The development profile stores overrides in `%APPDATA%\org.ebf5access.dev\Local Store\ebf5-access.json`. The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
+
 The smoke test also cycles through all 12 languages in Options and returns to English. It checks localized speech and focus restoration after each confirmation.
 
 For silent automation use `start -CaptureOnly`. For real speech, build with `./speech/build.ps1` first and omit `-CaptureOnly`. The launcher stages the executable and DLLs. The host starts the helper on the first announcement and keeps it across reloads. Restart the host after rebuilding Rust.

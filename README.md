@@ -10,6 +10,7 @@ All menus use one vertical list, including grids. The mod announces focus on ope
 
 | Key | Action |
 | --- | --- |
+| F10 | Open or close the mod menu (fixed) |
 | Up / Down | Move one item |
 | Left / Right | Adjust a slider by five percentage points |
 | Shift + Left / Right | Adjust a slider by its smallest step, one percentage point for audio |
@@ -19,12 +20,25 @@ All menus use one vertical list, including grids. The mod announces focus on ope
 
 In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or language. Browse with Up and Down, then press Enter to confirm or Escape to cancel. Enter toggles checkboxes and mutes or restores audio sliders. Adjustments speak only the new state or value.
 
+## Mod menu
+
+Press F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize the controls above. Menu navigation and Sliders each open a group of related actions. The other modes have no configurable actions yet.
+
+Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. F10 closes the menu and discards a pending change.
+
+Confirming a conflict clears the previous assignment. Different modes can share shortcuts. A global shortcut conflicts with that key in every mode. If Activate, Back, Next or Previous becomes unbound, the mod menu uses the default controls so you can repair the binding or choose **Reset all hotkeys**. Reset takes effect immediately.
+
+**About** offers a link to the project homepage and a read-only version number.
+
 ## Repository structure
 
 | Path | Responsibility |
 | --- | --- |
 | [mod/AccessMod.as](mod/AccessMod.as) | Reloadable ActionScript 3 entry point. Attaches and removes listeners, handles keyboard events and exposes game state and the display tree. |
 | [mod/MenuDriver.as](mod/MenuDriver.as) | Builds the menu model shared by keyboard navigation, speech and the development client's `gui` and `input` commands. |
+| [mod/ModMenu.as](mod/ModMenu.as) | F10 menu, binding capture and confirmation, and About. |
+| [mod/KeyBindings.as](mod/KeyBindings.as) | Action registry, mode-specific defaults, overrides and conflicts. |
+| [mod/ModConfig.as](mod/ModConfig.as) | Reads and writes JSON settings in AIR application storage. |
 | [mod/MainMenuItems.as](mod/MainMenuItems.as) | Maps each main menu screen to rows of labels and game controls. |
 | [mod/Localization.as](mod/Localization.as) | Mod speech translations and position templates keyed by the game's language constants, with English fallback. |
 | [dev/host/Host.as](dev/host/Host.as) | Persistent Adobe AIR host. Loads the game once, swaps mod generations, records diagnostics and captures screenshots. |

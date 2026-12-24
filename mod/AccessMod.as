@@ -13,38 +13,58 @@ package {
         private var data:Object;
         private var previous:String;
         private var menu:MenuDriver;
+        private var held:Object = {};
 
         public function start(rootClip:MovieClip, gameDomain:ApplicationDomain, record:Function, speak:Function):void {
             game = rootClip;
             domain = gameDomain;
             log = record;
             data = domain.getDefinition("Game");
-            menu = new MenuDriver(game, domain, speak);
-            game.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKey);
+            var config:ModConfig = new ModConfig();
+            config.load(log);
+            menu = new MenuDriver(game, domain, speak, new KeyBindings(config));
+            for each (var capture:Boolean in [true, false]) {
+                game.stage.addEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture, 1000);
+                game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
+            }
+            game.stage.addEventListener(Event.DEACTIVATE, clearHeld);
             game.addEventListener(Event.ENTER_FRAME, onFrame);
         }
 
         public function dispose():void {
-            if (game && game.stage) game.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKey);
+            if (game && game.stage) {
+                for each (var capture:Boolean in [true, false]) {
+                    game.stage.removeEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture);
+                    game.stage.removeEventListener(KeyboardEvent.KEY_UP, onRelease, capture);
+                }
+                game.stage.removeEventListener(Event.DEACTIVATE, clearHeld);
+            }
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
         }
 
+        private function clearHeld(e:Event):void { held = {}; }
+
+        private function onRelease(e:KeyboardEvent):void {
+            if (held[e.keyCode]) e.stopImmediatePropagation();
+            delete held[e.keyCode];
+        }
+
+        private function onCapture(e:KeyboardEvent):void {
+            if (e.target != game.stage) handleKey(e);
+        }
+
         private function onKey(e:KeyboardEvent):void {
+            if (e.target == game.stage) handleKey(e);
+        }
+
+        private function handleKey(e:KeyboardEvent):void {
             log("key " + e.keyCode);
-            if (e.altKey || e.ctrlKey || (e.shiftKey && e.keyCode != 37 && e.keyCode != 39)) return;
-            var action:String;
-            switch (e.keyCode) {
-                case 38: action = "ui.up"; break;
-                case 40: action = "ui.down"; break;
-                case 37: action = e.shiftKey ? "ui.fineLeft" : "ui.left"; break;
-                case 39: action = e.shiftKey ? "ui.fineRight" : "ui.right"; break;
-                case 36: action = "ui.first"; break;
-                case 35: action = "ui.last"; break;
-                case 13: action = "ui.activate"; break;
-                case 27: action = "ui.back"; break;
-                default: return;
+            // Holding Enter must never capture or confirm the same press.
+            if (held[e.keyCode] || menu.handleKey(KeyBindings.chord(e))) {
+                held[e.keyCode] = true;
+                e.preventDefault();
+                e.stopImmediatePropagation();
             }
-            menu.input(action, true);
         }
 
         private function onFrame(e:Event):void {
@@ -104,8 +124,8 @@ package {
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
                     var receiver:InteractiveObject = game.stage.focus || game.stage;
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, false, false, Boolean(req.shift)));
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, false, false, Boolean(req.shift)));
+                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
                     return {key:code};
             }
             throw new Error("Unknown command");

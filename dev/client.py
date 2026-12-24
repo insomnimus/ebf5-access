@@ -56,6 +56,8 @@ if __name__ == "__main__":
     sub.add_parser("click").add_argument("path")
     key = sub.add_parser("key")
     key.add_argument("code", type=int)
+    key.add_argument("--ctrl", action="store_true")
+    key.add_argument("--alt", action="store_true")
     key.add_argument("--shift", action="store_true")
     try:
         args = parser.parse_args()
