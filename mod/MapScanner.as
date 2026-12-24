@@ -22,7 +22,9 @@ package {
         private var objects:Array;
         private var objectCount:int;
         private var identities:Dictionary;
-        private var nextId:int;
+        private var mapData:Object;
+        private var area:String;
+        private var exits:Object;
         private var tracked:Array = [];
         private var items:Array = [];
         private var category:int;
@@ -36,6 +38,7 @@ package {
         public function MapScanner(domain:ApplicationDomain, language:Localization, announce:Function,
                                    settings:ModConfig, pointer:MapCursor) {
             maps = domain.getDefinition("Maps");
+            mapData = domain.getDefinition("MapData");
             options = domain.getDefinition("Options");
             width = domain.getDefinition("Constants").gridWidth;
             height = domain.getDefinition("Constants").gridHeight;
@@ -52,10 +55,10 @@ package {
                 if (map && !map.stage) dispose();
                 return;
             }
-            if (next != map) {
+            var entered:Boolean = next != map;
+            if (entered) {
                 map = next;
                 identities = new Dictionary(true);
-                nextId = 0;
                 selected = null;
                 force = true;
             }
@@ -86,11 +89,25 @@ package {
             py = map.player.Y;
             language = options.language;
             if (changed) {
+                area = currentName();
+                if (entered && area) speak(area, true);
                 cells = grid.slice(0, width * height);
                 rebuild();
             }
-            for each (var item:Object in items)
+            for each (var item:Object in items) {
                 item.distance = Math.abs(item.x - px) + Math.abs(item.y - py);
+                // Keep one identity for a wide exit but target its closest tile.
+                if (exits[item.id]) {
+                    item.distance = int.MAX_VALUE;
+                    for each (var tile:Object in exits[item.id]) {
+                        var distance:int = Math.abs(tile.x - px) + Math.abs(tile.y - py);
+                        if (distance >= item.distance) continue;
+                        item.distance = distance;
+                        item.x = tile.x;
+                        item.y = tile.y;
+                    }
+                }
+            }
             if (!changed && sort == "alphabetical" && sort == config.scannerSort) return;
             sort = config.scannerSort;
             if (sort == "nearest") items.sortOn(["distance","id"], [Array.NUMERIC,0]);
@@ -99,16 +116,115 @@ package {
             for (i = 0; i < items.length; i++) if (items[i].id == selected) index = i;
         }
 
-        // Instance names need not be unique. Keep a per-map ID even when
-        // two actors of the same type trade places or the list is rebuilt.
-        private function identity(ref:Object):String {
-            if (!identities[ref]) identities[ref] = ref.name + "#" + (++nextId);
+        private function nameAt(x:int, y:int):String {
+            var row:Array = maps.mapNames[y];
+            return row && row[x] ? locale.mapName(row[x]) : "";
+        }
+
+        private function currentName():String {
+            var coords:Array = maps.minimapCoords;
+            return nameAt(coords[0], coords[1]) || locale.mapName(mapData.area);
+        }
+
+        private function exitName(edge:String):String {
+            var x:int = maps.mapX;
+            var y:int = maps.mapY;
+            // Maps.nextMap uses special routing for the maze, glitch maps and sea.
+            if (!(x == 14 && y == 1) && !(y == 6 && x >= 11 && x <= 16) && y < 10) {
+                x += edge == "left" ? -1 : edge == "right" ? 1 : 0;
+                y += edge == "up" ? -1 : edge == "down" ? 1 : 0;
+                var destination:String = nameAt(x, y);
+                if (destination) return locale.format("exitTo", destination);
+            }
+            return locale.text("exitName");
+        }
+
+        // Timeline names carry game IDs. Flash's generated instance numbers
+        // change across runs, so use the first tile for unnamed objects instead.
+        private function identity(ref:Object, tile:int):String {
+            if (!identities[ref]) {
+                var key:String = ref.name;
+                if (!key || /^instance\d+$/.test(key)) key = "object";
+                identities[ref] = key + "#" + tile;
+            }
             return identities[ref];
         }
 
-        private function add(group:int, id:String, x:int, y:int, name:String, usable:Boolean, edge:String = ""):void {
-            if (!category || category == group)
-                items.push({id:id, x:x, y:y, name:name, usable:usable, edge:edge});
+        private function add(group:int, id:String, x:int, y:int, name:String, usable:Boolean,
+                             edge:String = "", generic:Boolean = true):void {
+            items.push({id:id, x:x, y:y, name:name, usable:usable, edge:edge, group:group, generic:generic});
+        }
+
+        private static function compareIds(a:Object, b:Object):Number {
+            var left:Array = /^(.*?)(\d*)(?:#(\d+))?$/.exec(a.id);
+            var right:Array = /^(.*?)(\d*)(?:#(\d+))?$/.exec(b.id);
+            if (left[1] != right[1]) return left[1] < right[1] ? -1 : 1;
+            return int(left[2]) - int(right[2]) || int(left[3]) - int(right[3]);
+        }
+
+        private function numberItems():void {
+            var groups:Object = {};
+            var filtered:Array = [];
+            for each (var item:Object in items) {
+                if (item.generic) {
+                    var key:String = ":" + item.name;
+                    if (!groups[key]) groups[key] = [];
+                    groups[key].push(item);
+                }
+                if (!category || category == item.group) filtered.push(item);
+                delete item.group;
+                delete item.generic;
+            }
+            for each (var group:Array in groups) {
+                if (group.length < 2) continue;
+                group.sort(compareIds);
+                for (var n:int = 0; n < group.length; n++) group[n].name += " " + (n + 1);
+            }
+            items = filtered;
+        }
+
+        // An edge direction selects a single destination on a given map.
+        // Doors use the game's destination map and landing coordinates.
+        private function mergeExits():void {
+            exits = {};
+            var tiles:Object = {};
+            for each (var item:Object in items) {
+                if (item.edge) item.route = item.edge;
+                else if (item.group == 4 && /^door\d/.test(item.id)) {
+                    var link:Array = mapData.doorLinks[item.id.charAt(4)];
+                    item.route = link ? link.slice(0, 3).join(",") : item.id.split("#")[0];
+                }
+                if (item.route) tiles[item.y * width + item.x] = item;
+            }
+            var merged:Array = [];
+            for each (item in items) {
+                if (!item.route) {
+                    merged.push(item);
+                    continue;
+                }
+                var start:int = item.y * width + item.x;
+                if (!tiles[start]) continue;
+                var run:Array = [item];
+                delete tiles[start];
+                for (var j:int = 0; j < run.length; j++) {
+                    var tile:Object = run[j];
+                    var pos:int = tile.y * width + tile.x;
+                    for each (var step:int in [-width, width, -1, 1]) {
+                        var other:Object = tiles[pos + step];
+                        if (!other || other.route != item.route || Math.abs(other.x - tile.x) > 1) continue;
+                        run.push(other);
+                        delete tiles[pos + step];
+                    }
+                }
+                if (run.length > 1) {
+                    // The representative moves as the player moves. Keep the original tile.
+                    run[0] = {x:item.x, y:item.y};
+                    exits[item.id] = run;
+                }
+                delete item.route;
+                merged.push(item);
+            }
+            items = merged;
         }
 
         private function rebuild():void {
@@ -116,7 +232,6 @@ package {
             objectCount = objects.length;
             tracked.length = 0;
             var refs:Object = {};
-            var doors:Object = {};
             var signs:Object = {};
             for each (var entry:Object in objects) {
                 if (entry.type == maps.SCENE) continue;
@@ -125,7 +240,7 @@ package {
                 if (entry.type == maps.CHEST && ref.state == -1) {
                     var cx:int = ref.x / 50;
                     var cy:int = (ref.y - 15) / 40;
-                    if (!maps.outOfGrid(cx, cy)) add(1, identity(ref), cx, cy, locale.text("hiddenChest"), false);
+                    if (!maps.outOfGrid(cx, cy)) add(1, identity(ref, cy * width + cx), cx, cy, locale.text("hiddenChest"), false);
                     continue;
                 }
                 if (ref.X == null || ref.Y == null || maps.outOfGrid(ref.X, ref.Y)) continue;
@@ -141,7 +256,7 @@ package {
                 if (!maps.foeJumps[n]) continue;
                 ref = map.getChildByName("foe" + n);
                 if (ref && ref.i && !maps.outOfGrid(ref.X, ref.Y) && cells[ref.Y * width + ref.X] != 33)
-                    add(3, identity(ref), ref.X, ref.Y, locale.text("tile.foe"), false);
+                    add(3, identity(ref, ref.Y * width + ref.X), ref.X, ref.Y, locale.text("tile.foe"), false);
             }
             for (var i:int = 0; i < cells.length; i++) {
                 var value:int = cells[i];
@@ -149,35 +264,32 @@ package {
                 var x:int = i % width;
                 var y:int = i / width;
                 if (group) {
-                    if (category && category != group) continue;
                     ref = refs[i];
-                    // Several trigger tiles can lead through the same door.
-                    if (value == 45 && ref) {
-                        if (doors[ref.name]) continue;
-                        doors[ref.name] = true;
-                    }
                     if (value == 5 && ref && ref.state != 0) continue;
                     var name:String = signs[i] || cursor.label(value, x, y);
                     if (value == 5 && ref && ref.secret) name = locale.text("secretChest");
-                    var id:String = ref ? identity(ref) : "tile" + i + "-" + value;
-                    if (value == 45 && ref) id = ref.name;
-                    add(group, id, x, y, name, value != 4 && value != 42);
-                } else if ((!category || category == 4) && (x == 0 || y == 0 || x == width-1 || y == height-1)) {
+                    var id:String = ref ? identity(ref, i) : "tile" + value + "#" + i;
+                    var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
+                    add(group, id, x, y, name, value != 4 && value != 42, "", !named);
+                } else if (x == 0 || y == 0 || x == width-1 || y == height-1) {
                     var edge:String = x == 0 ? "left" : x == width-1 ? "right" : y == 0 ? "up" : "down";
-                    if (map.isEdge(x, y, edge)) add(4, "edge" + i, x, y, locale.text("exitName"), true, edge);
+                    if (map.isEdge(x, y, edge)) add(4, "edge" + i, x, y, exitName(edge), true, edge);
                 }
             }
+            mergeExits();
+            numberItems();
         }
 
         public function dispose():void {
             map = objects = null;
             identities = null;
+            exits = null;
             tracked.length = 0;
         }
 
         public function inspect():Object {
             if (!map || !map.stage) return null;
-            return {category:CATEGORIES[category], sort:sort, index:index, items:items};
+            return {mapName:area, category:CATEGORIES[category], sort:sort, index:index, items:items};
         }
 
         public function input(action:String):void {
@@ -202,6 +314,7 @@ package {
                 speak(prefix + locale.text("noItems"), true);
                 return;
             }
+            if (change) prefix += items.length + ", ";
             if (action == "scanner.walk" || action == "scanner.interact" || action == "cursor.toScanner") {
                 if (index < 0) {
                     speak(locale.text("noSelection"), true);
@@ -214,7 +327,8 @@ package {
                 }
                 var interact:Boolean = action == "scanner.interact";
                 if (interact && !target.usable) speak(locale.format("cantInteract", target.name), true);
-                else cursor.travel(target.x, target.y, interact, true, interact ? target.edge : "");
+                else cursor.travel(target.x, target.y, interact, true, interact ? target.edge : "",
+                                   exits[target.id]);
                 return;
             }
             var previous:Boolean = action == "scanner.previous";

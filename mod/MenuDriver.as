@@ -12,6 +12,7 @@ package {
         private var locale:Localization;
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
+        public var sounds:InterfaceSounds;
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
         public var scanner:MapScanner;
@@ -31,6 +32,7 @@ package {
             domain = gameDomain;
             speak = announce;
             options = domain.getDefinition("Options");
+            sounds = new InterfaceSounds(options);
             locale = new Localization(options, domain.getDefinition("text.SetStrings"));
             bindings = new KeyBindings(config);
             overlay = new ModMenu(locale, bindings, speak, config);
@@ -72,8 +74,12 @@ package {
                 current = clip;
                 break;
             }
+            // Baseline the first frame silently when reloading an existing screen.
+            if (list && dialogue.active != Boolean(textbox))
+                sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
             dialogue.update(textbox, restore || languageChanged);
             world.update(hud, restore || languageChanged);
+            sounds.updateMap(screen == "overworld.options" ? current : hud);
             var changed:Boolean = current != panel || screen != page;
             var openingOptions:Boolean = changed && screen == "overworld.options";
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
@@ -96,6 +102,13 @@ package {
                 } else {
                     parentFocus = oldId;
                     wanted = next.selected;
+                }
+            }
+            if (list) {
+                if (screen == page && next.screen != list.screen) {
+                    sounds.play(next.screen == screen ? "menuClose" : "menuOpen");
+                } else if (screen != page && current && screen != "intro" && screen != "overworld.options") {
+                    sounds.play(screen == "title" && panel == current ? "menuClose" : "menuOpen");
                 }
             }
             panel = current;
@@ -186,7 +199,11 @@ package {
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(true);
             if (overlay.active || action == KeyBindings.OPEN) {
+                var depth:int = overlay.depth;
+                var focus:int = overlay.focus;
                 overlay.input(action);
+                if (depth != overlay.depth) sounds.play(overlay.depth > depth ? "menuOpen" : "menuClose");
+                else if (focus != overlay.focus) sounds.play("selection");
                 if (!overlay.active) update(true, true);
                 return keyboard ? null : inspect();
             }
@@ -233,6 +250,7 @@ package {
                 return {activated:id, screen:previous};
             } else {
                 index = move(action, index, n);
+                if (old != index) sounds.play("selection");
                 if (old != index || action == "ui.read") announce();
             }
             return keyboard ? null : inspect();

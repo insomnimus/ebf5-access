@@ -13,7 +13,7 @@ package {
                 "alphabetical":"Alphabetical", "scan.all":"All", "scan.loot":"Loot", "scan.npcs":"NPCs",
                 "scan.enemies":"Enemies", "scan.exits":"Exits", "scan.signs":"Signs", "scan.objects":"Objects",
                 "noItems":"No items", "noSelection":"No item selected", "cantInteract":"Can't interact with {0}",
-                "hiddenChest":"Unrevealed chest", "secretChest":"Secret pickup", "exitName":"Exit",
+                "hiddenChest":"Unrevealed chest", "secretChest":"Secret pickup", "exitName":"Exit", "exitTo":"Exit to {0}",
                 "oneMeter":"{0} meter {1}", "meters":"{0} meters {1}",
                 "tile.player":"Player, {0}",
                 "tile.warpCat":"Warp cat", "tile.bunny":"Healing bunny",
@@ -75,7 +75,7 @@ package {
                 "scan.all":"Todo", "scan.loot":"Botín", "scan.npcs":"PNJ", "scan.enemies":"Enemigos",
                 "scan.exits":"Salidas", "scan.signs":"Señales", "scan.objects":"Objetos", "noItems":"Sin elementos",
                 "noSelection":"Nada seleccionado", "cantInteract":"No se puede interactuar con {0}",
-                "hiddenChest":"Cofre por revelar", "secretChest":"Objeto secreto", "exitName":"Salida",
+                "hiddenChest":"Cofre por revelar", "secretChest":"Objeto secreto", "exitName":"Salida", "exitTo":"Salida hacia {0}",
                 "oneMeter":"{0} metro al {1}", "meters":"{0} metros al {1}",
                 "tile.player":"Jugador, {0}",
                 "tile.warpCat":"Gato teletransportador", "tile.bunny":"Conejo curativo",
@@ -145,7 +145,7 @@ package {
                 "scan.enemies":"Inimigos", "scan.exits":"Saídas", "scan.signs":"Placas", "scan.objects":"Objetos",
                 "noItems":"Nenhum item", "noSelection":"Nada selecionado",
                 "cantInteract":"Não é possível interagir com {0}", "hiddenChest":"Baú ainda oculto",
-                "secretChest":"Item secreto", "exitName":"Saída", "oneMeter":"{0} metro a {1}",
+                "secretChest":"Item secreto", "exitName":"Saída", "exitTo":"Saída para {0}", "oneMeter":"{0} metro a {1}",
                 "meters":"{0} metros a {1}",
                 "tile.player":"Jogador, {0}",
                 "tile.warpCat":"Gato de teletransporte", "tile.bunny":"Coelho curandeiro",
@@ -213,7 +213,7 @@ package {
                 "scan.all":"Tout", "scan.loot":"Butin", "scan.npcs":"PNJ", "scan.enemies":"Ennemis",
                 "scan.exits":"Sorties", "scan.signs":"Panneaux", "scan.objects":"Objets", "noItems":"Aucun élément",
                 "noSelection":"Aucune sélection", "cantInteract":"Interaction impossible avec {0}",
-                "hiddenChest":"Coffre à révéler", "secretChest":"Objet secret", "exitName":"Sortie",
+                "hiddenChest":"Coffre à révéler", "secretChest":"Objet secret", "exitName":"Sortie", "exitTo":"Sortie vers {0}",
                 "oneMeter":"{0} mètre vers {1}", "meters":"{0} mètres vers {1}",
                 "tile.player":"Joueur, {0}",
                 "tile.warpCat":"Chat téléporteur", "tile.bunny":"Lapin guérisseur",
@@ -283,7 +283,7 @@ package {
                 "scan.enemies":"Gegner", "scan.exits":"Ausgänge", "scan.signs":"Schilder", "scan.objects":"Objekte",
                 "noItems":"Keine Einträge", "noSelection":"Keine Auswahl",
                 "cantInteract":"Keine Interaktion mit {0} möglich", "hiddenChest":"Noch verborgene Truhe",
-                "secretChest":"Geheimer Fund", "exitName":"Ausgang", "oneMeter":"{0} Meter nach {1}",
+                "secretChest":"Geheimer Fund", "exitName":"Ausgang", "exitTo":"Ausgang nach {0}", "oneMeter":"{0} Meter nach {1}",
                 "meters":"{0} Meter nach {1}",
                 "tile.player":"Spieler, {0}",
                 "tile.warpCat":"Teleportkatze", "tile.bunny":"Heilhase",
@@ -351,7 +351,7 @@ package {
                 "scan.enemies":"Wrogowie", "scan.exits":"Wyjścia", "scan.signs":"Znaki", "scan.objects":"Obiekty",
                 "noItems":"Brak elementów", "noSelection":"Nie wybrano elementu",
                 "cantInteract":"Nie można użyć obiektu {0}", "hiddenChest":"Nieodkryta skrzynia",
-                "secretChest":"Ukryty przedmiot", "exitName":"Wyjście", "oneMeter":"{0} metr na {1}",
+                "secretChest":"Ukryty przedmiot", "exitName":"Wyjście", "exitTo":"Wyjście do {0}", "oneMeter":"{0} metr na {1}",
                 "meters":"{0} m na {1}",
                 "tile.player":"Gracz, {0}",
                 "tile.warpCat":"Kot teleportujący", "tile.bunny":"Leczący królik",
@@ -419,7 +419,7 @@ package {
                 "scan.loot":"Добыча", "scan.npcs":"Мирные персонажи", "scan.enemies":"Враги", "scan.exits":"Выходы",
                 "scan.signs":"Таблички", "scan.objects":"Объекты", "noItems":"Нет элементов",
                 "noSelection":"Ничего не выбрано", "cantInteract":"Нельзя взаимодействовать с {0}",
-                "hiddenChest":"Ещё не появившийся сундук", "secretChest":"Тайник", "exitName":"Выход",
+                "hiddenChest":"Ещё не появившийся сундук", "secretChest":"Тайник", "exitName":"Выход", "exitTo":"Выход в {0}",
                 "oneMeter":"{0} метр на {1}", "meters":"{0} м на {1}",
                 "tile.player":"Игрок, {0}",
                 "tile.warpCat":"Кот-телепорт", "tile.bunny":"Лечебный кролик",
@@ -484,7 +484,7 @@ package {
                 "alphabetical":"按字母顺序", "scan.all":"全部", "scan.loot":"战利品", "scan.npcs":"非玩家角色",
                 "scan.enemies":"敌人", "scan.exits":"出口", "scan.signs":"标牌", "scan.objects":"物体", "noItems":"没有项目",
                 "noSelection":"未选择项目", "cantInteract":"无法与{0}互动", "hiddenChest":"尚未出现的宝箱", "secretChest":"隐藏物品",
-                "exitName":"出口", "oneMeter":"{1}方{0}米", "meters":"{1}方{0}米",
+                "exitName":"出口", "exitTo":"通往{0}的出口", "oneMeter":"{1}方{0}米", "meters":"{1}方{0}米",
                 "tile.player":"玩家，{0}",
                 "tile.warpCat":"传送猫", "tile.bunny":"治愈兔",
                 "settings":"模组设置", "cursor":"光标", "stepCursor":"向{0}移动光标", "scanCursor":"向{0}移动光标直到遇到障碍",
@@ -533,7 +533,7 @@ package {
                 "alphabetical":"按字母排序", "scan.all":"全部", "scan.loot":"戰利品", "scan.npcs":"非玩家角色",
                 "scan.enemies":"敵人", "scan.exits":"出口", "scan.signs":"標牌", "scan.objects":"物件", "noItems":"沒有項目",
                 "noSelection":"未選取項目", "cantInteract":"無法與{0}互動", "hiddenChest":"尚未出現的寶箱", "secretChest":"隱藏物品",
-                "exitName":"出口", "oneMeter":"{1}方{0}公尺", "meters":"{1}方{0}公尺",
+                "exitName":"出口", "exitTo":"通往{0}的出口", "oneMeter":"{1}方{0}公尺", "meters":"{1}方{0}公尺",
                 "tile.player":"玩家，{0}",
                 "tile.warpCat":"傳送貓", "tile.bunny":"治癒兔",
                 "settings":"模組設定", "cursor":"游標", "stepCursor":"向{0}移動游標", "scanCursor":"向{0}移動游標直到遇到障礙",
@@ -585,7 +585,7 @@ package {
                 "scan.npcs":"NPC", "scan.enemies":"Kẻ địch", "scan.exits":"Lối ra", "scan.signs":"Biển báo",
                 "scan.objects":"Đồ vật", "noItems":"Không có mục nào", "noSelection":"Chưa chọn mục nào",
                 "cantInteract":"Không thể tương tác với {0}", "hiddenChest":"Rương chưa xuất hiện",
-                "secretChest":"Vật phẩm bí mật", "exitName":"Lối ra", "oneMeter":"{0} mét về hướng {1}",
+                "secretChest":"Vật phẩm bí mật", "exitName":"Lối ra", "exitTo":"Lối ra đến {0}", "oneMeter":"{0} mét về hướng {1}",
                 "meters":"{0} mét về hướng {1}",
                 "tile.player":"Người chơi, {0}",
                 "tile.warpCat":"Mèo dịch chuyển", "tile.bunny":"Thỏ chữa lành",
@@ -646,7 +646,7 @@ package {
                 "nearest":"플레이어와의 거리", "alphabetical":"가나다순", "scan.all":"전체", "scan.loot":"전리품", "scan.npcs":"NPC",
                 "scan.enemies":"적", "scan.exits":"출구", "scan.signs":"표지판", "scan.objects":"물체", "noItems":"항목 없음",
                 "noSelection":"선택한 항목 없음", "cantInteract":"{0}과 상호작용할 수 없습니다", "hiddenChest":"아직 나타나지 않은 상자",
-                "secretChest":"숨겨진 아이템", "exitName":"출구", "oneMeter":"{1}쪽으로 {0}미터", "meters":"{1}쪽으로 {0}미터",
+                "secretChest":"숨겨진 아이템", "exitName":"출구", "exitTo":"{0}(으)로 가는 출구", "oneMeter":"{1}쪽으로 {0}미터", "meters":"{1}쪽으로 {0}미터",
                 "tile.player":"플레이어, {0}",
                 "tile.warpCat":"순간이동 고양이", "tile.bunny":"치유 토끼",
                 "settings":"모드 설정", "cursor":"커서", "stepCursor":"커서를 {0}쪽으로 이동", "scanCursor":"장애물까지 커서를 {0}쪽으로 이동",
@@ -698,7 +698,7 @@ package {
                 "nearest":"プレイヤーからの距離", "alphabetical":"名前順", "scan.all":"すべて", "scan.loot":"戦利品",
                 "scan.npcs":"NPC", "scan.enemies":"敵", "scan.exits":"出口", "scan.signs":"看板",
                 "scan.objects":"オブジェクト", "noItems":"項目なし", "noSelection":"項目が選択されていません",
-                "cantInteract":"{0}は調べられません", "hiddenChest":"まだ出現していない宝箱", "secretChest":"隠しアイテム", "exitName":"出口",
+                "cantInteract":"{0}は調べられません", "hiddenChest":"まだ出現していない宝箱", "secretChest":"隠しアイテム", "exitName":"出口", "exitTo":"{0}への出口",
                 "oneMeter":"{1}に{0}メートル", "meters":"{1}に{0}メートル",
                 "tile.player":"プレイヤー、{0}",
                 "tile.warpCat":"ワープ猫", "tile.bunny":"回復ウサギ",
@@ -772,6 +772,11 @@ package {
         public function playerLabel(number:int):String {
             var name:String = strings.getPlayerName(number - 1);
             return name ? format("tile.player", name) : text("here");
+        }
+
+        public function mapName(key:String):String {
+            var names:Object = strings.getNamesFile();
+            return key && key in names ? names[key] : "";
         }
 
         public function pageName(id:String):String {

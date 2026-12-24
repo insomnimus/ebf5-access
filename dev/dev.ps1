@@ -35,6 +35,11 @@ function Build-Swf($Source, $Name, $Library) {
         "-compiler.external-library-path=.tools/ffdec/flashlib/$Library.swc",
         "-output=$dir/$Name.new.swf"
     )
+    if ($Name -eq 'AccessMod') {
+        python -B dev/prepare_sounds.py
+        if ($LASTEXITCODE) { throw 'Sound preparation failed' }
+        $flags += "-compiler.source-path+=$dir/generated"
+    }
     java -jar $compiler @flags $Source
     if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
     [IO.File]::Move("$PWD/$dir/$Name.new.swf","$PWD/$dir/$Name.swf",$true)
@@ -49,7 +54,7 @@ function Update-Mod {
 if ($Action -eq 'watch') {
     $previous = ''
     while ($true) {
-        $stamp = (Get-ChildItem mod -Recurse -File -Filter *.as | ForEach-Object {
+        $stamp = (Get-ChildItem mod,extra-sounds -Recurse -File -Include *.as,*.mp3,*.wav | ForEach-Object {
             "$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
         }) -join ','
         if ($stamp -ne $previous) {

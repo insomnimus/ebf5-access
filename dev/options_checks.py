@@ -20,6 +20,7 @@ class OptionsChecks:
                          ["quality", "difficulty", "skin", "language"])
         key(35)
         key(38)
+        cues = request("state")["cues"]
         key(13)
         choices = wait("picker.language")
         self.assertEqual(len(choices["items"]), 12)
@@ -28,6 +29,9 @@ class OptionsChecks:
         key(27)
         self.assertEqual(wait(self.options_screen), dict(options, focused=len(items)-2))
 
+        for cue in ("menuOpen", "selection", "menuClose"):
+            cues[cue] += 1
+        self.assertEqual(request("state")["cues"], cues)
         key(36)
         key(13)
         quality = wait("picker.quality")

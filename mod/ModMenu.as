@@ -21,6 +21,8 @@ package {
         }
 
         public function get active():Boolean { return stack.length > 0; }
+        public function get depth():int { return stack.length + (target ? 1 : 0); }
+        public function get focus():int { return active ? page.index : -1; }
         private function get page():Object { return stack[stack.length - 1]; }
         public function get recovery():Boolean {
             return active && (!bindings.binding("ui.activate") || !bindings.binding("ui.back") ||

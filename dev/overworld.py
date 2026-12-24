@@ -98,6 +98,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertEqual(request("speech", since=start)["lines"], [])
                 if clear["sounds"]:
                     self.assertEqual(result["wallBumps"], before + 1)
+                    gains = result["wallGains"]
+                    self.assertEqual(gains["left"] > 0, code != 39)
+                    self.assertEqual(gains["right"] > 0, code != 37)
                 self.assertEqual(result["player"], initial["player"])
                 return
             self.skipTest("No suitable wall in a straight line from the player")
@@ -120,6 +123,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         categories = ["All", "Loot", "NPCs", "Enemies", "Exits", "Signs", "Objects"]
         start = [c.lower() for c in categories].index(scanner["category"])
         groups = []
+        labels = {}
         for offset in range(1, 8):
             title = categories[(start + offset) % len(categories)]
             speech = press(34, ctrl=True)
@@ -128,6 +132,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             items = scanner["items"]
             ids = {item["id"] for item in items}
             self.assertEqual(len(ids), len(items))
+            for item in items:
+                self.assertEqual(labels.setdefault(item["id"], item["name"]), item["name"])
             if title == "All":
                 everything = ids
             else:
@@ -147,7 +153,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                     self.assertEqual(state["scanner"]["index"], 0)
                 finally:
                     request("input", action="cursor.center")
-            self.assertTrue(speech.startswith(f"{title}, {items[0]['name']}, "))
+            self.assertTrue(speech.startswith(f"{title}, {len(items)}, {items[0]['name']}, "))
             self.assertTrue(speech.endswith(f", 1 of {len(items)}"))
             for item in items:
                 distance = sum(abs(item[k] - initial["player"][k]) for k in ("x", "y"))
@@ -156,6 +162,17 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 distances = [item["distance"] for item in items]
                 self.assertEqual(distances, sorted(distances))
         self.assertEqual(set.union(*groups), everything)
+        if initial["map"] == 152:
+            self.assertEqual(scanner["mapName"], "Matt's House")
+            # The higher-ID computer can be closer. Numbers follow the game IDs.
+            computers = {key.split("#")[0]: name for key, name in labels.items()
+                         if key.startswith("sign") and name.startswith("Computer")}
+            self.assertEqual(computers, {"sign1": "Computer 1", "sign2": "Computer 2"})
+        if initial["map"] == 23:
+            self.assertEqual(scanner["mapName"], "Hope Harbor")
+            # Three separate openings on the west edge, each multiple tiles wide.
+            west = sorted(name for name in labels.values() if name.startswith("Exit to Matt's House"))
+            self.assertEqual(west, [f"Exit to Matt's House {n}" for n in range(1, 4)])
         if scanner["items"]:
             size = len(scanner["items"])
             self.assertTrue(press(33).endswith(f", {size} of {size}"))
@@ -206,6 +223,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
         start = request("state")
+        cues = start["cues"]
         for letter, name in PAGES:
             action = "overworld." + name.lower()
             self.assertIn(action, initial["actions"])
@@ -224,6 +242,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.assertEqual(line["text"], name)
             self.assertTrue(line["interrupt"])
             state = request("state")
+            cues["menuOpen"] += 1
+            cues["menuClose"] += 1
+            self.assertEqual(state["cues"], cues)
             self.assertEqual(state["player"], start["player"])
             self.assertEqual(state["errors"], start["errors"])
 

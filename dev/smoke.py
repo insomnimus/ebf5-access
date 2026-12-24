@@ -21,6 +21,7 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
             self.assertEqual(request("gui")["focused"], index)
         self.assertEqual([line["text"] for line in request("speech", since=cursor)["lines"]],
                          [f"{language['items'][i]['label']} button {i+1} of 12" for i in [1, 0, 11, 0]])
+        self.assertEqual(request("state")["cues"]["selection"], 4)
         request("key", code=13)
         wait("intro")
         request("input", action="ui.activate")
@@ -59,18 +60,24 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
         self.check_options()
         self.check_languages()
         request("key", code=35)
+        closes = request("state")["cues"]["menuClose"]
         request("key", code=13)
         self.assertEqual(wait("title")["focused"], 3)
+        self.assertEqual(request("state")["cues"]["menuClose"], closes + 1)
         for position, screen in [(1, "continue"), (2, "custom"), (4, "medals"), (5, "credits")]:
             request("input", action="ui.first")
             for _ in range(position):
                 request("input", action="ui.down")
+            cues = request("state")["cues"]
             request("key", code=13)
             self.assertEqual(wait(screen)["focused"], 0)
             request("key", code=40)
             self.assertEqual(request("gui")["focused"], 1)
             request("key", code=27)
             self.assertEqual(wait("title")["focused"], position)
+            for cue in ("menuOpen", "menuClose", "selection"):
+                cues[cue] += 1
+            self.assertEqual(request("state")["cues"], cues)
         self.assertEqual(request("state")["errors"], state["errors"])
         self.check_bindings()
 
@@ -89,6 +96,7 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
 
         title = wait("title")
         self.assertEqual(keys(121), title)
+        cues = request("state")["cues"]
         root = keys(121, alt=True)
         self.assertEqual(keys(121), root)
         self.assertEqual([it["label"] for it in root["items"]], ["Key Bindings", "Mod Settings", "About"])
@@ -96,6 +104,10 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(about["items"][1]["role"], "text")
         self.assertRegex(about["items"][1]["label"], r"^Version: \d+\.\d+\.\d+$")
         self.assertEqual(keys(13, 27), dict(root, focused=2))
+        cues["menuOpen"] += 2
+        cues["selection"] += 2
+        cues["menuClose"] += 1
+        self.assertEqual(request("state")["cues"], cues)
         modes = keys(36, 13)
         self.assertEqual([it["id"] for it in modes["items"]],
                          ["global", "menus", "dialogues", "combat", "overworld", "inventory", "reset"])

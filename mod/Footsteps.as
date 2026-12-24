@@ -12,18 +12,23 @@ package {
         private var wall:Sound;
         private var bumpChannel:SoundChannel;
         public var bumps:uint;
+        public var bumpGains:Object;
         private var player:Object;
         private var map:int;
         private var x:int;
         private var y:int;
         public var played:uint;
 
-        public function bump(volume:int):void {
+        public function bump(volume:int, pan:int):void {
             if (volume <= 0) return;
             if (!wall) wall = new WallBump();
             if (bumpChannel) bumpChannel.stop();
-            bumpChannel = wall.play(0, 0, new SoundTransform(volume / 100));
-            if (bumpChannel) bumps++;
+            bumpChannel = wall.play(0, 0, new SoundTransform(volume / 100, pan));
+            if (bumpChannel) {
+                bumps++;
+                var t:SoundTransform = bumpChannel.soundTransform;
+                bumpGains = {left:t.leftToLeft, right:t.rightToRight};
+            }
         }
 
         public function update(next:Object, number:int, volume:int):void {

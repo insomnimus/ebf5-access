@@ -1,6 +1,6 @@
 # EBF5 development host
 
-From the repository root, use PowerShell 7.2+, Java 8, Python 3.11 and the Steam Windows install. Extract the [FFDec 26.6.0 portable zip](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/version26.6.0) under `.tools/ffdec` for its flashlib SWCs. The build downloads and checks the Flex 4.6 compiler on first use.
+From the repository root, use PowerShell 7.2+, Java 8, Python 3.11, FFmpeg (both `ffmpeg` and `ffprobe` on PATH) and the Steam Windows install. Extract the [FFDec 26.6.0 portable zip](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/version26.6.0) under `.tools/ffdec` for its flashlib SWCs. The build downloads and checks the Flex 4.6 compiler on first use.
 
 ```powershell
 pwsh -NoProfile -File dev/dev.ps1 start -CaptureOnly
@@ -14,7 +14,7 @@ The launcher copies the installed runtime, launcher and unmodified game SWF to i
 
 ## Working loop
 
-- Run `pwsh -NoProfile -File dev/dev.ps1 watch` in another terminal. It builds once and polls `mod/**/*.as` every 500 ms. Ctrl+C stops watching.
+- Run `pwsh -NoProfile -File dev/dev.ps1 watch` in another terminal. It builds once and polls `mod/**/*.as` and MP3 and WAV files under `extra-sounds/` every 500 ms. Ctrl+C stops watching.
 - For a single rebuild and swap use `pwsh -NoProfile -File dev/dev.ps1 reload`. Use `build` for an offline compile of both SWFs.
 - Run `python dev/client.py reload` to reload the last compiled SWF without rebuilding.
 - Use `python dev/client.py quit` to exit. Restart after changing files in `dev/host`.
@@ -28,7 +28,7 @@ The `state.scanner` object reports the active category, sorting mode, zero-based
 
 The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–3).
 
-The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for each blocked WASD or plain cursor step, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump.
+The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for each blocked WASD or plain cursor step, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump. `state.wallGains` reports the last bump's left and right channel gains. `state.cues` counts successful menu open, close, selection and dialogue begin and end sound starts since reload.
 
 From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
 

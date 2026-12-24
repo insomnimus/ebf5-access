@@ -13,6 +13,12 @@ After [development setup](dev/README.md), close the Steam game and run these com
 | `./reload.ps1 -Compile` | Rebuild the mod and load it into the running game. |
 | `./reload.ps1` | Reload the last compiled mod into the running game. |
 
+## Sound cues
+
+Menus and submenus play distinct sounds when they open and close. Moving focus plays a selection sound. Dialogue cues mark the beginning and end of a conversation. Blocked steps sound fully left for west, fully right for east and centered for north or south. These cues use the game's sound effects volume.
+
+To change a sound, replace its file in `extra-sounds/` using the same filename and run `./reload.ps1 -Compile` while the development host is running. Use `./start.ps1 -Compile` for a fresh launch.
+
 ## Menu controls
 
 Speech follows the game's language across all 12 supported languages. The mod uses game labels and translates control roles, states and menu positions. Language names appear in their own language. Changing the game language leaves the screen reader's voice settings alone.
@@ -70,10 +76,12 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 | Key | Action |
 |---|---|
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
-| Ctrl+Page Down / Ctrl+Page Up | Switch categories and select the first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. |
+| Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. |
 | Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 | Ctrl+Space | Approach and interact with the item, or take the selected exit. |
+
+When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.
 
 Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting.
 

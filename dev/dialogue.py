@@ -31,8 +31,9 @@ class DialogueTest(unittest.TestCase):
 
         request("input", action="ui.activate")
         first = announcement()
+        self.assertEqual(request("state")["cues"]["dialogueBegin"], 1)
         self.assertGreater(len(first), 30)
-        self.assertRegex(first, r"^.{1,16}(?:\. |。)")
+        self.assertRegex(first, r"^.{1,16}(?:: |\. |。)")
         key(13)
         key(82)
         self.assertEqual(announcement(), first)
@@ -49,8 +50,12 @@ class DialogueTest(unittest.TestCase):
             previous = current
         request("input", action="dialogue.advance")
         self.assertIsNone(request("state")["dialogue"])
+        cues = request("state")["cues"]
+        self.assertEqual(cues["dialogueBegin"], 0)  # Reload and page turns stay silent.
+        self.assertEqual(cues["dialogueEnd"], 1)
         self.assertNotIn("dialogue.advance", request("gui")["actions"])
-        self.assertEqual(request("speech", since=cursor)["lines"], [])
+        line, = request("speech", since=cursor)["lines"]
+        self.assertEqual(line["text"], "Matt's House")
         self.assertEqual(request("state")["errors"], errors)
 
 

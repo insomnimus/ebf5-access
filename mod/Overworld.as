@@ -126,7 +126,7 @@ package {
             // The game changes coordinates immediately on success. Use its
             // result so equipment and directional restrictions apply too.
             if (walking && map.player == player && player.X == x && player.Y == y) {
-                footsteps.bump(volume);
+                footsteps.bump(volume, entry.dx);
             }
         }
     }

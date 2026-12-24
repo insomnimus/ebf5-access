@@ -126,7 +126,7 @@ package {
             var result:String = scan ? locale.format("scanResult", String(count), locale.text(entry.direction)) : "";
             if (count) announce(scan ? result + ", " : "");
             else if (scan) speak(result, true);
-            else if (entry.move == "step") footsteps.bump(options.sound);
+            else if (entry.move == "step") footsteps.bump(options.sound, entry.dx);
         }
 
         public function bearing(tx:int, ty:int, meters:Boolean = false):String {
@@ -159,11 +159,22 @@ package {
 
         // Maps.select reads the physical mouse. Use its path and facing
         // protocol directly so the game owns movement and arrival effects.
-        public function travel(column:int, ty:int, interact:Boolean, scanner:Boolean = false, edge:String = ""):void {
+        public function travel(column:int, ty:int, interact:Boolean, scanner:Boolean = false,
+                               edge:String = "", exitTiles:Array = null):void {
             if (map.busy || player.busy || player.boosting || maps.outOfGrid(player.X, player.Y)) return;
             var value:int = tile(column, ty);
             var adjacent:Boolean = interact ? ADJACENT.indexOf(value) >= 0 : scanner && blocked(value);
-            if (!adjacent && blocked(value)) {
+            var approaches:Array = adjacent ? APPROACH : [[0,0,""]];
+            if (exitTiles) {
+                // A wide exit can span land and water or be split by obstacles inland.
+                approaches = [];
+                adjacent = false;
+                for each (var point:Object in exitTiles) {
+                    if (!blocked(tile(point.x, point.y)))
+                        approaches.push([point.x - column, point.y - ty, ""]);
+                }
+            }
+            if (!approaches.length || (!exitTiles && !adjacent && blocked(value))) {
                 speak(locale.text("cantWalk"), true);
                 return;
             }
@@ -172,7 +183,7 @@ package {
             var reuse:Boolean = false;
             var oldPath:Array = map.path;
             var oldResult:Boolean = map.isPath;
-            for each (var side:Array in (adjacent ? APPROACH : [[0,0,""]])) {
+            for each (var side:Array in approaches) {
                 // Signs and paintings are read from below.
                 if (interact && (value == 3 || value == 59) && side[2] != "up") continue;
                 var tx:int = column + side[0];

@@ -48,6 +48,7 @@ package {
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
             if (footsteps) footsteps.dispose();
             if (menu) {
+                menu.sounds.dispose();
                 menu.cursor.dispose();
                 menu.scanner.dispose();
             }
@@ -140,6 +141,7 @@ package {
                     var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;
                     var player:Object = map ? map.player : null;
                     return {mode:data.mode, map:mapNumber(), cursor:menu.cursor.inspect(), scanner:menu.scanner.inspect(), footsteps:footsteps.played, wallBumps:footsteps.bumps,
+                            wallGains:footsteps.bumpGains, cues:menu.sounds.counts,
                             dialogue:dialogueState(map), battle:data.battleNo, frame:game.currentFrame,
                             player:player ? {x:player.X, y:player.Y, facing:player.facing, busy:player.busy,
                                            facingTile:map.grid[player.facingTile()], facingObject:facingObject(map)} : null,
