@@ -5,6 +5,7 @@ package {
     public class ModMenu {
         private static const VERSION:String = "0.1.0";
         private var locale:Localization;
+        private var config:ModConfig;
         private var bindings:KeyBindings;
         private var speak:Function;
         private var stack:Array = [];
@@ -12,7 +13,8 @@ package {
         private var target:Object;
         private var candidate:String;
 
-        public function ModMenu(language:Localization, keys:KeyBindings, announce:Function) {
+        public function ModMenu(language:Localization, keys:KeyBindings, announce:Function, settings:ModConfig) {
+            config = settings;
             locale = language;
             bindings = keys;
             speak = announce;
@@ -34,7 +36,11 @@ package {
             var id:String = page.id;
             if (id == "mod") {
                 button("bindings");
+                button("settings");
                 button("about");
+            } else if (id == "settings") {
+                items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
+                            value:locale.text(config.follows ? "checked" : "unchecked")});
             } else if (id == "about") {
                 button("homepage");
                 items.push({id:"version", role:"text", label:locale.format("version", VERSION), value:""});
@@ -128,7 +134,11 @@ package {
             } else if (action == "ui.activate") {
                 var item:Object = items[page.index];
                 if (item.role == "text") refresh();
-                else if (item.id == "homepage") navigateToURL(new URLRequest("https://github.com/insomnimus/ebf5-access"));
+                else if (item.id == "cursorFollows") {
+                    var saved:Boolean = config.toggleFollow();
+                    build();
+                    speak(saved ? items[page.index].value : locale.text("settingError"), true);
+                } else if (item.id == "homepage") navigateToURL(new URLRequest("https://github.com/insomnimus/ebf5-access"));
                 else if (item.id == "reset") refresh(locale.text(bindings.reset() ? "restored" : "saveError") + " ");
                 else if (item.role == "binding") {
                     for each (var entry:Object in KeyBindings.actions) if (entry.id == item.id) target = entry;

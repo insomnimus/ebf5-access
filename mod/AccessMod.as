@@ -28,7 +28,7 @@ package {
             footsteps = new Footsteps();
             var config:ModConfig = new ModConfig();
             config.load(log);
-            menu = new MenuDriver(game, domain, speak, new KeyBindings(config), footsteps);
+            menu = new MenuDriver(game, domain, speak, config, footsteps);
             for each (var capture:Boolean in [true, false]) {
                 game.stage.addEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture, 1000);
                 game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
@@ -47,14 +47,16 @@ package {
             }
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
             if (footsteps) footsteps.dispose();
+            if (menu) menu.cursor.dispose();
         }
 
-        private function clearHeld(e:Event):void { held = {}; }
+        private function clearHeld(e:Event):void { held = {}; menu.release(); }
 
         private function onRelease(e:KeyboardEvent):void {
             e.stopImmediatePropagation();
             e.preventDefault();
             delete held[e.keyCode];
+            menu.release(e.keyCode);
         }
 
         private function onCapture(e:KeyboardEvent):void {
@@ -71,13 +73,14 @@ package {
             e.preventDefault();
             log("key " + e.keyCode);
             // Holding Enter must never capture or confirm the same press.
-            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e))) {
+            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e), e.keyCode)) {
                 held[e.keyCode] = true;
             }
         }
 
         private function onFrame(e:Event):void {
             menu.update();
+            menu.tick();
             var map:Object = data.mode == "map" ? maps.instance : null;
             footsteps.update(map && map.stage ? map.player : null, mapNumber(), options.sound);
             var value:String = data.mode + " frame=" + game.currentFrame + " map=" + mapNumber() + " battle=" + data.battleNo;
@@ -133,7 +136,7 @@ package {
                 case "state":
                     var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;
                     var player:Object = map ? map.player : null;
-                    return {mode:data.mode, map:mapNumber(), footsteps:footsteps.played, wallBumps:footsteps.bumps,
+                    return {mode:data.mode, map:mapNumber(), cursor:menu.cursor.inspect(), footsteps:footsteps.played, wallBumps:footsteps.bumps,
                             dialogue:dialogueState(map), battle:data.battleNo, frame:game.currentFrame,
                             player:player ? {x:player.X, y:player.Y, facing:player.facing, busy:player.busy,
                                            facingTile:map.grid[player.facingTile()], facingObject:facingObject(map)} : null,

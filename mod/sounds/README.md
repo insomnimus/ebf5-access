@@ -1,3 +1,6 @@
+The six cursor MP3s are 44.1 kHz conversions of the matching supplied
+files in `extra-sounds/` for the AIR compiler.
+
 The five concrete footsteps are trimmed MP3 conversions of Kenney's
 `footstep_concrete_000.ogg` through `004.ogg` from
 [Impact Sounds](https://kenney.nl/assets/impact-sounds), licensed under

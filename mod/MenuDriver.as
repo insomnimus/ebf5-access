@@ -13,6 +13,7 @@ package {
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
         private var dialogue:Dialogue;
+        public var cursor:MapCursor;
         private var world:Overworld;
         private var panel:MovieClip;
         private var page:String;
@@ -24,16 +25,17 @@ package {
             "continue":"b2", custom:"b7", options:"b3", medals:"b4", credits:"b5"
         };
 
-        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, keys:KeyBindings, footsteps:Footsteps) {
+        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, config:ModConfig, footsteps:Footsteps) {
             game = root;
             domain = gameDomain;
             speak = announce;
             options = domain.getDefinition("Options");
             locale = new Localization(options, domain.getDefinition("text.SetStrings"));
-            bindings = keys;
-            overlay = new ModMenu(locale, bindings, speak);
+            bindings = new KeyBindings(config);
+            overlay = new ModMenu(locale, bindings, speak, config);
             dialogue = new Dialogue(domain, locale, speak);
-            world = new Overworld(locale, speak, footsteps);
+            cursor = new MapCursor(domain, locale, speak, config, footsteps);
+            world = new Overworld(locale, speak, footsteps, cursor);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -41,6 +43,7 @@ package {
         public function update(refresh:Boolean = false, restore:Boolean = false):void {
             var languageChanged:Boolean = locale.selectLanguage(options.language);
             if (overlay.active) {
+                world.release();
                 if (languageChanged) overlay.refresh();
                 return;
             }
@@ -164,18 +167,21 @@ package {
             return index;
         }
 
+        public function release(code:uint = 0):void { world.release(code); }
+        public function tick():void { world.tick(options.sound); }
+
         // Return true to suppress repeats until release.
-        public function handleKey(key:String):Boolean {
+        public function handleKey(key:String, code:uint):Boolean {
             update();
             var modal:Boolean = overlay.active;
             var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
-            if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true);
-            return modal || mode == "dialogues" || action == KeyBindings.OPEN ||
+            if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
+            return modal || mode == "dialogues" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.interact" || (world.active && world.mode == "menus");
         }
 
-        public function input(action:String, keyboard:Boolean = false):Object {
+        public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(true);
             if (overlay.active || action == KeyBindings.OPEN) {
                 overlay.input(action);
@@ -188,7 +194,7 @@ package {
                 throw new Error("Available actions: " + available.join(", "));
             }
             if (world.active) {
-                world.input(action, options.sound);
+                world.input(action, options.sound, code);
                 update();
                 return keyboard ? null : inspect();
             }

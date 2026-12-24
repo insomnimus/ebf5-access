@@ -1,0 +1,194 @@
+package {
+    import flash.system.ApplicationDomain;
+
+    public class MapCursor {
+        private static const TILES:Object = {
+            1:"wall", 2:"ledge", 3:"sign", 4:"goal", 5:"chest", 7:"animal", 8:"block",
+            9:"locked", 10:"lily", 11:"lava", 12:"cloud", 13:"switch", 14:"wall",
+            15:"torch", 16:"ledge", 17:"ledge", 20:"ledge", 21:"rock", 22:"tree",
+            23:"pedestal", 25:"iceBlock", 26:"ladder", 30:"sign", 31:"shop", 32:"npc",
+            33:"foe", 34:"foe", 35:"animal", 37:"foe", 41:"ice", 42:"teleporter",
+            43:"teleporter", 44:"glow", 45:"door", 54:"crystal", 55:"snow", 56:"dirt",
+            57:"hazard", 58:"teleporter", 59:"painting", 60:"water", 61:"pier", 62:"rapids", 63:"rapids",
+            64:"rapids", 65:"rapids", 68:"wall", 69:"wall"
+        };
+        private static const DIRECTIONS:Array = ["east","ne","north","nw","west","sw","south","se"];
+        private static const ADJACENT:Array = [3,5,7,8,9,13,15,21,22,23,25,26,30,31,32,33,34,35,54,55,56,59];
+        // Side offsets and the direction to face from each adjacent tile.
+        private static const APPROACH:Array = [[1,0,"left"],[-1,0,"right"],[0,1,"up"],[0,-1,"down"]];
+        private var maps:Object;
+        private var options:Object;
+        private var locale:Localization;
+        private var speak:Function;
+        private var config:ModConfig;
+        private var footsteps:Footsteps;
+        private var sounds:CursorSounds = new CursorSounds();
+        private var map:Object;
+        private var player:Object;
+        private var px:int;
+        private var py:int;
+        private var x:int;
+        private var y:int;
+
+        public function MapCursor(domain:ApplicationDomain, language:Localization, announce:Function, settings:ModConfig, steps:Footsteps) {
+            footsteps = steps;
+            maps = domain.getDefinition("Maps");
+            options = domain.getDefinition("Options");
+            locale = language;
+            speak = announce;
+            config = settings;
+        }
+
+        public function update(next:Object):void {
+            if (!next || !next.player || maps.outOfGrid(next.player.X, next.player.Y)) {
+                if (map && !map.stage) player = map = null;
+                return;
+            }
+            var reset:Boolean = map != next || player != next.player;
+            map = next;
+            player = map.player;
+            if (reset || (config.follows && (px != player.X || py != player.Y))) {
+                x = player.X;
+                y = player.Y;
+            }
+            px = player.X;
+            py = player.Y;
+        }
+
+        public function dispose():void {
+            sounds.dispose();
+            player = map = null;
+        }
+
+        private function tile(tx:int, ty:int):int { return map.grid[maps.getTile(tx, ty)]; }
+
+        // Test the terrain separately from the edge used to enter it. A pier
+        // can lead to water even when the current player tile cannot.
+        private function blocked(value:int):Boolean {
+            return !map.tryNode(value, value, "none");
+        }
+
+        private function label(value:int, ty:int):String {
+            if (value == 32 || value == 7) {
+                for each (var entry:Object in map.objectData) {
+                    if (entry.type != maps.NPCMC && entry.type != maps.WARP && entry.type != maps.BUNNY) continue;
+                    var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
+                    if (!ref || ref.X != x || ref.Y != ty) continue;
+                    if (entry.type == maps.WARP) return locale.text("tile.warpCat");
+                    if (entry.type == maps.BUNNY) return locale.text("tile.bunny");
+                    if (ref.data && ref.data.name) return ref.data.name;
+                }
+            }
+            return locale.text("tile." + (TILES[value] || "ground"));
+        }
+
+        private function targetY():int {
+            var value:int = tile(x, y);
+            return (value == 68 || value == 69) && !maps.outOfGrid(x, y + 1) ? y + 1 : y;
+        }
+
+        public function inspect():Object {
+            if (!map || !map.stage) return null;
+            var value:int = tile(x, y);
+            return {x:x, y:y, tile:value, occupied:blocked(value), follows:config.follows,
+                    sounds:sounds.played, sample:sounds.sample};
+        }
+
+        private function announce(prefix:String = ""):void {
+            var ty:int = targetY();
+            sounds.play(blocked(tile(x, y)), options.sound);
+            speak(prefix + label(tile(x, ty), ty), true);
+        }
+
+        private function move(entry:Object):void {
+            var scan:Boolean = entry.move == "scan";
+            var obstacle:Boolean = blocked(tile(x, y));
+            var count:int = 0;
+            while (!maps.outOfGrid(x + entry.dx, y + entry.dy)) {
+                var value:int = tile(x + entry.dx, y + entry.dy);
+                if (!obstacle && entry.move != "ignore" && !map.tryNode(value, tile(x, y), entry.dir)) break;
+                x += entry.dx;
+                y += entry.dy;
+                count++;
+                if (!scan || (obstacle && !blocked(value))) break;
+            }
+            var result:String = scan ? locale.format("scanResult", String(count), locale.text(entry.direction)) : "";
+            if (count) announce(scan ? result + ", " : "");
+            else if (scan) speak(result, true);
+            else if (entry.move == "step") footsteps.bump(options.sound);
+        }
+
+        private function direction():void {
+            var dx:int = x - px;
+            var dy:int = py - y;
+            var distance:int = Math.round(Math.sqrt(dx * dx + dy * dy));
+            var sector:int = (Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8;
+            speak(distance ? locale.format(distance == 1 ? "oneTile" : "distance", String(distance),
+                  locale.text(DIRECTIONS[sector])) : locale.text("here"), true);
+        }
+
+        public function input(entry:Object):void {
+            if (!player || map.player != player || !map.stage || maps.outOfGrid(player.X, player.Y)) return;
+            if (entry.move) {
+                move(entry);
+                return;
+            }
+            switch (entry.id) {
+                case "cursor.center": x = px; y = py; announce(); break;
+                case "cursor.coordinates": speak(x + ", " + y, true); break;
+                case "cursor.direction": direction(); break;
+                case "cursor.follow":
+                    speak(locale.text(config.toggleFollow() ? (config.follows ? "followOn" : "followOff") : "settingError"), true);
+                    break;
+                case "cursor.walk": travel(false); break;
+                case "cursor.interact": travel(true); break;
+            }
+        }
+
+        // Maps.select reads the physical mouse. Use its path and facing
+        // protocol directly so the game owns movement and arrival effects.
+        private function travel(interact:Boolean):void {
+            if (map.busy || player.busy || player.boosting || maps.outOfGrid(player.X, player.Y)) return;
+            var ty:int = interact ? targetY() : y;
+            var value:int = tile(x, ty);
+            var adjacent:Boolean = interact && ADJACENT.indexOf(value) >= 0;
+            if (!adjacent && blocked(value)) {
+                speak(locale.text("cantWalk"), true);
+                return;
+            }
+            var best:Array;
+            var facing:String = "";
+            var reuse:Boolean = false;
+            var oldPath:Array = map.path;
+            var oldResult:Boolean = map.isPath;
+            for each (var side:Array in (adjacent ? APPROACH : [[0,0,""]])) {
+                // Signs and paintings are read from below.
+                if ((value == 3 || value == 59) && side[2] != "up") continue;
+                var tx:int = x + side[0];
+                var row:int = ty + side[1];
+                if (maps.outOfGrid(tx, row)) continue;
+                // findPath writes path and isPath. Its return value is always false.
+                map.findPath(tx, row, reuse, adjacent);
+                reuse = true;
+                if (map.isPath && map.path.length < 999 && (!best || map.path.length < best.length ||
+                    (map.path.length == best.length && side[2] != "down"))) {
+                    best = map.path;
+                    facing = side[2];
+                }
+            }
+            if (!best) {
+                map.path = oldPath;
+                map.isPath = oldResult;
+                speak(locale.text("noPath"), true);
+                return;
+            }
+            options.keyboard = false;
+            map.buttonMode = true;
+            map.moveMap = "";
+            map.interact = facing;
+            map.path = best;
+            map.isPath = true;
+            if (best.length || facing) player.move();
+        }
+    }
+}

@@ -20,11 +20,13 @@ The launcher copies the installed runtime, launcher and unmodified game SWF to i
 - Use `python dev/client.py quit` to exit. Restart after changing files in `dev/host`.
 - On a fresh session at language selection, `python -B dev/smoke.py` selects English, opens Options, reloads three times and checks for duplicate key handling. It also checks speech and screenshots, then returns to the title. Run with `-CaptureOnly` to include the queued speech test.
 
-From the English overworld with default bindings, run `python -B dev/overworld.py` to check all 12 page shortcuts, speech and Escape. Use `wait overworld` after closing dialogue. The `state` command reports player coordinates, facing, movement status and the tile and object ahead. The `gui` command lists the active shortcuts.
+From the English overworld with default bindings, run `python -B dev/overworld.py` to check cursor movement, bearings, sound rotation, all 12 page shortcuts, speech and Escape. Use `wait overworld` after closing dialogue. The `state` command reports player coordinates, facing, movement status and the tile and object ahead. The `gui` command lists the active shortcuts.
 
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
-The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for any blocked move, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump.
+The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–3).
+
+The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for each blocked WASD or plain cursor step, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump.
 
 From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
 

@@ -34,6 +34,10 @@ package {
             return value != null && typeof value == "object" && !(value is Array);
         }
 
+        public function get follows():Boolean { return data.cursorFollows === true; }
+
+        public function toggleFollow():Boolean { return save("cursorFollows", !follows); }
+
         public function get bindings():Object { return data.bindings || {}; }
 
         public function save(section:String, value:Object):Boolean {

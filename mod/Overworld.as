@@ -6,13 +6,19 @@ package {
         private var hud:MovieClip;
         private var locale:Localization;
         private var speak:Function;
+        private var cursor:MapCursor;
         private var footsteps:Footsteps;
         private var entries:Object = {};
         private var pages:Object = {};
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
+        private var repeating:Object;
+        private var heldKey:uint;
+        private var heldPlayer:Object;
+        private var frames:int;
 
-        public function Overworld(language:Localization, announce:Function, sounds:Footsteps) {
+        public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor) {
+            cursor = pointer;
             footsteps = sounds;
             locale = language;
             speak = announce;
@@ -30,6 +36,9 @@ package {
         public function update(next:MovieClip, restore:Boolean):void {
             var old:Object = page;
             hud = next;
+            var map:Object = hud && !hud.currentMenu && !hud.gallery && !hud.treasurebox.visible ? hud.maps : null;
+            if (repeating && (!map || map.player != heldPlayer)) release();
+            cursor.update(map);
             page = hud ? pages[hud.currentMenu] : null;
             if (page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
@@ -47,14 +56,50 @@ package {
                     focused:page ? 0 : -1, actions:actions()};
         }
 
-        public function input(action:String, volume:int):void {
+        public function release(code:uint = 0):void {
+            if (!code || code == heldKey) {
+                repeating = heldPlayer = null;
+                heldKey = 0;
+            }
+        }
+
+        public function handlesRepeat(action:String):Boolean {
+            var entry:Object = entries[action];
+            return entry && (entry.group == "movement" || entry.group == "cursor");
+        }
+
+        // Use the same cadence for clear steps and blocked attempts. A busy
+        // player may finish an animation a frame later than the repeat timer.
+        public function tick(volume:int):void {
+            if (!repeating || --frames > 0) return;
+            if (repeating.group == "movement" && (hud.maps.busy || heldPlayer.busy)) return;
+            frames = 7;
+            perform(repeating, volume);
+        }
+
+        public function input(action:String, volume:int, code:uint = 0):void {
             if (action == "ui.back") {
                 hud.closeMenus();
                 return;
             }
             var entry:Object = entries[action];
+            if (!hud.maps || !hud.maps.player) return;
+            release();
+            if (code && (entry.group == "movement" || entry.move == "step" || entry.move == "ignore")) {
+                heldKey = code;
+                heldPlayer = hud.maps.player;
+                repeating = entry;
+                frames = 15;
+            }
+            perform(entry, volume);
+        }
+
+        private function perform(entry:Object, volume:int):void {
             var map:Object = hud.maps;
-            if (!map || !map.player) return;
+            if (entry.group == "cursor") {
+                cursor.input(entry);
+                return;
+            }
             if (entry.menu) {
                 hud[entry.open]();
                 return;

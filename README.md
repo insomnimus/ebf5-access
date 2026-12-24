@@ -42,7 +42,27 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustr
 
 ## Overworld
 
-Press **W** to move north, **S** south, **D** east and **A** west. Press **Enter** to interact with the object in front of you. Movement and obstacles do not yet have spoken feedback.
+Press **W** to move north, **S** south, **D** east and **A** west. Press **Enter** to interact with the object in front of you. Footsteps mark each step and a bump indicates a blocked move.
+
+### Exploring with the cursor
+
+The cursor starts on your character. Move it independently to hear the terrain or occupant. Two different sets of sounds distinguish open and blocked tiles.
+
+| Key | Action |
+|---|---|
+| Arrow | Move one tile. From open ground, obstacles cause a bump. From an occupied tile, move freely. Hold to repeat. |
+| Shift+Arrow | Move one tile through obstacles. Hold to repeat. |
+| Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
+| Space | Approach and interact with the selected object using the game's click-to-move behavior. |
+| Shift+F | Walk to the cursor. |
+| C | Return the cursor to your character. |
+| Y | Hear column and row, starting at 0, 0 in the top left. |
+| Shift+R | Hear approximate straight-line distance and compass direction from your character. |
+| Ctrl+Shift+F | Toggle whether the cursor follows your character when they move. |
+
+Follow is off by default. Change it in **Alt+F10 → Mod Settings**. The setting persists across sessions.
+
+### Overworld pages
 
 Each shortcut opens a page and announces its name. Press **Backspace** for Options, which uses the same controls as the title screen. **Escape** cancels an open picker or closes the page and returns to the overworld. The separate Cheats & Challenges panel and the contents of the other pages are not yet accessible.
 
@@ -61,7 +81,7 @@ Each shortcut opens a page and announces its name. Press **Backspace** for Optio
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
 
-Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
+Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
 ## Mod menu
 
