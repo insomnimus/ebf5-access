@@ -4,7 +4,7 @@ package {
     public class KeyBindings {
         public static const MODES:Array = ["global", "menus", "combat", "overworld", "inventory"];
         public static const OPEN:String = "mod.open";
-        public static const OPEN_KEY:String = "121"; // F10
+        public static const OPEN_KEY:String = "Alt+121"; // Alt+F10
 
         // Registration order defines the menu order. IDs are stable config keys.
         public static const actions:Array = [

@@ -2,6 +2,17 @@
 
 EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals and Credits. Dialogue, combat and overworld navigation are still planned.
 
+## Starting and reloading
+
+After [development setup](dev/README.md), close the Steam game and run these commands from the project root in PowerShell 7. Speech requires the [speech helper](speech/README.md). Add `-CaptureOnly` to either startup command for silent testing.
+
+| Command | Effect |
+| --- | --- |
+| `./start.ps1 -Compile` | Build the host and mod, then launch the game. Use this on the first run. |
+| `./start.ps1` | Launch the game with the last compiled host and mod. |
+| `./reload.ps1 -Compile` | Rebuild the mod and load it into the running game. |
+| `./reload.ps1` | Reload the last compiled mod into the running game. |
+
 ## Menu controls
 
 Speech follows the game's language across all 12 supported languages. The mod uses game labels and translates control roles, states and menu positions. Language names appear in their own language. Changing the game language leaves the screen reader's voice settings alone.
@@ -10,7 +21,7 @@ All menus use one vertical list, including grids. The mod announces focus on ope
 
 | Key | Action |
 | --- | --- |
-| F10 | Open or close the mod menu (fixed) |
+| Alt+F10 | Open or close the mod menu (fixed) |
 | Up / Down | Move one item |
 | Left / Right | Adjust a slider by five percentage points |
 | Shift + Left / Right | Adjust a slider by its smallest step, one percentage point for audio |
@@ -22,9 +33,9 @@ In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or lang
 
 ## Mod menu
 
-Press F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize the controls above. Menu navigation and Sliders each open a group of related actions. The other modes have no configurable actions yet.
+Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize the controls above. Menu navigation and Sliders each open a group of related actions. The other modes have no configurable actions yet.
 
-Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. F10 closes the menu and discards a pending change.
+Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. Alt+F10 closes the menu and discards a pending change.
 
 Confirming a conflict clears the previous assignment. Different modes can share shortcuts. A global shortcut conflicts with that key in every mode. If Activate, Back, Next or Previous becomes unbound, the mod menu uses the default controls so you can repair the binding or choose **Reset all hotkeys**. Reset takes effect immediately.
 
@@ -36,7 +47,7 @@ Confirming a conflict clears the previous assignment. Different modes can share 
 | --- | --- |
 | [mod/AccessMod.as](mod/AccessMod.as) | Reloadable ActionScript 3 entry point. Attaches and removes listeners, handles keyboard events and exposes game state and the display tree. |
 | [mod/MenuDriver.as](mod/MenuDriver.as) | Builds the menu model shared by keyboard navigation, speech and the development client's `gui` and `input` commands. |
-| [mod/ModMenu.as](mod/ModMenu.as) | F10 menu, binding capture and confirmation, and About. |
+| [mod/ModMenu.as](mod/ModMenu.as) | Alt+F10 menu, binding capture and confirmation, and About. |
 | [mod/KeyBindings.as](mod/KeyBindings.as) | Action registry, mode-specific defaults, overrides and conflicts. |
 | [mod/ModConfig.as](mod/ModConfig.as) | Reads and writes JSON settings in AIR application storage. |
 | [mod/MainMenuItems.as](mod/MainMenuItems.as) | Maps each main menu screen to rows of labels and game controls. |

@@ -85,7 +85,9 @@ class DevHostTest(unittest.TestCase):
             return json.loads(config.read_text(encoding="utf-8"))["bindings"]
 
         title = wait("title")
-        root = keys(121)
+        self.assertEqual(keys(121), title)
+        root = keys(121, alt=True)
+        self.assertEqual(keys(121), root)
         self.assertEqual([it["label"] for it in root["items"]], ["Key Bindings", "About"])
         about = keys(40, 13, 40)
         self.assertEqual(about["items"][1]["role"], "text")
@@ -109,20 +111,22 @@ class DevHostTest(unittest.TestCase):
         self.assertIn("Ctrl + Alt + Shift + K", keys(75, **chord)["items"][0]["label"])
         keys(13)
         self.assertEqual(overrides(), {"ui.down": "Ctrl+Alt+Shift+75"})
-        self.assertEqual(keys(121), title)
+        self.assertEqual(keys(121, alt=True), title)
         request("reload")
         wait("title")
         self.assertEqual(keys(36, 40)["focused"], 0)
         self.assertEqual(keys(75, **chord)["focused"], 1)
         # Enter can itself be the candidate. Confirm it with a separate press.
-        keys(121, 13)
+        keys(121, alt=True)
+        keys(13)
         keys(75, **chord)
         keys(13, 35, 13, 13, 13, 13)
         self.assertIsNone(overrides()["ui.activate"])
         self.assertEqual(keys(27)["items"][0]["value"], "Unbound")
         keys(27, 35, 13)
         self.assertEqual(overrides(), {})
-        self.assertEqual(keys(121, 36, 40)["focused"], 1)
+        keys(121, alt=True)
+        self.assertEqual(keys(36, 40)["focused"], 1)
         keys(36)
 
     def check_options(self):

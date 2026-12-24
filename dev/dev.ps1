@@ -2,19 +2,24 @@ param(
     [ValidateSet('start','build','reload','watch')]
     [string]$Action = 'reload',
     [string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
-    [switch]$CaptureOnly
+    [switch]$CaptureOnly,
+    [switch]$SkipCompile
 )
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
 $dir = '.tools/dev'
 $compiler = '.tools/package/lib/flex_sdk/lib/mxmlc.jar'
-if (!(Test-Path '.tools/ffdec/flashlib/airglobal.swc')) {
-    throw 'Extract the portable FFDec archive into .tools/ffdec first. See dev/README.md.'
-}
 if ($Action -eq 'start' -and (Get-Process 'AccessDev','Epic Battle Fantasy 5' -ErrorAction SilentlyContinue)) {
     throw 'Close the existing game before starting the dev host.'
 }
-if (!(Test-Path $compiler)) {
+if ($SkipCompile) {
+    if ($Action -notin 'start','reload') { throw '-SkipCompile requires start or reload.' }
+    if (!(Test-Path "$dir/AccessMod.swf") -or ($Action -eq 'start' -and !(Test-Path "$dir/Host.swf"))) {
+        throw 'Missing compiled files. Run ./start.ps1 -Compile first.'
+    }
+} elseif (!(Test-Path '.tools/ffdec/flashlib/airglobal.swc')) {
+    throw 'Extract the portable FFDec archive into .tools/ffdec first. See dev/README.md.'
+} elseif (!(Test-Path $compiler)) {
     Invoke-WebRequest https://registry.npmjs.org/flex-sdk/-/flex-sdk-4.6.0-0.tgz -OutFile .tools/flex.tgz
     $hash = (Get-FileHash .tools/flex.tgz -Algorithm SHA512).Hash
     if ($hash -ne [Convert]::ToHexString([Convert]::FromBase64String('0/Fzv1sJrDqdCztkPmZctMwBxxQwgZ8gEKrb97srBeHJAkaffaJC/xMx1o5r57GESZNZUOig7XZ4pDulU1Tfcw=='))) { throw 'Bad SDK checksum' }
@@ -35,7 +40,7 @@ function Build-Swf($Source, $Name, $Library) {
     [IO.File]::Move("$PWD/$dir/$Name.new.swf","$PWD/$dir/$Name.swf",$true)
 }
 function Update-Mod {
-    Build-Swf mod/AccessMod.as AccessMod airglobal
+    if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
     if ($Action -in 'reload','watch') {
         python dev/client.py reload
         if ($LASTEXITCODE) { throw 'Reload failed' }
@@ -56,7 +61,7 @@ if ($Action -eq 'watch') {
 }
 Update-Mod
 if ($Action -eq 'reload') { return }
-Build-Swf dev/host/Host.as Host airglobal
+if (!$SkipCompile) { Build-Swf dev/host/Host.as Host airglobal }
 if ($Action -eq 'build') { return }
 if (!$CaptureOnly) {
     if (!(Test-Path speech/target/release/ebf5-speech.exe)) {
