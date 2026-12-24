@@ -120,6 +120,7 @@ Python automation can import `request` and `wait` from `dev/client.py`.
 - Use complete templates for phrases whose word order varies by language.
   Keep action IDs, role IDs and diagnostic output stable across languages.
 - Test language changes and localized speech through the dev server.
+- You don't have to start a capture-only instance of the game to test; if dev server's enabled, live game can be used after asking the user.
 
 # Menu interaction
 - Flatten every menu and grid into one vertical list. Up and Down move

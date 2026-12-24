@@ -139,7 +139,19 @@ package {
             return locale.format(key, String(distance), locale.text(DIRECTIONS[sector]));
         }
 
-        public function input(entry:Object):void {
+        public static function canFace(value:int, facing:String):Boolean {
+            return ADJACENT.indexOf(value) >= 0 && (facing == "up" || (value != 3 && value != 59));
+        }
+
+        public function stopTravel():void {
+            // The current step already owns its destination. Cancel only what follows it.
+            if (!map || options.keyboard || map.busy || !player.busy || maps.outOfGrid(player.X, player.Y)) return;
+            map.path = [];
+            map.interact = "";
+            map.moveMap = "";
+        }
+
+        public function input(entry:Object, scanner:MapScanner):void {
             if (!player || map.player != player || !map.stage || maps.outOfGrid(player.X, player.Y)) return;
             if (entry.move) {
                 move(entry);
@@ -153,14 +165,17 @@ package {
                     speak(locale.text(config.toggleFollow() ? (config.follows ? "followOn" : "followOff") : "settingError"), true);
                     break;
                 case "cursor.walk": travel(x, y, false); break;
-                case "cursor.interact": travel(x, targetY(), true); break;
+                case "cursor.interact":
+                    var ty:int = targetY();
+                    travel(x, ty, true, scanner.interactionName(maps.getTile(x, ty)));
+                    break;
             }
         }
 
         // Maps.select reads the physical mouse. Use its path and facing
         // protocol directly so the game owns movement and arrival effects.
-        public function travel(column:int, ty:int, interact:Boolean, scanner:Boolean = false,
-                               edge:String = "", exitTiles:Array = null):void {
+        public function travel(column:int, ty:int, interact:Boolean, name:String = "",
+                               scanner:Boolean = false, edge:String = "", exitTiles:Array = null):void {
             if (map.busy || player.busy || player.boosting || maps.outOfGrid(player.X, player.Y)) return;
             var value:int = tile(column, ty);
             var adjacent:Boolean = interact ? ADJACENT.indexOf(value) >= 0 : scanner && blocked(value);
@@ -185,7 +200,7 @@ package {
             var oldResult:Boolean = map.isPath;
             for each (var side:Array in approaches) {
                 // Signs and paintings are read from below.
-                if (interact && (value == 3 || value == 59) && side[2] != "up") continue;
+                if (adjacent && interact && !canFace(value, side[2])) continue;
                 var tx:int = column + side[0];
                 var row:int = ty + side[1];
                 if (maps.outOfGrid(tx, row)) continue;
@@ -204,6 +219,7 @@ package {
                 speak(locale.text("noPath"), true);
                 return;
             }
+            if (interact && name && (best.length || facing || edge)) speak(locale.format("interacting", name), true);
             options.keyboard = false;
             map.buttonMode = true;
             map.moveMap = edge;

@@ -28,6 +28,8 @@ package {
         private var tracked:Array = [];
         private var items:Array = [];
         private var category:int;
+        private var targets:Object = {};
+        private var mapPlayer:Object;
         private var selected:String;
         private var index:int = -1;
         private var px:int;
@@ -38,6 +40,7 @@ package {
         public function MapScanner(domain:ApplicationDomain, language:Localization, announce:Function,
                                    settings:ModConfig, pointer:MapCursor) {
             maps = domain.getDefinition("Maps");
+            mapPlayer = domain.getDefinition("MapPlayer");
             mapData = domain.getDefinition("MapData");
             options = domain.getDefinition("Options");
             width = domain.getDefinition("Constants").gridWidth;
@@ -165,11 +168,17 @@ package {
         private function numberItems():void {
             var groups:Object = {};
             var filtered:Array = [];
+            // Keep the numbered names available even outside the selected category.
+            targets = {};
             for each (var item:Object in items) {
                 if (item.generic) {
                     var key:String = ":" + item.name;
                     if (!groups[key]) groups[key] = [];
                     groups[key].push(item);
+                }
+                if (item.usable && !item.edge) {
+                    targets[item.y * width + item.x] = item;
+                    for each (var point:Object in exits[item.id]) targets[point.y * width + point.x] = item;
                 }
                 if (!category || category == item.group) filtered.push(item);
                 delete item.group;
@@ -280,6 +289,14 @@ package {
             numberItems();
         }
 
+        public function interactionName(tile:int, facing:String = ""):String {
+            var item:Object = targets[tile];
+            if (!item || mapPlayer.watered) return "";
+            var value:int = map.grid[tile];
+            if (facing && !MapCursor.canFace(value, facing)) return "";
+            return item.name;
+        }
+
         public function dispose():void {
             map = objects = null;
             identities = null;
@@ -327,8 +344,8 @@ package {
                 }
                 var interact:Boolean = action == "scanner.interact";
                 if (interact && !target.usable) speak(locale.format("cantInteract", target.name), true);
-                else cursor.travel(target.x, target.y, interact, true, interact ? target.edge : "",
-                                   exits[target.id]);
+                else cursor.travel(target.x, target.y, interact, mapPlayer.watered ? "" : target.name,
+                                   true, interact ? target.edge : "", exits[target.id]);
                 return;
             }
             var previous:Boolean = action == "scanner.previous";

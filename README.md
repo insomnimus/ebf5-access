@@ -48,7 +48,7 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustr
 
 ## Overworld
 
-Press **W** to move north, **S** south, **D** east and **A** west. Press **Enter** to interact with the object in front of you. Footsteps mark each step and a bump indicates a blocked move.
+Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Enter** to interact with the object in front of you. Enter, Space and Ctrl+Space announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
 
 ### Exploring with the cursor
 

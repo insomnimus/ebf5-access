@@ -87,6 +87,10 @@ package {
             }
             var entry:Object = entries[action];
             if (!hud.maps || !hud.maps.player) return;
+            if (action == "overworld.stop") {
+                cursor.stopTravel();
+                return;
+            }
             release();
             if (code && (entry.group == "movement" || entry.move == "step" || entry.move == "ignore")) {
                 heldKey = code;
@@ -104,7 +108,7 @@ package {
                 return;
             }
             if (entry.group == "cursor") {
-                cursor.input(entry);
+                cursor.input(entry, scanner);
                 return;
             }
             if (entry.menu) {
@@ -115,6 +119,11 @@ package {
             // to the stage or leave a direction pressed across a modal change.
             var code:uint = entry.gameKey;
             var player:Object = map.player;
+            if (entry.id == "overworld.interact" && !hud.gallery && !hud.treasurebox.visible &&
+                !map.busy && !player.busy && !map.moveMap) {
+                var name:String = scanner.interactionName(player.facingTile(), player.facing);
+                if (name) speak(locale.format("interacting", name), true);
+            }
             var walking:Boolean = entry.group == "movement" && !map.busy && !player.busy;
             var x:int = player.X;
             var y:int = player.Y;
