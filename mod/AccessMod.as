@@ -71,7 +71,7 @@ package {
 
         private function onFrame(e:Event):void {
             menu.update();
-            var value:String = data.mode + " frame=" + game.currentFrame + " map=" + data.mapNo + " battle=" + data.battleNo;
+            var value:String = data.mode + " frame=" + game.currentFrame + " map=" + mapNumber() + " battle=" + data.battleNo;
             if (value != previous) {
                 log(value);
                 previous = value;
@@ -105,12 +105,28 @@ package {
             }
         }
 
+        private function mapNumber():int {
+            return data.mode == "map" ? domain.getDefinition("MapData").mapNo : data.mapNo;
+        }
+
+        // Inspect the game's textbox independently of the mod's current focus and speech.
+        private function dialogueState(map:Object):Object {
+            if (!map || !map.stage || !map.parent) return null;
+            var box:MovieClip = map.parent.textbox;
+            if (!box || !box.visible) return null;
+            return {page:box.page, more:box.more, frame:box.currentFrame};
+        }
+
         public function command(req:Object):Object {
             switch (req.cmd) {
                 case "gui": return menu.inspect();
                 case "input": return menu.input(req.action);
                 case "state":
-                    return {mode:data.mode, map:data.mapNo, battle:data.battleNo, frame:game.currentFrame,
+                    var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;
+                    var player:Object = map ? map.player : null;
+                    return {mode:data.mode, map:mapNumber(), dialogue:dialogueState(map), battle:data.battleNo, frame:game.currentFrame,
+                            player:player ? {x:player.X, y:player.Y, facing:player.facing, busy:player.busy,
+                                           facingTile:map.grid[player.facingTile()], facingObject:facingObject(map)} : null,
                             rootName:game.name, errors:domain.getDefinition("Main").errorCount,
                             focus:game.stage.focus ? game.stage.focus.name : null};
                 case "tree":
@@ -142,6 +158,16 @@ package {
                     return {key:code, leaked:leaked};
             }
             throw new Error("Unknown command");
+        }
+
+        private function facingObject(map:Object):String {
+            var tile:int = map.player.facingTile();
+            var width:int = domain.getDefinition("Constants").gridWidth;
+            for each (var entry:Object in map.objectData) {
+                var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
+                if (ref && ref.X + ref.Y * width == tile) return ref.name;
+            }
+            return null;
         }
     }
 }

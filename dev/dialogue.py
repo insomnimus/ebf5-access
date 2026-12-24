@@ -14,9 +14,13 @@ class DialogueTest(unittest.TestCase):
         def key(code):
             self.assertEqual(request("key", code=code)["leaked"], [])
 
-        def announcement():
+        def announcement(page=1):
             nonlocal cursor
             view = wait("dialogue")
+            state = request("state")
+            self.assertEqual(state["map"], 152)
+            self.assertEqual(state["dialogue"]["page"], page)
+            self.assertEqual(state["dialogue"]["more"], page < 11)
             speech = request("speech", since=cursor)
             cursor = speech["next"]
             line, = speech["lines"]
@@ -38,12 +42,13 @@ class DialogueTest(unittest.TestCase):
         self.assertEqual(announcement(), first)
 
         previous = first
-        for _ in range(10):
+        for page in range(2, 12):
             key(32)
-            current = announcement()
+            current = announcement(page)
             self.assertNotEqual(current, previous)
             previous = current
         request("input", action="dialogue.advance")
+        self.assertIsNone(request("state")["dialogue"])
         self.assertNotIn("dialogue.advance", request("gui")["actions"])
         self.assertEqual(request("speech", since=cursor)["lines"], [])
         self.assertEqual(request("state")["errors"], errors)

@@ -20,6 +20,8 @@ The launcher copies the installed runtime, launcher and unmodified game SWF to i
 - Use `python dev/client.py quit` to exit. Restart after changing files in `dev/host`.
 - On a fresh session at language selection, `python -B dev/smoke.py` selects English, opens Options, reloads three times and checks for duplicate key handling. It also checks speech and screenshots, then returns to the title. Run with `-CaptureOnly` to include the queued speech test.
 
+From the English overworld with default bindings, run `python -B dev/overworld.py` to check all 12 page shortcuts, speech and Escape. Use `wait overworld` after closing dialogue. The `state` command reports player coordinates, facing, movement status and the tile and object ahead. The `gui` command lists the active shortcuts.
+
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
 From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
@@ -30,7 +32,7 @@ Use `input mod.open` or `key 121 --alt` to toggle the mod menu. The inspector re
 
 The development profile stores overrides in `%APPDATA%\org.ebf5access.dev\Local Store\ebf5-access.json`. The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
 
-The smoke test also cycles through all 12 languages in Options and returns to English. It checks localized speech and focus restoration after each confirmation.
+Both the smoke and overworld tests use the same Options checks. They exercise pickers, checkboxes and volume steps, cycle through all 12 languages, verify localized speech and focus restoration, and return to English.
 
 For silent automation use `start -CaptureOnly`. For real speech, build with `./speech/build.ps1` first and omit `-CaptureOnly`. The launcher stages the executable and DLLs. The host starts the helper on the first announcement and keeps it across reloads. Restart the host after rebuilding Rust.
 
@@ -61,7 +63,7 @@ Prefix commands with `python dev/client.py`. Python automation can import `reque
 | speech --since 0 | Read indexed speech requests and the next cursor |
 | say "Test" --queue | Probe the speech path. Omit --queue to interrupt |
 | screenshot | Save the 1000 by 560 game display to screenshot.png in AIR app storage, replacing the last capture, and return its path |
-| state | Game mode, frame, root name, map, battle, focus and game error count |
+| state | Game mode, frame, root name, map, battle, focus, game error count and native dialogue state. In map mode, map comes from MapData. Dialogue is null when closed, otherwise it reports the textbox frame, page counter and more flag independently of mod focus. |
 | log | Last 100 in-memory events including reloads, errors, game key codes and state changes |
 | tree [path] --depth 2 | Visible display objects, text, frame and mouse listeners. Up to 500 rows. Start at depth 1 and narrow to a subtree. |
 | click 1/6 | Dispatch mouse down, up and click to a display object while attached |

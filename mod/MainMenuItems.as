@@ -50,6 +50,12 @@ package {
             screen = page;
             if (!menu) return;
             var i:int;
+            if (page == "overworld.options") {
+                options(menu.optionsMenu.menu);
+                back = "b0";
+                add(back, locale.backLabel(), menu.back, "button");
+                return;
+            }
             if (page == "intro") {
                 // The intro's full-screen mouse target is transparent.
                 var skip:DisplayObject = menu.getChildByName("skip");

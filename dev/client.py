@@ -29,7 +29,7 @@ def wait(screen, timeout=10):
                     return status
                 view = request("gui", timeout=max(0.01, deadline - monotonic()))
                 last = view["screen"]
-                if last == screen and view["items"]:
+                if last == screen and (view["items"] or "overworld.north" in view["actions"]):
                     return view
         except (OSError, ValueError) as error:
             last = str(error)

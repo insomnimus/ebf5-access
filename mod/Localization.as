@@ -4,6 +4,10 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "movement":"Movement", "pages":"Pages", "openPage":"Open the {0} page",
+                "overworld.north":"Move north", "overworld.south":"Move south",
+                "overworld.east":"Move east", "overworld.west":"Move west",
+                "overworld.interact":"Interact with the object in front of you",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Page Up", "Page Down":"Page Down", "Delete":"Delete",
                 "Insert":"Insert", "Backspace":"Backspace", "Tab":"Tab", "Caps Lock":"Caps Lock", "Num":"Num",
@@ -29,6 +33,10 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "movement":"Movimiento", "pages":"Páginas", "openPage":"Abrir la página de {0}",
+                "overworld.north":"Moverse al norte", "overworld.south":"Moverse al sur",
+                "overworld.east":"Moverse al este", "overworld.west":"Moverse al oeste",
+                "overworld.interact":"Interactuar con el objeto que tienes delante",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Inicio", "End":"Fin", "Shift":"Mayús",
                 "Ctrl":"Ctrl", "Alt":"Alt", "Page Up":"Re Pág", "Page Down":"Av Pág", "Delete":"Suprimir",
                 "Insert":"Insertar", "Backspace":"Retroceso", "Tab":"Tabulador", "Caps Lock":"Bloq Mayús",
@@ -58,6 +66,10 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "movement":"Movimento", "pages":"Páginas", "openPage":"Abrir a página de {0}",
+                "overworld.north":"Mover para o norte", "overworld.south":"Mover para o sul",
+                "overworld.east":"Mover para o leste", "overworld.west":"Mover para o oeste",
+                "overworld.interact":"Interagir com o objeto à sua frente",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Página acima", "Page Down":"Página abaixo", "Delete":"Excluir",
                 "Insert":"Inserir", "Backspace":"Retrocesso", "Tab":"Tab", "Caps Lock":"Caps Lock",
@@ -86,6 +98,10 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "movement":"Déplacements", "pages":"Pages", "openPage":"Ouvrir la page « {0} »",
+                "overworld.north":"Aller vers le nord", "overworld.south":"Aller vers le sud",
+                "overworld.east":"Aller vers l’est", "overworld.west":"Aller vers l’ouest",
+                "overworld.interact":"Interagir avec l’objet devant vous",
                 "Enter":"Entrée", "Escape":"Échap", "Home":"Début", "End":"Fin", "Shift":"Maj", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Page précédente", "Page Down":"Page suivante", "Delete":"Supprimer",
                 "Insert":"Insérer", "Backspace":"Retour arrière", "Tab":"Tabulation", "Caps Lock":"Verr Maj",
@@ -115,6 +131,10 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "movement":"Bewegung", "pages":"Seiten", "openPage":"Seite „{0}“ öffnen",
+                "overworld.north":"Nach Norden gehen", "overworld.south":"Nach Süden gehen",
+                "overworld.east":"Nach Osten gehen", "overworld.west":"Nach Westen gehen",
+                "overworld.interact":"Mit dem Objekt vor dir interagieren",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Pos1", "End":"Ende", "Shift":"Umschalt",
                 "Ctrl":"Strg", "Alt":"Alt", "Page Up":"Bild auf", "Page Down":"Bild ab", "Delete":"Entfernen",
                 "Insert":"Einfügen", "Backspace":"Rücktaste", "Tab":"Tabulator", "Caps Lock":"Feststelltaste",
@@ -143,6 +163,10 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "movement":"Poruszanie się", "pages":"Strony", "openPage":"Otwórz stronę „{0}”",
+                "overworld.north":"Idź na północ", "overworld.south":"Idź na południe",
+                "overworld.east":"Idź na wschód", "overworld.west":"Idź na zachód",
+                "overworld.interact":"Wejdź w interakcję z obiektem przed sobą",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Page Up", "Page Down":"Page Down", "Delete":"Delete",
                 "Insert":"Insert", "Backspace":"Backspace", "Tab":"Tab", "Caps Lock":"Caps Lock", "Num":"Num",
@@ -171,6 +195,10 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "movement":"Движение", "pages":"Страницы", "openPage":"Открыть страницу «{0}»",
+                "overworld.north":"Идти на север", "overworld.south":"Идти на юг",
+                "overworld.east":"Идти на восток", "overworld.west":"Идти на запад",
+                "overworld.interact":"Взаимодействовать с объектом перед собой",
                 "Enter":"Ввод", "Escape":"Escape", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Страница вверх", "Page Down":"Страница вниз", "Delete":"Delete",
                 "Insert":"Insert", "Backspace":"Backspace", "Tab":"Tab", "Caps Lock":"Caps Lock",
@@ -199,6 +227,10 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "movement":"移动", "pages":"页面", "openPage":"打开“{0}”页面",
+                "overworld.north":"向北移动", "overworld.south":"向南移动",
+                "overworld.east":"向东移动", "overworld.west":"向西移动",
+                "overworld.interact":"与面前的物体互动",
                 "Enter":"回车", "Escape":"退出键", "Home":"行首", "End":"行尾", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"向上翻页", "Page Down":"向下翻页", "Delete":"删除", "Insert":"插入",
                 "Backspace":"退格", "Tab":"制表键", "Caps Lock":"大写锁定", "Num":"小键盘", "Pause":"暂停",
@@ -219,6 +251,10 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "movement":"移動", "pages":"頁面", "openPage":"開啟「{0}」頁面",
+                "overworld.north":"向北移動", "overworld.south":"向南移動",
+                "overworld.east":"向東移動", "overworld.west":"向西移動",
+                "overworld.interact":"與面前的物件互動",
                 "Enter":"Enter", "Escape":"Esc", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"上一頁", "Page Down":"下一頁", "Delete":"刪除", "Insert":"插入",
                 "Backspace":"退格", "Tab":"Tab", "Caps Lock":"大寫鎖定", "Num":"數字鍵盤", "Pause":"暫停",
@@ -239,6 +275,10 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "movement":"Di chuyển", "pages":"Trang", "openPage":"Mở trang {0}",
+                "overworld.north":"Đi về phía bắc", "overworld.south":"Đi về phía nam",
+                "overworld.east":"Đi về phía đông", "overworld.west":"Đi về phía tây",
+                "overworld.interact":"Tương tác với vật trước mặt",
                 "Enter":"Enter", "Escape":"Escape", "Home":"Home", "End":"End", "Shift":"Shift", "Ctrl":"Ctrl",
                 "Alt":"Alt", "Page Up":"Lên trang", "Page Down":"Xuống trang", "Delete":"Delete",
                 "Insert":"Insert", "Backspace":"Backspace", "Tab":"Tab", "Caps Lock":"Caps Lock",
@@ -264,6 +304,10 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "movement":"이동", "pages":"페이지", "openPage":"{0} 페이지 열기",
+                "overworld.north":"북쪽으로 이동", "overworld.south":"남쪽으로 이동",
+                "overworld.east":"동쪽으로 이동", "overworld.west":"서쪽으로 이동",
+                "overworld.interact":"앞에 있는 물체와 상호작용",
                 "Enter":"엔터", "Escape":"이스케이프", "Home":"홈", "End":"엔드", "Shift":"시프트", "Ctrl":"컨트롤",
                 "Alt":"알트", "Page Up":"페이지 업", "Page Down":"페이지 다운", "Delete":"딜리트", "Insert":"인서트",
                 "Backspace":"백스페이스", "Tab":"탭", "Caps Lock":"캡스 락", "Num":"숫자 패드", "Pause":"일시 정지",
@@ -286,6 +330,10 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "movement":"移動", "pages":"ページ", "openPage":"「{0}」ページを開く",
+                "overworld.north":"北へ移動", "overworld.south":"南へ移動",
+                "overworld.east":"東へ移動", "overworld.west":"西へ移動",
+                "overworld.interact":"目の前のものを調べる",
                 "Enter":"エンター", "Escape":"エスケープ", "Home":"ホーム", "End":"エンド", "Shift":"シフト", "Ctrl":"コントロール",
                 "Alt":"オルト", "Page Up":"ページアップ", "Page Down":"ページダウン", "Delete":"デリート", "Insert":"インサート",
                 "Backspace":"バックスペース", "Tab":"タブ", "Caps Lock":"キャプスロック", "Num":"テンキー", "Pause":"ポーズ",
@@ -312,7 +360,14 @@ package {
         private var byId:Object = {};
         private var current:Object;
 
-        public function Localization(options:Object) {
+        private var strings:Object;
+        private var pageLabels:Object = {};
+
+        public function Localization(options:Object, gameStrings:Object) {
+            strings = gameStrings;
+            for each (var action:Object in KeyBindings.actions) {
+                if (action.group == "pages") pageLabels[action.id] = action.label;
+            }
             for (var name:String in messages) byId[options[name]] = messages[name];
             selectLanguage(options.language);
         }
@@ -324,7 +379,16 @@ package {
             return true;
         }
 
+        public function pageName(id:String):String {
+            return strings.getMenusFile()[pageLabels[id]];
+        }
+
+        public function backLabel():String {
+            return strings.getMenusFile().main9;
+        }
+
         public function text(key:String):String {
+            if (pageLabels[key]) return format("openPage", pageName(key));
             return current[key] || messages.ENGLISH[key] || key;
         }
 

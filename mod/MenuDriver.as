@@ -13,10 +13,11 @@ package {
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
         private var dialogue:Dialogue;
+        private var world:Overworld;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
-        private var parentFocus:Object = {};
+        private var parentFocus:String;
         private var list:MainMenuItems;
         private var index:int = -1;
         private static const TITLE_BUTTONS:Object = {
@@ -28,10 +29,11 @@ package {
             domain = gameDomain;
             speak = announce;
             options = domain.getDefinition("Options");
-            locale = new Localization(options);
+            locale = new Localization(options, domain.getDefinition("text.SetStrings"));
             bindings = keys;
             overlay = new ModMenu(locale, bindings, speak);
             dialogue = new Dialogue(domain, locale, speak);
+            world = new Overworld(locale, speak);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -44,6 +46,7 @@ package {
             }
             var current:MovieClip;
             var textbox:MovieClip;
+            var hud:MovieClip;
             var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
                 var clip:MovieClip = game.getChildAt(i) as MovieClip;
@@ -54,13 +57,20 @@ package {
                 else if (type == "MainMenu") screen = clip.currentMenu;
                 else if (type == "MapMenu") {
                     if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
+                    else if (clip.optionsMenu && clip.optionsMenu.visible) {
+                        current = clip;
+                        screen = "overworld.options";
+                    }
+                    else hud = clip;
                     break;
                 } else continue;
                 current = clip;
                 break;
             }
             dialogue.update(textbox, restore || languageChanged);
+            world.update(hud, restore || languageChanged);
             var changed:Boolean = current != panel || screen != page;
+            var openingOptions:Boolean = changed && screen == "overworld.options";
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
@@ -68,18 +78,32 @@ package {
             next.build(current, screen);
             if (changed || !next.pickers[picker]) picker = null;
             if (picker) next = next.pickers[picker];
-            changed = changed || !list || next.screen != list.screen;
-            if (changed && list && oldId) parentFocus[list.screen] = oldId;
+            // Only keep the parent's focus while its picker or confirmation is open.
+            var wanted:String = oldId;
+            if (changed) {
+                parentFocus = null;
+                wanted = screen == "title" ? TITLE_BUTTONS[current.previousMenu] : null;
+            } else if (next.screen != list.screen) {
+                changed = true;
+                if (next.screen == screen) {
+                    wanted = parentFocus;
+                    parentFocus = null;
+                } else {
+                    parentFocus = oldId;
+                    wanted = next.selected;
+                }
+            }
             panel = current;
             page = screen;
             list = next;
-            var wanted:String = changed ? (picker ? list.selected : parentFocus[list.screen]) : oldId;
-            if (changed && page == "title") wanted = TITLE_BUTTONS[panel.previousMenu];
             index = list.items.length ? 0 : -1;
             for (i = 0; i < list.items.length; i++) {
                 if (list.items[i].id == wanted) index = i;
             }
-            if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) announce();
+            if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) {
+                if (openingOptions) announceItem(locale, speak, list.items, index, locale.pageName(screen) + ", ");
+                else announce();
+            }
         }
 
         private function announce():void {
@@ -102,6 +126,7 @@ package {
 
         private function actions():Array {
             if (dialogue.active) return ["mod.open", "dialogue.advance", "dialogue.repeat"];
+            if (world.active) return world.actions();
             if (index < 0) return ["mod.open"];
             var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
             if (list.back) result.push("ui.back");
@@ -114,6 +139,7 @@ package {
         public function inspect():Object {
             update(true);
             if (overlay.active) return overlay.inspect();
+            if (world.active) return world.inspect();
             if (dialogue.active) return {screen:"dialogue", focused:0, actions:actions(),
                 items:[{id:"dialogue", role:"text", label:dialogue.line, value:""}]};
             return {screen:list.screen, items:list.items, focused:index, actions:actions()};
@@ -142,10 +168,11 @@ package {
         public function handleKey(key:String):Boolean {
             update();
             var modal:Boolean = overlay.active;
-            var mode:String = dialogue.active ? "dialogues" : index >= 0 ? "menus" : "global";
+            var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true);
-            return modal || mode == "dialogues" || action == KeyBindings.OPEN;
+            return modal || mode == "dialogues" || action == KeyBindings.OPEN ||
+                   action == "overworld.interact" || (world.active && world.mode == "menus");
         }
 
         public function input(action:String, keyboard:Boolean = false):Object {
@@ -159,6 +186,11 @@ package {
             if (available.indexOf(action) < 0) {
                 if (keyboard) return null;
                 throw new Error("Available actions: " + available.join(", "));
+            }
+            if (world.active) {
+                world.input(action);
+                update();
+                return keyboard ? null : inspect();
             }
             if (dialogue.active) {
                 if (action == "dialogue.repeat") speak(dialogue.line, true);

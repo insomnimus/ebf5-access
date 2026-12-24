@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits and map dialogue. Combat and overworld navigation are still planned.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue and basic overworld controls.
 
 ## Starting and reloading
 
@@ -39,6 +39,29 @@ The mod reads each page of the opening story and conversations that use the same
 - Press **R** to hear the current page again.
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustrations and separate quest reward panels are not described.
+
+## Overworld
+
+Press **W** to move north, **S** south, **D** east and **A** west. Press **Enter** to interact with the object in front of you. Movement and obstacles do not yet have spoken feedback.
+
+Each shortcut opens a page and announces its name. Press **Backspace** for Options, which uses the same controls as the title screen. **Escape** cancels an open picker or closes the page and returns to the overworld. The separate Cheats & Challenges panel and the contents of the other pages are not yet accessible.
+
+| Key | Page |
+|---|---|
+| Ctrl+I | Items |
+| Ctrl+C | Stats |
+| Ctrl+S | Skills |
+| Ctrl+U | Summons |
+| Ctrl+E | Equips |
+| Ctrl+R | Forge |
+| Ctrl+M | Map |
+| Ctrl+N | Info |
+| Backspace | Options |
+| Ctrl+V | Save |
+| Ctrl+P | Party |
+| Ctrl+Q | Quit confirmation |
+
+Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
 ## Mod menu
 
