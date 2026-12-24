@@ -48,7 +48,13 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             for bank in samples.values():
                 for a, b in zip(bank, bank[1:]):
                     self.assertEqual(b, a % 3 + 1)
-            self.assertEqual(len(press(67)), 1)
+            player_label, = press(67)
+            self.assertRegex(player_label, r"^Player, .+")
+            self.assertTrue(request("state")["cursor"]["occupied"])
+            press(38 + dx, shift=True)
+            self.assertFalse(request("state")["cursor"]["onPlayer"])
+            self.assertEqual(press(38 - dx, shift=True), [player_label])
+            self.assertTrue(request("state")["cursor"]["onPlayer"])
             line, = press(38 + dx, alt=True)
             cursor = request("state")["cursor"]
             count = abs(cursor["x"] - x)

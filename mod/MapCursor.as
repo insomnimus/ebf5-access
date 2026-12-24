@@ -68,6 +68,9 @@ package {
             return !map.tryNode(value, value, "none");
         }
 
+        // The player occupies the tile for feedback without blocking cursor travel.
+        private function get onPlayer():Boolean { return x == player.X && y == player.Y; }
+
         private function label(value:int, ty:int):String {
             if (value == 32 || value == 7) {
                 for each (var entry:Object in map.objectData) {
@@ -90,14 +93,15 @@ package {
         public function inspect():Object {
             if (!map || !map.stage) return null;
             var value:int = tile(x, y);
-            return {x:x, y:y, tile:value, occupied:blocked(value), follows:config.follows,
+            return {x:x, y:y, tile:value, onPlayer:onPlayer, occupied:onPlayer || blocked(value), follows:config.follows,
                     sounds:sounds.played, sample:sounds.sample};
         }
 
         private function announce(prefix:String = ""):void {
             var ty:int = targetY();
-            sounds.play(blocked(tile(x, y)), options.sound);
-            speak(prefix + label(tile(x, ty), ty), true);
+            sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
+            var name:String = onPlayer ? locale.playerLabel(player.player) : label(tile(x, ty), ty);
+            speak(prefix + name, true);
         }
 
         private function move(entry:Object):void {

@@ -55,7 +55,7 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
 | Space | Approach and interact with the selected object using the game's click-to-move behavior. |
 | Shift+F | Walk to the cursor. |
-| C | Return the cursor to your character. |
+| C | Return the cursor to your character and hear their name. |
 | Y | Hear column and row, starting at 0, 0 in the top left. |
 | Shift+R | Hear approximate straight-line distance and compass direction from your character. |
 | Ctrl+Shift+F | Toggle whether the cursor follows your character when they move. |

@@ -4,6 +4,7 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "tile.player":"Player, {0}",
                 "tile.warpCat":"Warp cat", "tile.bunny":"Healing bunny",
                 "settings":"Mod Settings", "cursor":"Cursor", "stepCursor":"Move cursor {0}",
                 "scanCursor":"Move cursor {0} until obstacle", "ignoreCursor":"Move cursor {0}, ignoring obstacles",
@@ -53,6 +54,7 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "tile.player":"Jugador, {0}",
                 "tile.warpCat":"Gato teletransportador", "tile.bunny":"Conejo curativo",
                 "settings":"Ajustes del mod", "cursor":"Cursor", "stepCursor":"Mover el cursor hacia el {0}",
                 "scanCursor":"Mover el cursor hacia el {0} hasta un obstáculo",
@@ -109,6 +111,7 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "tile.player":"Jogador, {0}",
                 "tile.warpCat":"Gato de teletransporte", "tile.bunny":"Coelho curandeiro",
                 "settings":"Configurações do mod", "cursor":"Cursor", "stepCursor":"Mover cursor para {0}",
                 "scanCursor":"Mover cursor para {0} até um obstáculo",
@@ -164,6 +167,7 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "tile.player":"Joueur, {0}",
                 "tile.warpCat":"Chat téléporteur", "tile.bunny":"Lapin guérisseur",
                 "settings":"Paramètres du mod", "cursor":"Curseur", "stepCursor":"Déplacer le curseur vers {0}",
                 "scanCursor":"Déplacer le curseur vers {0} jusqu’à un obstacle",
@@ -220,6 +224,7 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "tile.player":"Spieler, {0}",
                 "tile.warpCat":"Teleportkatze", "tile.bunny":"Heilhase",
                 "settings":"Mod-Einstellungen", "cursor":"Cursor", "stepCursor":"Cursor nach {0} bewegen",
                 "scanCursor":"Cursor nach {0} bis zum Hindernis bewegen",
@@ -274,6 +279,7 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "tile.player":"Gracz, {0}",
                 "tile.warpCat":"Kot teleportujący", "tile.bunny":"Leczący królik",
                 "settings":"Ustawienia moda", "cursor":"Kursor", "stepCursor":"Przesuń kursor na {0}",
                 "scanCursor":"Przesuń kursor na {0} do przeszkody",
@@ -328,6 +334,7 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "tile.player":"Игрок, {0}",
                 "tile.warpCat":"Кот-телепорт", "tile.bunny":"Лечебный кролик",
                 "settings":"Настройки мода", "cursor":"Курсор", "stepCursor":"Переместить курсор на {0}",
                 "scanCursor":"Переместить курсор на {0} до препятствия",
@@ -382,6 +389,7 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "tile.player":"玩家，{0}",
                 "tile.warpCat":"传送猫", "tile.bunny":"治愈兔",
                 "settings":"模组设置", "cursor":"光标", "stepCursor":"向{0}移动光标", "scanCursor":"向{0}移动光标直到遇到障碍",
                 "ignoreCursor":"向{0}移动光标，忽略障碍", "cursor.interact":"与光标处的物体互动", "cursor.walk":"走到光标处",
@@ -421,6 +429,7 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "tile.player":"玩家，{0}",
                 "tile.warpCat":"傳送貓", "tile.bunny":"治癒兔",
                 "settings":"模組設定", "cursor":"游標", "stepCursor":"向{0}移動游標", "scanCursor":"向{0}移動游標直到遇到障礙",
                 "ignoreCursor":"向{0}移動游標，忽略障礙", "cursor.interact":"與游標處的物件互動", "cursor.walk":"走到游標處",
@@ -460,6 +469,7 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "tile.player":"Người chơi, {0}",
                 "tile.warpCat":"Mèo dịch chuyển", "tile.bunny":"Thỏ chữa lành",
                 "settings":"Cài đặt bản mod", "cursor":"Con trỏ", "stepCursor":"Di chuyển con trỏ về hướng {0}",
                 "scanCursor":"Di chuyển con trỏ về hướng {0} đến khi gặp vật cản",
@@ -510,6 +520,7 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "tile.player":"플레이어, {0}",
                 "tile.warpCat":"순간이동 고양이", "tile.bunny":"치유 토끼",
                 "settings":"모드 설정", "cursor":"커서", "stepCursor":"커서를 {0}쪽으로 이동", "scanCursor":"장애물까지 커서를 {0}쪽으로 이동",
                 "ignoreCursor":"장애물을 무시하고 커서를 {0}쪽으로 이동", "cursor.interact":"커서 위치의 물체와 상호작용",
@@ -552,6 +563,7 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "tile.player":"プレイヤー、{0}",
                 "tile.warpCat":"ワープ猫", "tile.bunny":"回復ウサギ",
                 "settings":"MOD設定", "cursor":"カーソル", "stepCursor":"カーソルを{0}へ移動", "scanCursor":"障害物までカーソルを{0}へ移動",
                 "ignoreCursor":"障害物を無視してカーソルを{0}へ移動", "cursor.interact":"カーソル位置の対象を調べる", "cursor.walk":"カーソルまで歩く",
@@ -617,6 +629,11 @@ package {
             if (current == next) return false;
             current = next;
             return true;
+        }
+
+        public function playerLabel(number:int):String {
+            var name:String = strings.getPlayerName(number - 1);
+            return name ? format("tile.player", name) : text("here");
         }
 
         public function pageName(id:String):String {
