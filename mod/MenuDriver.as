@@ -128,6 +128,7 @@ package {
             return index;
         }
 
+        // Return true to suppress repeats until release.
         public function handleKey(key:String):Boolean {
             update();
             var modal:Boolean = overlay.active;

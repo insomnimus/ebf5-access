@@ -45,7 +45,8 @@ package {
         private function clearHeld(e:Event):void { held = {}; }
 
         private function onRelease(e:KeyboardEvent):void {
-            if (held[e.keyCode]) e.stopImmediatePropagation();
+            e.stopImmediatePropagation();
+            e.preventDefault();
             delete held[e.keyCode];
         }
 
@@ -58,12 +59,13 @@ package {
         }
 
         private function handleKey(e:KeyboardEvent):void {
+            // The game's stage listeners must never see a press, even without a binding.
+            e.stopImmediatePropagation();
+            e.preventDefault();
             log("key " + e.keyCode);
             // Holding Enter must never capture or confirm the same press.
-            if (held[e.keyCode] || menu.handleKey(KeyBindings.chord(e))) {
+            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e))) {
                 held[e.keyCode] = true;
-                e.preventDefault();
-                e.stopImmediatePropagation();
             }
         }
 
@@ -124,9 +126,20 @@ package {
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
                     var receiver:InteractiveObject = game.stage.focus || game.stage;
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
-                    return {key:code};
+                    // Probe just ahead of the game's default-priority stage listeners.
+                    var leaked:Array = [];
+                    var probe:Function = function(event:KeyboardEvent):void { leaked.push(event.type); };
+                    var keyStage:Stage = game.stage;
+                    keyStage.addEventListener(KeyboardEvent.KEY_DOWN, probe, false, 1);
+                    keyStage.addEventListener(KeyboardEvent.KEY_UP, probe, false, 1);
+                    try {
+                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                    } finally {
+                        keyStage.removeEventListener(KeyboardEvent.KEY_DOWN, probe);
+                        keyStage.removeEventListener(KeyboardEvent.KEY_UP, probe);
+                    }
+                    return {key:code, leaked:leaked};
             }
             throw new Error("Unknown command");
         }

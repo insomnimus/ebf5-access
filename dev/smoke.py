@@ -13,8 +13,10 @@ class DevHostTest(unittest.TestCase):
         self.assertEqual(language["focused"], 0)
         self.assertEqual([line["text"] for line in request("speech")["lines"]], ["English button 1 of 12"])
         cursor = request("speech")["next"]
+        self.assertEqual(request("key", code=87)["leaked"], [])  # Unbound W
+        self.assertEqual(request("gui"), language)
         for key, index in [(38, 0), (39, 0), (40, 1), (38, 0), (37, 0), (35, 11), (40, 11), (36, 0), (36, 0)]:
-            request("key", code=key)
+            self.assertEqual(request("key", code=key)["leaked"], [])
             self.assertEqual(request("gui")["focused"], index)
         self.assertEqual([line["text"] for line in request("speech", since=cursor)["lines"]],
                          [f"{language['items'][i]['label']} button {i+1} of 12" for i in [1, 0, 11, 0]])
