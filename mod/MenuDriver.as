@@ -14,6 +14,7 @@ package {
         private var overlay:ModMenu;
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
+        public var scanner:MapScanner;
         private var world:Overworld;
         private var panel:MovieClip;
         private var page:String;
@@ -35,7 +36,8 @@ package {
             overlay = new ModMenu(locale, bindings, speak, config);
             dialogue = new Dialogue(domain, locale, speak);
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
-            world = new Overworld(locale, speak, footsteps, cursor);
+            scanner = new MapScanner(domain, locale, speak, config, cursor);
+            world = new Overworld(locale, speak, footsteps, cursor, scanner);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only

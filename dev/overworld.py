@@ -17,7 +17,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
 
     def test_cursor(self):
         view = wait("overworld")
-        self.assertEqual(len([a for a in view["actions"] if a.startswith("cursor.")]), 18)
+        self.assertEqual(len([a for a in view["actions"] if a.startswith("cursor.")]), 19)
         initial = request("state")
         x, y = (initial["player"][axis] for axis in ("x", "y"))
 
@@ -44,7 +44,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 if cursor["sounds"] > before["sounds"]:
                     samples[cursor["occupied"]].append(cursor["sample"])
             self.assertEqual(press(89), [f"{x + dx*2}, {y + dy*2}"])
-            self.assertEqual(press(82, shift=True), [f"~3 tiles {vertical}{horizontal}"])
+            self.assertEqual(press(82, shift=True), [f"4 tiles {vertical}{horizontal}"])
             for bank in samples.values():
                 for a, b in zip(bank, bank[1:]):
                     self.assertEqual(b, a % 3 + 1)
@@ -103,6 +103,76 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.skipTest("No suitable wall in a straight line from the player")
         finally:
             request("input", action="cursor.center")
+
+    def test_scanner(self):
+        actions = wait("overworld")["actions"]
+        self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 7)
+
+        def press(code, **mods):
+            start = request("speech")["next"]
+            self.assertEqual(request("key", code=code, **mods)["leaked"], [])
+            line, = request("speech", since=start)["lines"]
+            self.assertTrue(line["interrupt"])
+            return line["text"]
+
+        initial = request("state")
+        scanner = initial["scanner"]
+        categories = ["All", "Loot", "NPCs", "Enemies", "Exits", "Signs", "Objects"]
+        start = [c.lower() for c in categories].index(scanner["category"])
+        groups = []
+        for offset in range(1, 8):
+            title = categories[(start + offset) % len(categories)]
+            speech = press(34, ctrl=True)
+            scanner = request("state")["scanner"]
+            self.assertEqual(scanner["category"], title.lower())
+            items = scanner["items"]
+            ids = {item["id"] for item in items}
+            self.assertEqual(len(ids), len(items))
+            if title == "All":
+                everything = ids
+            else:
+                groups.append(ids)
+            if not items:
+                self.assertEqual(speech, title + ", No items")
+                self.assertEqual(press(36), "No items")
+                continue
+            self.assertEqual(scanner["index"], 0)
+            if title == "All":
+                try:
+                    self.assertEqual(press(36), items[0]["name"])
+                    state = request("state")
+                    for axis in ("x", "y"):
+                        self.assertEqual(state["cursor"][axis], items[0][axis])
+                    self.assertEqual(state["player"], initial["player"])
+                    self.assertEqual(state["scanner"]["index"], 0)
+                finally:
+                    request("input", action="cursor.center")
+            self.assertTrue(speech.startswith(f"{title}, {items[0]['name']}, "))
+            self.assertTrue(speech.endswith(f", 1 of {len(items)}"))
+            for item in items:
+                distance = sum(abs(item[k] - initial["player"][k]) for k in ("x", "y"))
+                self.assertEqual(item["distance"], distance)
+            if scanner["sort"] == "nearest":
+                distances = [item["distance"] for item in items]
+                self.assertEqual(distances, sorted(distances))
+        self.assertEqual(set.union(*groups), everything)
+        if scanner["items"]:
+            size = len(scanner["items"])
+            self.assertTrue(press(33).endswith(f", {size} of {size}"))
+            self.assertTrue(press(34).endswith(f", 1 of {size}"))
+        try:
+            old = scanner["sort"]
+            self.assertEqual(press(80, ctrl=True, shift=True),
+                             "Alphabetical" if old == "nearest" else "Distance to the player")
+            changed = request("state")["scanner"]
+            self.assertNotEqual(changed["sort"], old)
+            if scanner["items"]:
+                self.assertGreaterEqual(changed["index"], 0)
+                self.assertEqual(changed["items"][changed["index"]]["id"], scanner["items"][0]["id"])
+        finally:
+            if request("state")["scanner"]["sort"] != old:
+                press(80, ctrl=True, shift=True)
+        self.assertEqual(request("state")["errors"], initial["errors"])
 
     def test_options(self):
         initial = wait("overworld")

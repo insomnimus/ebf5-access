@@ -55,12 +55,27 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
 | Space | Approach and interact with the selected object using the game's click-to-move behavior. |
 | Shift+F | Walk to the cursor. |
+| Home | Move the cursor to the selected scanner item and hear its name. |
 | C | Return the cursor to your character and hear their name. |
 | Y | Hear column and row, starting at 0, 0 in the top left. |
-| Shift+R | Hear approximate straight-line distance and compass direction from your character. |
+| Shift+R | Hear Manhattan distance in tiles and compass direction from your character. |
 | Ctrl+Shift+F | Toggle whether the cursor follows your character when they move. |
 
 Follow is off by default. Change it in **Alt+F10 → Mod Settings**. The setting persists across sessions.
+
+### Exploring with the scanner
+
+Press **Page Down** to hear the nearest point of interest. The scanner starts in All and includes secret pickups and unrevealed chests. It counts each horizontal or vertical tile as one meter, regardless of obstacles. For example, two tiles north and one east count as three meters.
+
+| Key | Action |
+|---|---|
+| Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
+| Ctrl+Page Down / Ctrl+Page Up | Switch categories and select the first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. |
+| Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
+| Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
+| Ctrl+Space | Approach and interact with the item, or take the selected exit. |
+
+Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting.
 
 ### Overworld pages
 
@@ -81,7 +96,7 @@ Each shortcut opens a page and announces its name. Press **Backspace** for Optio
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
 
-Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
+Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
 ## Mod menu
 

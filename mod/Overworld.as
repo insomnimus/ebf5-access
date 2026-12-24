@@ -7,6 +7,7 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var cursor:MapCursor;
+        private var scanner:MapScanner;
         private var footsteps:Footsteps;
         private var entries:Object = {};
         private var pages:Object = {};
@@ -17,7 +18,8 @@ package {
         private var heldPlayer:Object;
         private var frames:int;
 
-        public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor) {
+        public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner) {
+            scanner = reader;
             cursor = pointer;
             footsteps = sounds;
             locale = language;
@@ -39,6 +41,7 @@ package {
             var map:Object = hud && !hud.currentMenu && !hud.gallery && !hud.treasurebox.visible ? hud.maps : null;
             if (repeating && (!map || map.player != heldPlayer)) release();
             cursor.update(map);
+            scanner.update(map);
             page = hud ? pages[hud.currentMenu] : null;
             if (page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
@@ -96,6 +99,10 @@ package {
 
         private function perform(entry:Object, volume:int):void {
             var map:Object = hud.maps;
+            if (entry.group == "scanner" || entry.id == "cursor.toScanner") {
+                scanner.input(entry.id);
+                return;
+            }
             if (entry.group == "cursor") {
                 cursor.input(entry);
                 return;

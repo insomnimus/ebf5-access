@@ -24,6 +24,8 @@ From the English overworld with default bindings, run `python -B dev/overworld.p
 
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
+The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.
+
 The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–3).
 
 The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for each blocked WASD or plain cursor step, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump.

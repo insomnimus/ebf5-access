@@ -41,6 +41,10 @@ package {
             } else if (id == "settings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});
+                items.push({id:"scannerSort", label:locale.text("scannerSort"), role:"picker", value:locale.text(config.scannerSort)});
+            } else if (id == "scannerSort") {
+                button("nearest");
+                button("alphabetical");
             } else if (id == "about") {
                 button("homepage");
                 items.push({id:"version", role:"text", label:locale.format("version", VERSION), value:""});
@@ -63,7 +67,7 @@ package {
         }
 
         private function push(id:String):void {
-            stack.push({id:id, index:0});
+            stack.push({id:id, index:id == "scannerSort" && config.scannerSort == "alphabetical" ? 1 : 0});
             refresh();
         }
 
@@ -134,7 +138,10 @@ package {
             } else if (action == "ui.activate") {
                 var item:Object = items[page.index];
                 if (item.role == "text") refresh();
-                else if (item.id == "cursorFollows") {
+                else if (page.id == "scannerSort") {
+                    stack.pop();
+                    refresh(config.save("scannerSort", item.id) ? "" : locale.text("settingError") + " ");
+                } else if (item.id == "cursorFollows") {
                     var saved:Boolean = config.toggleFollow();
                     build();
                     speak(saved ? items[page.index].value : locale.text("settingError"), true);

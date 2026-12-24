@@ -71,12 +71,12 @@ package {
         // The player occupies the tile for feedback without blocking cursor travel.
         private function get onPlayer():Boolean { return x == player.X && y == player.Y; }
 
-        private function label(value:int, ty:int):String {
+        public function label(value:int, tx:int, ty:int):String {
             if (value == 32 || value == 7) {
                 for each (var entry:Object in map.objectData) {
                     if (entry.type != maps.NPCMC && entry.type != maps.WARP && entry.type != maps.BUNNY) continue;
                     var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
-                    if (!ref || ref.X != x || ref.Y != ty) continue;
+                    if (!ref || ref.X != tx || ref.Y != ty) continue;
                     if (entry.type == maps.WARP) return locale.text("tile.warpCat");
                     if (entry.type == maps.BUNNY) return locale.text("tile.bunny");
                     if (ref.data && ref.data.name) return ref.data.name;
@@ -100,8 +100,15 @@ package {
         private function announce(prefix:String = ""):void {
             var ty:int = targetY();
             sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
-            var name:String = onPlayer ? locale.playerLabel(player.player) : label(tile(x, ty), ty);
+            var name:String = onPlayer ? locale.playerLabel(player.player) : label(tile(x, ty), x, ty);
             speak(prefix + name, true);
+        }
+
+        public function moveToItem(item:Object):void {
+            x = item.x;
+            y = item.y;
+            sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
+            speak(item.name, true);
         }
 
         private function move(entry:Object):void {
@@ -122,13 +129,14 @@ package {
             else if (entry.move == "step") footsteps.bump(options.sound);
         }
 
-        private function direction():void {
-            var dx:int = x - px;
-            var dy:int = py - y;
-            var distance:int = Math.round(Math.sqrt(dx * dx + dy * dy));
+        public function bearing(tx:int, ty:int, meters:Boolean = false):String {
+            var dx:int = tx - px;
+            var dy:int = py - ty;
+            var distance:int = Math.abs(dx) + Math.abs(dy);
             var sector:int = (Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8;
-            speak(distance ? locale.format(distance == 1 ? "oneTile" : "distance", String(distance),
-                  locale.text(DIRECTIONS[sector])) : locale.text("here"), true);
+            if (!distance) return locale.text("here");
+            var key:String = meters ? (distance == 1 ? "oneMeter" : "meters") : (distance == 1 ? "oneTile" : "distance");
+            return locale.format(key, String(distance), locale.text(DIRECTIONS[sector]));
         }
 
         public function input(entry:Object):void {
@@ -140,22 +148,21 @@ package {
             switch (entry.id) {
                 case "cursor.center": x = px; y = py; announce(); break;
                 case "cursor.coordinates": speak(x + ", " + y, true); break;
-                case "cursor.direction": direction(); break;
+                case "cursor.direction": speak(bearing(x, y), true); break;
                 case "cursor.follow":
                     speak(locale.text(config.toggleFollow() ? (config.follows ? "followOn" : "followOff") : "settingError"), true);
                     break;
-                case "cursor.walk": travel(false); break;
-                case "cursor.interact": travel(true); break;
+                case "cursor.walk": travel(x, y, false); break;
+                case "cursor.interact": travel(x, targetY(), true); break;
             }
         }
 
         // Maps.select reads the physical mouse. Use its path and facing
         // protocol directly so the game owns movement and arrival effects.
-        private function travel(interact:Boolean):void {
+        public function travel(column:int, ty:int, interact:Boolean, scanner:Boolean = false, edge:String = ""):void {
             if (map.busy || player.busy || player.boosting || maps.outOfGrid(player.X, player.Y)) return;
-            var ty:int = interact ? targetY() : y;
-            var value:int = tile(x, ty);
-            var adjacent:Boolean = interact && ADJACENT.indexOf(value) >= 0;
+            var value:int = tile(column, ty);
+            var adjacent:Boolean = interact ? ADJACENT.indexOf(value) >= 0 : scanner && blocked(value);
             if (!adjacent && blocked(value)) {
                 speak(locale.text("cantWalk"), true);
                 return;
@@ -167,12 +174,12 @@ package {
             var oldResult:Boolean = map.isPath;
             for each (var side:Array in (adjacent ? APPROACH : [[0,0,""]])) {
                 // Signs and paintings are read from below.
-                if ((value == 3 || value == 59) && side[2] != "up") continue;
-                var tx:int = x + side[0];
+                if (interact && (value == 3 || value == 59) && side[2] != "up") continue;
+                var tx:int = column + side[0];
                 var row:int = ty + side[1];
                 if (maps.outOfGrid(tx, row)) continue;
                 // findPath writes path and isPath. Its return value is always false.
-                map.findPath(tx, row, reuse, adjacent);
+                map.findPath(tx, row, reuse, adjacent && interact);
                 reuse = true;
                 if (map.isPath && map.path.length < 999 && (!best || map.path.length < best.length ||
                     (map.path.length == best.length && side[2] != "down"))) {
@@ -188,11 +195,11 @@ package {
             }
             options.keyboard = false;
             map.buttonMode = true;
-            map.moveMap = "";
-            map.interact = facing;
+            map.moveMap = edge;
+            map.interact = interact ? facing : "";
             map.path = best;
             map.isPath = true;
-            if (best.length || facing) player.move();
+            if (best.length || map.interact || edge) player.move();
         }
     }
 }

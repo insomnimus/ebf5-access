@@ -38,6 +38,8 @@ package {
 
         public function toggleFollow():Boolean { return save("cursorFollows", !follows); }
 
+        public function get scannerSort():String { return data.scannerSort == "alphabetical" ? "alphabetical" : "nearest"; }
+
         public function get bindings():Object { return data.bindings || {}; }
 
         public function save(section:String, value:Object):Boolean {
