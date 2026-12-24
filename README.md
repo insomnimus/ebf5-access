@@ -1,6 +1,21 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection and title menu navigation. Submenus currently expose only the common Back button where available. Dialogue, combat and overworld navigation are still planned.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals and Credits. Dialogue, combat and overworld navigation are still planned.
+
+## Menu controls
+
+All menus use one vertical list, including grids. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
+
+| Key | Action |
+| --- | --- |
+| Up / Down | Move one item |
+| Left / Right | Adjust a slider by five percentage points |
+| Shift + Left / Right | Adjust a slider by its smallest step, one percentage point for audio |
+| Home / End | Jump to the first or last item in the menu |
+| Enter | Activate a control or repeat a read-only item |
+| Escape | Cancel a picker or go back where available |
+
+In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or language. Browse with Up and Down, then press Enter to confirm or Escape to cancel. Enter toggles checkboxes and mutes or restores audio sliders. Adjustments speak only the new state or value.
 
 ## Repository structure
 
@@ -8,6 +23,7 @@ EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a
 | --- | --- |
 | [mod/AccessMod.as](mod/AccessMod.as) | Reloadable ActionScript 3 entry point. Attaches and removes listeners, handles keyboard events and exposes game state and the display tree. |
 | [mod/MenuDriver.as](mod/MenuDriver.as) | Builds the menu model shared by keyboard navigation, speech and the development client's `gui` and `input` commands. |
+| [mod/MainMenuItems.as](mod/MainMenuItems.as) | Maps each main menu screen to rows of labels and game controls. |
 | [dev/host/Host.as](dev/host/Host.as) | Persistent Adobe AIR host. Loads the game once, swaps mod generations, records diagnostics and captures screenshots. |
 | [dev/host/ControlServer.as](dev/host/ControlServer.as) | Loopback TCP server for the running development game. |
 | [dev/host/Speech.as](dev/host/Speech.as) | Captures announcement requests and manages the native speech helper across mod reloads. |

@@ -54,7 +54,9 @@ if __name__ == "__main__":
     tree.add_argument("path", nargs="?", default=".")
     tree.add_argument("--depth", type=int, default=3)
     sub.add_parser("click").add_argument("path")
-    sub.add_parser("key").add_argument("code", type=int)
+    key = sub.add_parser("key")
+    key.add_argument("code", type=int)
+    key.add_argument("--shift", action="store_true")
     try:
         args = parser.parse_args()
         result = wait(args.screen, args.timeout) if args.cmd == "wait" else request(**vars(args))

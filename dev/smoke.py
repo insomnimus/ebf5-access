@@ -7,42 +7,119 @@ from client import request, wait
 
 class DevHostTest(unittest.TestCase):
     def test_navigation_and_reload(self):
-        wait("language")
+        language = wait("language")
+        self.assertEqual(language["focused"], 0)
+        self.assertEqual([line["text"] for line in request("speech")["lines"]], ["English button 1 of 12"])
         cursor = request("speech")["next"]
-        request("key", code=40)
-        view = request("gui")
-        self.assertEqual(view["items"][view["focused"]]["label"], "English")
-        self.assertEqual(request("speech", since=cursor)["lines"][0]["text"], "English, 1 of 12")
+        for key, index in [(38, 0), (39, 0), (40, 1), (38, 0), (37, 0), (35, 11), (40, 11), (36, 0), (36, 0)]:
+            request("key", code=key)
+            self.assertEqual(request("gui")["focused"], index)
+        self.assertEqual([line["text"] for line in request("speech", since=cursor)["lines"]],
+                         [f"{language['items'][i]['label']} button {i+1} of 12" for i in [1, 0, 11, 0]])
+        request("key", code=13)
+        wait("intro")
         request("input", action="ui.activate")
         title = wait("title")
-        self.assertIn("OPTIONS", [item["label"] for item in title["items"]])
+        self.assertEqual(title["focused"], 0)
+        self.assertEqual(request("speech")["lines"][-1]["text"], f"NEW GAME button 1 of {len(title['items'])}")
         for _ in range(3):
             view = request("input", action="ui.next")
         self.assertEqual(view["items"][view["focused"]]["label"], "OPTIONS")
         request("key", code=13)
-        wait("options")
+        options = wait("options")
+        self.assertEqual(options["focused"], 0)
+        self.assertIn("Anti-aliasing", options["items"][0]["label"])
         self.assertTrue(any(row["type"] == "MainMenu" for row in request("tree", path=".", depth=1)))
         image = Path(request("screenshot")["path"]).read_bytes()
         self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
 
         before = request("status")
         state = request("state")
-        cursor = request("speech")["next"]
         for i in range(1, 4):
             self.assertEqual(request("reload")["generation"], before["generation"] + i)
+            wait("options")
         self.assertEqual(request("state")["rootName"], state["rootName"])
         self.assertGreaterEqual(request("status")["uptime"], before["uptime"])
-        wait("options")
+        cursor = request("speech")["next"]
         request("key", code=40)
         page = request("speech", since=cursor)
         self.assertEqual(page["next"], cursor + 1)
         self.assertEqual(len(page["lines"]), 1)
-        self.assertEqual(page["lines"][0]["text"], "BACK, 1 of 1")
+        item = options["items"][1]
+        self.assertEqual(page["lines"][0]["text"],
+                         f"{item['label']} checkbox {item['value']}, 2 of {len(options['items'])}")
         self.assertTrue(page["lines"][0]["interrupt"])
         self.assertEqual(request("speech", since=page["next"])["lines"], [])
         self.assertRaises(RuntimeError, request, "input", action="unknown")
-        request("input", action="ui.back")
-        wait("title")
+        self.check_options()
+        request("key", code=35)
+        request("key", code=13)
+        self.assertEqual(wait("title")["focused"], 3)
+        for position, screen in [(1, "continue"), (2, "custom"), (4, "medals"), (5, "credits")]:
+            request("input", action="ui.first")
+            for _ in range(position):
+                request("input", action="ui.down")
+            request("key", code=13)
+            self.assertEqual(wait(screen)["focused"], 0)
+            request("key", code=40)
+            self.assertEqual(request("gui")["focused"], 1)
+            request("key", code=27)
+            self.assertEqual(wait("title")["focused"], position)
+        self.assertEqual(request("state")["errors"], state["errors"])
+
+    def check_options(self):
+        def key(code, shift=False):
+            request("key", code=code, shift=shift)
+
+        def feedback(cursor):
+            lines = request("speech", since=cursor)["lines"]
+            self.assertTrue(all(line["interrupt"] for line in lines))
+            return [line["text"] for line in lines]
+
+        options = wait("options")
+        items = options["items"]
+        self.assertEqual([it["id"] for it in items if it["role"] == "picker"],
+                         ["quality", "difficulty", "skin", "language"])
+        key(35)
+        key(38)
+        key(13)
+        choices = wait("picker.language")
+        self.assertEqual(len(choices["items"]), 12)
+        self.assertEqual(choices["items"][choices["focused"]]["label"], items[-2]["value"])
+        key(40)
+        key(27)
+        self.assertEqual(wait("options"), dict(options, focused=len(items)-2))
+
+        key(36)
+        key(13)
+        quality = wait("picker.quality")
+        move, undo = (38, 40) if quality["focused"] else (40, 38)
+        key(move)
+        key(13)
+        changed = wait("options")
+        key(13)
+        key(undo)
+        key(13)
+        self.assertNotEqual(changed["items"][0]["value"], items[0]["value"])
+        self.assertEqual(wait("options")["items"], items)
+
+        key(40)
+        cursor = request("speech")["next"]
+        key(13)
+        key(13)
+        state = items[1]["value"]
+        self.assertEqual(feedback(cursor), ["Unchecked" if state == "Checked" else "Checked", state])
+
+        music = next(i for i, item in enumerate(items) if item["id"] == "music")
+        for _ in range(music - 1):
+            key(40)
+        start = int(items[music]["value"].rstrip("%"))
+        step = 1 if start <= 94 else -1
+        cursor = request("speech")["next"]
+        for code, fine in [(38+step, False), (38+step, True), (38-step, True), (38-step, False)]:
+            key(code, fine)
+        self.assertEqual(feedback(cursor), [f"{start + step*n}%" for n in (5, 6, 5, 0)])
+        self.assertEqual(wait("options")["items"], items)
 
     def test_silent_queue(self):
         if request("status")["speech"] != "capture":

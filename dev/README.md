@@ -28,14 +28,15 @@ For silent automation use `start -CaptureOnly`. For real speech, build with `./s
 
 ```powershell
 python dev/client.py wait language
-python dev/client.py input ui.next
 python dev/client.py speech --since 0
+python dev/client.py input ui.activate
+python dev/client.py wait intro
 python dev/client.py input ui.activate
 python dev/client.py wait title
 python dev/client.py gui
 ```
 
-The example starts on a fresh language picker and selects English. Up and Down share the same handlers as `ui.previous` and `ui.next`. Enter activates the focused item. Escape invokes Back where available. Use `ui.read` to repeat the focused label. Focus starts at -1 and resets on module reload. Language selection and the title have navigation. Submenus currently expose only their common Back button. The raw display tree is still available everywhere.
+The example selects English and skips the intro. Each menu announces focus automatically. Use `ui.up`, `ui.down`, `ui.left` and `ui.right` for the arrow keys, `ui.first` and `ui.last` for Home and End, `ui.activate` for Enter and `ui.back` for Escape. Only sliders use Left and Right. Use `ui.fineLeft` and `ui.fineRight` for Shift plus Left or Right. The `gui` command includes each item’s role and value. Picker screens use names such as `picker.language`. The inspector also supports linear traversal with `ui.previous` and `ui.next` and repeating the label with `ui.read`. Focus is -1 while no controls are available.
 
 The host captures the latest 500 announcement requests across reloads. Pass the previous response's `next` as `--since` to read only new requests. A positive `dropped` counts overwritten entries. Cursors belong to one host session. The `sent` flag confirms a pipe write, not audible playback. Check `log` for Prism errors. Use the same callback passed into `AccessMod.start` for all future speech so tests observe it.
 
@@ -56,7 +57,7 @@ Prefix commands with `python dev/client.py`. Python automation can import `reque
 | log | Last 100 in-memory events including reloads, errors, game key codes and state changes |
 | tree [path] --depth 2 | Visible display objects, text, frame and mouse listeners. Up to 500 rows. Start at depth 1 and narrow to a subtree. |
 | click 1/6 | Dispatch mouse down, up and click to a display object while attached |
-| key 13 | Dispatch key down and up for a Flash key code to focus or stage |
+| key 13 | Dispatch key down and up for a Flash key code to focus or stage. Add `--shift` for fine slider adjustments. |
 
 Paths are zero-based display child indices from the game root (`.`). Inspect them again after screen changes. Synthetic events do not move the OS pointer, simulate timing or enforce hit testing. Some controls require specific event targets. Game mode can say main menu during language selection, so check the tree.
 

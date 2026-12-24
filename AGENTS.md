@@ -110,8 +110,28 @@ Python automation can import `request` and `wait` from `dev/client.py`.
 - Read `speech/README.md` for native build and protocol details.
 - Route all mod announcements through the provided speech callback.
 - This ensures announcements are observable through the dev server.
-- Use interrupting speech for navigation and immediate feedback.
-- Use queued speech when announcement ordering matters.
+- Default to interrupting speech. Queue only when explicitly requested.
+
+# Menu interaction
+- Flatten every menu and grid into one vertical list. Up and Down move
+  one item. Home and End go to the first and last item. Left and Right
+  are reserved for sliders and never move menu focus.
+- Stop at the first and last items without repeating speech. Wrap-around
+  is disabled by default and may be offered in mod settings later.
+- Announce focus when a menu opens and whenever focus changes. Restore
+  the parent menu's focused item when a child closes. Escape goes back
+  or cancels the current operation.
+- Enter activates the focused control. Use spaces without commas around
+  the role, as in "Apply button" and "Fast Text checkbox Unchecked".
+- Group mutually exclusive choices such as Language into one picker.
+  Enter opens the list on the current choice. Up and Down browse without
+  applying changes. Enter confirms and Escape cancels.
+- Enter toggles checkboxes. Announce only "Checked" or "Unchecked".
+- Left and Right adjust sliders in 5% steps. Shift plus Left or Right
+  uses the smallest step (1% for audio). Announce only the new value,
+  for example "35%".
+- Keep key bindings separate from control behavior. Hardcoded bindings
+  are temporary until modal, reassignable input is available.
 
 # Decompilation and Distribution
 - We use JPEXS Free Flash Decompiler (FFDec).

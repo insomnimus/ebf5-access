@@ -1,75 +1,144 @@
 package {
     import flash.display.*;
     import flash.events.MouseEvent;
-    import flash.text.TextField;
+    import flash.system.ApplicationDomain;
     import flash.utils.getQualifiedClassName;
 
-    // The inspector and keyboard share the same live list, labels and action dispatch.
     public class MenuDriver {
-        private static const LANGUAGES:Array = ["English", "Español", "Português", "Français",
-            "Deutsch", "Polski", "Русский", "简体中文", "繁體中文", "Tiếng Việt", "한국어", "日本語"];
         private var game:MovieClip;
+        private var domain:ApplicationDomain;
         private var speak:Function;
-        private var focus:String;
-        private var lastScreen:String;
+        private var panel:MovieClip;
+        private var page:String;
+        private var picker:String;
+        private var parentFocus:Object = {};
+        private var list:MainMenuItems;
+        private var index:int = -1;
+        private static const TITLE_BUTTONS:Object = {
+            "continue":"b2", custom:"b7", options:"b3", medals:"b4", credits:"b5"
+        };
 
-        public function MenuDriver(root:MovieClip, announce:Function) {
+        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function) {
             game = root;
+            domain = gameDomain;
             speak = announce;
         }
 
-        private function panel():MovieClip {
+        // Check the topmost panel each frame. Build potentially large lists only
+        // on transitions and on demand, including after a mouse interaction.
+        public function update(refresh:Boolean = false):void {
+            var current:MovieClip;
+            var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
                 var clip:MovieClip = game.getChildAt(i) as MovieClip;
-                if (clip && clip.visible && clip.alpha &&
-                    (clip.name == "preloader" || getQualifiedClassName(clip) == "MainMenu")) return clip;
+                if (!clip || !clip.visible || !clip.alpha) continue;
+                var type:String = getQualifiedClassName(clip);
+                if (clip.name == "preloader") screen = "language";
+                else if (type == "IntroMovie") screen = "intro";
+                else if (type == "MainMenu") screen = clip.currentMenu;
+                else continue;
+                current = clip;
+                break;
             }
-            return null;
+            var changed:Boolean = current != panel || screen != page;
+            if (!changed && !refresh && (index >= 0 || !current) &&
+                (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
+            var oldId:String = index < 0 ? null : list.items[index].id;
+            var next:MainMenuItems = new MainMenuItems();
+            next.build(current, screen);
+            if (changed || !next.pickers[picker]) picker = null;
+            if (picker) next = next.pickers[picker];
+            changed = changed || !list || next.screen != list.screen;
+            if (changed && list && oldId) parentFocus[list.screen] = oldId;
+            panel = current;
+            page = screen;
+            list = next;
+            var wanted:String = changed ? (picker ? list.selected : parentFocus[list.screen]) : oldId;
+            if (changed && page == "title") wanted = TITLE_BUTTONS[panel.previousMenu];
+            index = list.items.length ? 0 : -1;
+            for (i = 0; i < list.items.length; i++) {
+                if (list.items[i].id == wanted) index = i;
+            }
+            if (index >= 0 && (changed || oldId != list.items[index].id)) announce();
+        }
+
+        private function announce():void {
+            var item:Object = list.items[index];
+            var text:String = item.label;
+            var hasRole:Boolean = item.role != "text" && item.role != "choice";
+            if (hasRole) text += " " + item.role;
+            if (item.value) text += " " + item.value;
+            var separator:String = hasRole && !item.value ? " " : ", ";
+            speak(text + separator + (index + 1) + " of " + list.items.length, true);
+        }
+
+        private function actions():Array {
+            if (index < 0) return [];
+            var result:Array = ["ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
+            if (list.back) result.push("ui.back");
+            result.push("ui.up", "ui.down");
+            if (list.items[index].role == "slider")
+                result.push("ui.left", "ui.right", "ui.fineLeft", "ui.fineRight");
+            return result;
         }
 
         public function inspect():Object {
-            var menu:MovieClip = panel();
-            var screen:String = !menu ? "other" : menu.name == "preloader" ? "language" : menu.currentMenu;
-            if (screen != lastScreen) {
-                focus = null;
-                lastScreen = screen;
-            }
-            var items:Array = [];
-            var actions:Array = [];
-            var selected:int = -1;
-            var count:int = screen == "language" ? 12 : screen == "title" ? 7 : 0;
-            // In submenus expose only the common Back control until the content has a navigator.
-            for (var i:int = count ? 1 : 0; menu && i <= count; i++) {
-                var id:String = "b" + i;
-                var node:DisplayObject = menu.getChildByName(id);
-                if (!node || !node.visible || !node.alpha || !node.hasEventListener(MouseEvent.MOUSE_DOWN)) continue;
-                var field:TextField = menu.getChildByName("t" + i) as TextField;
-                var label:String = screen == "language" ? LANGUAGES[i-1] : field ? field.text : "";
-                if (!label) continue;
-                if (id == focus) selected = items.length;
-                items.push({id:id, label:label});
-                if (i == 0) actions.push("ui.back");
-            }
-            if (items.length) actions.push("ui.next", "ui.previous");
-            if (selected >= 0) actions.push("ui.read", "ui.activate");
-            return {screen:screen, items:items, focused:selected, actions:actions};
+            update(true);
+            return {screen:list.screen, items:list.items, focused:index, actions:actions()};
         }
 
-        public function input(action:String):Object {
-            var view:Object = inspect();
-            if (view.actions.indexOf(action) < 0) throw new Error("Available actions: " + view.actions.join(", "));
-            var n:int = view.items.length;
-            var index:int = view.focused;
-            if (action == "ui.activate" || action == "ui.back") {
-                var id:String = action == "ui.back" ? "b0" : view.items[index].id;
-                click(panel().getChildByName(id));
-                return {activated:id, screen:view.screen};
+        private function volume(id:String, delta:int):void {
+            // The original slider samples mouseX even for synthetic events.
+            var options:Object = domain.getDefinition("Options");
+            if (delta) options[id] = Math.max(0, Math.min(100, options[id] + delta));
+            else if (id == "music") options.toggleMusic();
+            else options.toggleSound();
+            domain.getDefinition("MapMenu").optionsUpdate();
+            options.save();
+            update(true);
+            speak(list.items[index].value, true);
+        }
+
+        public function input(action:String, keyboard:Boolean = false):Object {
+            update(true);
+            var available:Array = actions();
+            if (available.indexOf(action) < 0) {
+                if (keyboard) return null;
+                throw new Error("Available actions: " + available.join(", "));
             }
-            if (action == "ui.next") index = (index + 1) % n;
-            if (action == "ui.previous") index = index <= 0 ? n - 1 : index - 1;
-            focus = view.items[index].id;
-            speak(view.items[index].label + ", " + (index + 1) + " of " + n, true);
-            return inspect();
+            var n:int = list.items.length;
+            var old:int = index;
+            var id:String = action == "ui.back" ? list.back : list.items[index].id;
+            var previous:String = list.screen;
+            var item:Object = list.items[index];
+            if (item.role == "slider" && action != "ui.back" &&
+                (action == "ui.activate" || action == "ui.left" || action == "ui.right" ||
+                 action == "ui.fineLeft" || action == "ui.fineRight")) {
+                var deltas:Object = {"ui.left":-5, "ui.right":5, "ui.fineLeft":-1, "ui.fineRight":1, "ui.activate":0};
+                volume(id, deltas[action]);
+            } else if (action == "ui.activate" || action == "ui.back") {
+                if (picker) {
+                    if (action == "ui.activate" && id != list.selected) click(list.targets[id]);
+                    picker = null;
+                } else if (list.pickers[id]) {
+                    picker = id;
+                } else if (list.targets[id]) {
+                    click(list.targets[id]);
+                }
+                update(true);
+                if (action == "ui.activate" && index >= 0 && previous == list.screen && list.items[index].id == id) {
+                    if (item.role == "checkbox") speak(list.items[index].value, true);
+                    else if (!list.targets[id]) announce();
+                }
+                return {activated:id, screen:previous};
+            } else {
+                if (action == "ui.first") index = 0;
+                if (action == "ui.last") index = n - 1;
+                if ((action == "ui.next" || action == "ui.down") && index < n - 1) index++;
+                if ((action == "ui.previous" || action == "ui.up") && index > 0) index--;
+                if (old != index || action == "ui.read") announce();
+            }
+            return keyboard ? null : inspect();
         }
 
         public static function click(target:DisplayObject):void {

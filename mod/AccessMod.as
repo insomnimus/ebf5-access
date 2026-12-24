@@ -19,7 +19,7 @@ package {
             domain = gameDomain;
             log = record;
             data = domain.getDefinition("Game");
-            menu = new MenuDriver(game, speak);
+            menu = new MenuDriver(game, domain, speak);
             game.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKey);
             game.addEventListener(Event.ENTER_FRAME, onFrame);
         }
@@ -31,19 +31,24 @@ package {
 
         private function onKey(e:KeyboardEvent):void {
             log("key " + e.keyCode);
-            if (e.altKey || e.ctrlKey || e.shiftKey) return;
+            if (e.altKey || e.ctrlKey || (e.shiftKey && e.keyCode != 37 && e.keyCode != 39)) return;
             var action:String;
             switch (e.keyCode) {
-                case 38: action = "ui.previous"; break;
-                case 40: action = "ui.next"; break;
+                case 38: action = "ui.up"; break;
+                case 40: action = "ui.down"; break;
+                case 37: action = e.shiftKey ? "ui.fineLeft" : "ui.left"; break;
+                case 39: action = e.shiftKey ? "ui.fineRight" : "ui.right"; break;
+                case 36: action = "ui.first"; break;
+                case 35: action = "ui.last"; break;
                 case 13: action = "ui.activate"; break;
                 case 27: action = "ui.back"; break;
                 default: return;
             }
-            if (menu.inspect().actions.indexOf(action) >= 0) menu.input(action);
+            menu.input(action, true);
         }
 
         private function onFrame(e:Event):void {
+            menu.update();
             var value:String = data.mode + " frame=" + game.currentFrame + " map=" + data.mapNo + " battle=" + data.battleNo;
             if (value != previous) {
                 log(value);
@@ -63,7 +68,7 @@ package {
         }
 
         private function tree(node:DisplayObject, path:String, depth:int, rows:Array):void {
-            var row:Object = {path:path, name:node.name, type:getQualifiedClassName(node)};
+            var row:Object = {path:path, name:node.name, type:getQualifiedClassName(node), x:node.x, y:node.y};
             if (node is TextField) row.text = TextField(node).text.substr(0, 512);
             if (node is MovieClip) row.frame = MovieClip(node).currentFrame;
             if (node.hasEventListener(MouseEvent.CLICK)) row.click = true;
@@ -99,8 +104,8 @@ package {
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
                     var receiver:InteractiveObject = game.stage.focus || game.stage;
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code));
-                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code));
+                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, false, false, Boolean(req.shift)));
+                    receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, false, false, Boolean(req.shift)));
                     return {key:code};
             }
             throw new Error("Unknown command");
