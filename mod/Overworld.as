@@ -6,12 +6,14 @@ package {
         private var hud:MovieClip;
         private var locale:Localization;
         private var speak:Function;
+        private var footsteps:Footsteps;
         private var entries:Object = {};
         private var pages:Object = {};
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
 
-        public function Overworld(language:Localization, announce:Function) {
+        public function Overworld(language:Localization, announce:Function, sounds:Footsteps) {
+            footsteps = sounds;
             locale = language;
             speak = announce;
             for each (var entry:Object in KeyBindings.actions) {
@@ -45,7 +47,7 @@ package {
                     focused:page ? 0 : -1, actions:actions()};
         }
 
-        public function input(action:String):void {
+        public function input(action:String, volume:int):void {
             if (action == "ui.back") {
                 hud.closeMenus();
                 return;
@@ -60,10 +62,19 @@ package {
             // Use the native map handler directly. Never forward a rebound chord
             // to the stage or leave a direction pressed across a modal change.
             var code:uint = entry.gameKey;
+            var player:Object = map.player;
+            var walking:Boolean = entry.group == "movement" && !map.busy && !player.busy;
+            var x:int = player.X;
+            var y:int = player.Y;
             try {
                 map.keyDown(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code));
             } finally {
                 map.keyUp(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code));
+            }
+            // The game changes coordinates immediately on success. Use its
+            // result so equipment and directional restrictions apply too.
+            if (walking && map.player == player && player.X == x && player.Y == y) {
+                footsteps.bump(volume);
             }
         }
     }

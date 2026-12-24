@@ -13,6 +13,9 @@ package {
         private var data:Object;
         private var previous:String;
         private var menu:MenuDriver;
+        private var footsteps:Footsteps;
+        private var maps:Object;
+        private var options:Object;
         private var held:Object = {};
 
         public function start(rootClip:MovieClip, gameDomain:ApplicationDomain, record:Function, speak:Function):void {
@@ -20,9 +23,12 @@ package {
             domain = gameDomain;
             log = record;
             data = domain.getDefinition("Game");
+            maps = domain.getDefinition("Maps");
+            options = domain.getDefinition("Options");
+            footsteps = new Footsteps();
             var config:ModConfig = new ModConfig();
             config.load(log);
-            menu = new MenuDriver(game, domain, speak, new KeyBindings(config));
+            menu = new MenuDriver(game, domain, speak, new KeyBindings(config), footsteps);
             for each (var capture:Boolean in [true, false]) {
                 game.stage.addEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture, 1000);
                 game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
@@ -40,6 +46,7 @@ package {
                 game.stage.removeEventListener(Event.DEACTIVATE, clearHeld);
             }
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
+            if (footsteps) footsteps.dispose();
         }
 
         private function clearHeld(e:Event):void { held = {}; }
@@ -71,6 +78,8 @@ package {
 
         private function onFrame(e:Event):void {
             menu.update();
+            var map:Object = data.mode == "map" ? maps.instance : null;
+            footsteps.update(map && map.stage ? map.player : null, mapNumber(), options.sound);
             var value:String = data.mode + " frame=" + game.currentFrame + " map=" + mapNumber() + " battle=" + data.battleNo;
             if (value != previous) {
                 log(value);
@@ -124,7 +133,8 @@ package {
                 case "state":
                     var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;
                     var player:Object = map ? map.player : null;
-                    return {mode:data.mode, map:mapNumber(), dialogue:dialogueState(map), battle:data.battleNo, frame:game.currentFrame,
+                    return {mode:data.mode, map:mapNumber(), footsteps:footsteps.played, wallBumps:footsteps.bumps,
+                            dialogue:dialogueState(map), battle:data.battleNo, frame:game.currentFrame,
                             player:player ? {x:player.X, y:player.Y, facing:player.facing, busy:player.busy,
                                            facingTile:map.grid[player.facingTile()], facingObject:facingObject(map)} : null,
                             rootName:game.name, errors:domain.getDefinition("Main").errorCount,

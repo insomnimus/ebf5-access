@@ -24,6 +24,8 @@ From the English overworld with default bindings, run `python -B dev/overworld.p
 
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
+The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for any blocked move, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump.
+
 From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
 
 ## Driving the mod

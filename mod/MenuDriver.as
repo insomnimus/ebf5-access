@@ -24,7 +24,7 @@ package {
             "continue":"b2", custom:"b7", options:"b3", medals:"b4", credits:"b5"
         };
 
-        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, keys:KeyBindings) {
+        public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, keys:KeyBindings, footsteps:Footsteps) {
             game = root;
             domain = gameDomain;
             speak = announce;
@@ -33,7 +33,7 @@ package {
             bindings = keys;
             overlay = new ModMenu(locale, bindings, speak);
             dialogue = new Dialogue(domain, locale, speak);
-            world = new Overworld(locale, speak);
+            world = new Overworld(locale, speak, footsteps);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -188,7 +188,7 @@ package {
                 throw new Error("Available actions: " + available.join(", "));
             }
             if (world.active) {
-                world.input(action);
+                world.input(action, options.sound);
                 update();
                 return keyboard ? null : inspect();
             }
