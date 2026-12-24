@@ -22,6 +22,8 @@ The launcher copies the installed runtime, launcher and unmodified game SWF to i
 
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
+From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
+
 ## Driving the mod
 
 Use `input mod.open` or `key 121 --alt` to toggle the mod menu. The inspector reports `mod.capture` while waiting for a key and `mod.confirm` while waiting for Enter or Escape. For example, `key 75 --ctrl --alt --shift` sends Ctrl+Alt+Shift+K.

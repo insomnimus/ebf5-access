@@ -12,6 +12,7 @@ package {
         private var locale:Localization;
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
+        private var dialogue:Dialogue;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
@@ -30,6 +31,7 @@ package {
             locale = new Localization(options);
             bindings = keys;
             overlay = new ModMenu(locale, bindings, speak);
+            dialogue = new Dialogue(domain, locale, speak);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -41,6 +43,7 @@ package {
                 return;
             }
             var current:MovieClip;
+            var textbox:MovieClip;
             var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
                 var clip:MovieClip = game.getChildAt(i) as MovieClip;
@@ -49,10 +52,14 @@ package {
                 if (clip.name == "preloader") screen = "language";
                 else if (type == "IntroMovie") screen = "intro";
                 else if (type == "MainMenu") screen = clip.currentMenu;
-                else continue;
+                else if (type == "MapMenu") {
+                    if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
+                    break;
+                } else continue;
                 current = clip;
                 break;
             }
+            dialogue.update(textbox, restore || languageChanged);
             var changed:Boolean = current != panel || screen != page;
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
@@ -94,6 +101,7 @@ package {
         }
 
         private function actions():Array {
+            if (dialogue.active) return ["mod.open", "dialogue.advance", "dialogue.repeat"];
             if (index < 0) return ["mod.open"];
             var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
             if (list.back) result.push("ui.back");
@@ -106,6 +114,8 @@ package {
         public function inspect():Object {
             update(true);
             if (overlay.active) return overlay.inspect();
+            if (dialogue.active) return {screen:"dialogue", focused:0, actions:actions(),
+                items:[{id:"dialogue", role:"text", label:dialogue.line, value:""}]};
             return {screen:list.screen, items:list.items, focused:index, actions:actions()};
         }
 
@@ -132,9 +142,10 @@ package {
         public function handleKey(key:String):Boolean {
             update();
             var modal:Boolean = overlay.active;
-            var action:String = modal ? overlay.keyAction(key) : bindings.lookup(index >= 0 ? "menus" : "global", key);
+            var mode:String = dialogue.active ? "dialogues" : index >= 0 ? "menus" : "global";
+            var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             if (action && (!modal || overlay.actions().indexOf(action) >= 0)) input(action, true);
-            return modal || action == KeyBindings.OPEN;
+            return modal || mode == "dialogues" || action == KeyBindings.OPEN;
         }
 
         public function input(action:String, keyboard:Boolean = false):Object {
@@ -148,6 +159,12 @@ package {
             if (available.indexOf(action) < 0) {
                 if (keyboard) return null;
                 throw new Error("Available actions: " + available.join(", "));
+            }
+            if (dialogue.active) {
+                if (action == "dialogue.repeat") speak(dialogue.line, true);
+                else dialogue.advance();
+                update();
+                return keyboard ? null : inspect();
             }
             var n:int = list.items.length;
             var old:int = index;

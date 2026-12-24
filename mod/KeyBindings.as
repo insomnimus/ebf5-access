@@ -2,7 +2,7 @@ package {
     import flash.events.KeyboardEvent;
 
     public class KeyBindings {
-        public static const MODES:Array = ["global", "menus", "combat", "overworld", "inventory"];
+        public static const MODES:Array = ["global", "menus", "dialogues", "combat", "overworld", "inventory"];
         public static const OPEN:String = "mod.open";
         public static const OPEN_KEY:String = "Alt+121"; // Alt+F10
 
@@ -17,7 +17,9 @@ package {
             {id:"ui.right", mode:"menus", group:"sliders", key:"39"},
             {id:"ui.left", mode:"menus", group:"sliders", key:"37"},
             {id:"ui.fineRight", mode:"menus", group:"sliders", key:"Shift+39"},
-            {id:"ui.fineLeft", mode:"menus", group:"sliders", key:"Shift+37"}
+            {id:"ui.fineLeft", mode:"menus", group:"sliders", key:"Shift+37"},
+            {id:"dialogue.advance", mode:"dialogues", key:"32"},
+            {id:"dialogue.repeat", mode:"dialogues", key:"82"}
         ];
 
         private var config:ModConfig;

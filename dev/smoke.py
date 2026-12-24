@@ -97,7 +97,7 @@ class DevHostTest(unittest.TestCase):
         self.assertEqual(keys(13, 27), dict(root, focused=1))
         modes = keys(36, 13)
         self.assertEqual([it["id"] for it in modes["items"]],
-                         ["global", "menus", "combat", "overworld", "inventory", "reset"])
+                         ["global", "menus", "dialogues", "combat", "overworld", "inventory", "reset"])
         self.assertEqual(keys(13)["items"][0]["role"], "text")
         nav = keys(27, 40, 13, 40, 40, 13)
         self.assertEqual([it["value"] for it in nav["items"]], ["Arrow down", "Arrow up", "Home", "End"])
@@ -227,6 +227,16 @@ class DevHostTest(unittest.TestCase):
             self.assertEqual(label == "Key Bindings", code == "eng")
             line, = request("speech", since=cursor)["lines"]
             self.assertTrue(line["text"].startswith(label + " "))
+            action("activate")
+            action("down")
+            self.assertEqual(action("down")["items"][2]["id"], "dialogues")
+            bindings = action("activate")
+            self.assertEqual(bindings["screen"], "mod.dialogues")
+            self.assertEqual(bindings["items"][1]["value"], "R")
+            for item in bindings["items"]:
+                self.assertNotEqual(item["label"], item["id"])
+            action("back")
+            action("back")
             self.assertEqual(action("back"), view)
             if code == "spa":
                 action("first")

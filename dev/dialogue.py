@@ -1,0 +1,53 @@
+"""Exercise the opening story from the dev title screen with default bindings."""
+import unittest
+
+from client import request, wait
+
+
+class DialogueTest(unittest.TestCase):
+    def test_opening(self):
+        wait("title")
+        errors = request("state")["errors"]
+        request("input", action="ui.first")
+        cursor = request("speech")["next"]
+
+        def key(code):
+            self.assertEqual(request("key", code=code)["leaked"], [])
+
+        def announcement():
+            nonlocal cursor
+            view = wait("dialogue")
+            speech = request("speech", since=cursor)
+            cursor = speech["next"]
+            line, = speech["lines"]
+            self.assertTrue(line["interrupt"])
+            self.assertEqual(line["text"], view["items"][0]["label"])
+            self.assertNotIn("□", line["text"])
+            return line["text"]
+
+        request("input", action="ui.activate")
+        first = announcement()
+        self.assertGreater(len(first), 30)
+        self.assertRegex(first, r"^.{1,16}(?:\. |。)")
+        key(13)
+        key(82)
+        self.assertEqual(announcement(), first)
+        request("reload")
+        self.assertEqual(announcement(), first)
+        request("input", action="dialogue.repeat")
+        self.assertEqual(announcement(), first)
+
+        previous = first
+        for _ in range(10):
+            key(32)
+            current = announcement()
+            self.assertNotEqual(current, previous)
+            previous = current
+        request("input", action="dialogue.advance")
+        self.assertNotIn("dialogue.advance", request("gui")["actions"])
+        self.assertEqual(request("speech", since=cursor)["lines"], [])
+        self.assertEqual(request("state")["errors"], errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

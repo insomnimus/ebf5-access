@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals and Credits. Dialogue, combat and overworld navigation are still planned.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits and map dialogue. Combat and overworld navigation are still planned.
 
 ## Starting and reloading
 
@@ -31,9 +31,18 @@ All menus use one vertical list, including grids. The mod announces focus on ope
 
 In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or language. Browse with Up and Down, then press Enter to confirm or Escape to cancel. Enter toggles checkboxes and mutes or restores audio sliders. Adjustments speak only the new state or value.
 
+## Dialogues
+
+The mod reads each page of the opening story and conversations that use the same map dialogue box. It announces the speaker when the game identifies them, then the full page without waiting for the typing animation.
+
+- Press **Space** to advance one page or close the final page.
+- Press **R** to hear the current page again.
+
+Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustrations and separate quest reward panels are not described.
+
 ## Mod menu
 
-Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize the controls above. Menu navigation and Sliders each open a group of related actions. The other modes have no configurable actions yet.
+Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize menu controls. Menu navigation and Sliders each open a group of related actions.
 
 Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. Alt+F10 closes the menu and discards a pending change.
 
