@@ -1,0 +1,85 @@
+param(
+    [ValidateSet('start','build','reload','watch')]
+    [string]$Action = 'reload',
+    [string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
+    [switch]$CaptureOnly
+)
+$ErrorActionPreference = 'Stop'
+Set-Location "$PSScriptRoot/.."
+$dir = '.tools/dev'
+$compiler = '.tools/package/lib/flex_sdk/lib/mxmlc.jar'
+if (!(Test-Path '.tools/ffdec/flashlib/airglobal.swc')) {
+    throw 'Extract the portable FFDec archive into .tools/ffdec first. See dev/README.md.'
+}
+if ($Action -eq 'start' -and (Get-Process 'AccessDev','Epic Battle Fantasy 5' -ErrorAction SilentlyContinue)) {
+    throw 'Close the existing game before starting the dev host.'
+}
+if (!(Test-Path $compiler)) {
+    Invoke-WebRequest https://registry.npmjs.org/flex-sdk/-/flex-sdk-4.6.0-0.tgz -OutFile .tools/flex.tgz
+    $hash = (Get-FileHash .tools/flex.tgz -Algorithm SHA512).Hash
+    if ($hash -ne [Convert]::ToHexString([Convert]::FromBase64String('0/Fzv1sJrDqdCztkPmZctMwBxxQwgZ8gEKrb97srBeHJAkaffaJC/xMx1o5r57GESZNZUOig7XZ4pDulU1Tfcw=='))) { throw 'Bad SDK checksum' }
+    tar -xzf .tools/flex.tgz -C .tools package/lib/flex_sdk/lib
+    if ($LASTEXITCODE) { throw 'SDK extraction failed' }
+}
+New-Item -ItemType Directory -Force $dir | Out-Null
+function Build-Swf($Source, $Name, $Library) {
+    $flags = @(
+        '-load-config=', '-theme=', '-compiler.fonts.local-fonts-snapshot=',
+        '-compiler.fonts.managers=', '-library-path=', '-target-player=11.1',
+        '-swf-version=32', '-debug=true',
+        "-compiler.external-library-path=.tools/ffdec/flashlib/$Library.swc",
+        "-output=$dir/$Name.new.swf"
+    )
+    java -jar $compiler @flags $Source
+    if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
+    [IO.File]::Move("$PWD/$dir/$Name.new.swf","$PWD/$dir/$Name.swf",$true)
+}
+function Update-Mod {
+    Build-Swf mod/AccessMod.as AccessMod playerglobal32_0
+    if ($Action -in 'reload','watch') {
+        python dev/client.py reload
+        if ($LASTEXITCODE) { throw 'Reload failed' }
+    }
+}
+if ($Action -eq 'watch') {
+    $previous = ''
+    while ($true) {
+        $stamp = (Get-ChildItem mod -Recurse -File -Filter *.as | ForEach-Object {
+            "$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
+        }) -join ','
+        if ($stamp -ne $previous) {
+            $previous = $stamp
+            try { Update-Mod } catch { Write-Warning $_ }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+Update-Mod
+if ($Action -eq 'reload') { return }
+Build-Swf dev/host/Host.as Host airglobal
+if ($Action -eq 'build') { return }
+if (!$CaptureOnly) {
+    if (!(Test-Path speech/target/release/ebf5-speech.exe)) {
+        throw 'Build the helper with ./speech/build.ps1 or start with -CaptureOnly.'
+    }
+    New-Item -ItemType Directory -Force "$dir/speech" | Out-Null
+    Copy-Item speech/target/release/ebf5-speech.exe,speech/target/release/*.dll "$dir/speech/"
+}
+$CaptureOnly.IsPresent.ToString() | Set-Content "$dir/capture-only" -NoNewline
+New-Item -ItemType Directory -Force "$dir/META-INF/AIR" | Out-Null
+Copy-Item dev/application.xml "$dir/META-INF/AIR/application.xml"
+Copy-Item "$Game/Epic Battle Fantasy 5.exe" "$dir/AccessDev.exe"
+Copy-Item "$Game/Adobe AIR" $dir -Recurse -Force
+Copy-Item "$Game/Epic Battle Fantasy 5.swf" "$dir/Game.swf"
+$app = Start-Process -WindowStyle Hidden -FilePath "$dir/AccessDev.exe" -WorkingDirectory (Resolve-Path $dir) -PassThru
+for ($i = 0; $i -lt 60; $i++) {
+    if ($app.HasExited) { throw "Dev host exited with code $($app.ExitCode)" }
+    Start-Sleep -Milliseconds 500
+    $status = python dev/client.py status 2>$null
+    if (!$LASTEXITCODE -and ($status | ConvertFrom-Json).generation) {
+        $status
+        return
+    }
+}
+throw 'Timed out waiting for the mod. Check python dev/client.py log and TCP port 48551.'
+

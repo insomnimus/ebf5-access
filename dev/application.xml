@@ -1,0 +1,14 @@
+<application xmlns="http://ns.adobe.com/air/application/21.0">
+  <id>org.ebf5access.dev</id>
+  <versionNumber>1.0</versionNumber>
+  <filename>AccessDev</filename>
+  <name>EBF5 Access Dev</name>
+  <initialWindow>
+    <content>Host.swf</content>
+    <visible>true</visible>
+    <width>1000</width>
+    <height>560</height>
+    <renderMode>direct</renderMode>
+  </initialWindow>
+  <supportedProfiles>extendedDesktop</supportedProfiles>
+</application>

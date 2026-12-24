@@ -1,0 +1,52 @@
+# EBF5 Access
+
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection and title menu navigation. Submenus currently expose only the common Back button where available. Dialogue, combat and overworld navigation are still planned.
+
+## Repository structure
+
+| Path | Responsibility |
+| --- | --- |
+| [mod/AccessMod.as](mod/AccessMod.as) | Reloadable ActionScript 3 entry point. Attaches and removes listeners, handles keyboard events and exposes game state and the display tree. |
+| [mod/MenuDriver.as](mod/MenuDriver.as) | Builds the menu model shared by keyboard navigation, speech and the development client's `gui` and `input` commands. |
+| [dev/host/Host.as](dev/host/Host.as) | Persistent Adobe AIR host. Loads the game once, swaps mod generations, records diagnostics and captures screenshots. |
+| [dev/host/ControlServer.as](dev/host/ControlServer.as) | Loopback TCP server for the running development game. |
+| [dev/host/Speech.as](dev/host/Speech.as) | Captures announcement requests and manages the native speech helper across mod reloads. |
+| [dev/application.xml](dev/application.xml) | AIR descriptor for the separate development app. |
+| [dev/dev.ps1](dev/dev.ps1) | Builds the SWFs, stages the local runtime, launches the host and supports manual or automatic reloads. |
+| [dev/client.py](dev/client.py) | Command-line driver and Python API for inspecting and controlling a live session. |
+| [dev/smoke.py](dev/smoke.py) | Live integration tests for menu actions, speech, screenshots and reloads. |
+| [speech/src/main.rs](speech/src/main.rs) | Windows x64 helper. Reads one-way JSON string commands from stdin and calls Prism. |
+| [speech/build.ps1](speech/build.ps1) | Tests and builds the Rust crate defined by [Cargo.toml](speech/Cargo.toml) and [Cargo.lock](speech/Cargo.lock), then stages its DLLs. |
+| [AGENTS.md](AGENTS.md) | Project instructions and facts about the installed game. |
+| [RESEARCH.md](RESEARCH.md) | Initial investigation, original SWF fingerprints and Steam wrapper integration notes. |
+
+## Development workflow
+
+Follow the [development setup](dev/README.md) for prerequisites and commands. With the Steam game closed, run these from the repository root in PowerShell.
+
+```powershell
+./dev/dev.ps1 start -CaptureOnly
+python -B dev/smoke.py
+python dev/client.py gui
+python dev/client.py speech --since 0
+python dev/client.py quit
+```
+
+The smoke test expects a fresh language picker and returns to the title menu. Capture-only mode records speech requests silently. For screen reader testing, follow the [speech helper setup](speech/README.md), then start without `-CaptureOnly`.
+
+| After editing | How to test |
+| --- | --- |
+| `mod/*.as` | Run `./dev/dev.ps1 reload` with the host running, or use `./dev/dev.ps1 watch`. The game stays loaded. Mod focus resets. |
+| `dev/host/*.as` or `dev/application.xml` | Quit and restart the development host. |
+| `speech/` | Run `./speech/build.ps1` and restart the host to stage the new executable and DLLs. |
+| Python client or tests | Rerun the script. Start a fresh session if the test depends on initial game state. |
+
+The development host loads the game SWF directly. The Steam version runs it through `wrapper.swf` and `wrapper.html`. Verify Steam features and `.meow` saves separately. The development host and control server are development tools only.
+
+## Local files excluded from Git
+
+- `decompiled/` is a Windows junction into the installed game's `decompiled` directory. Edits through it change files outside this repository. Read the game scripts under `Epic Battle Fantasy 5/scripts/` and desktop integration under `wrapper/scripts/`. The development build does not compile these exports.
+- `.tools/` contains local FFDec, Flex and Prism dependencies. Its `dev/` subdirectory holds the copied game and AIR runtime, compiled SWFs and staged helper.
+- `speech/target/` contains Cargo output, including the release helper and staged DLLs.
+
+Keep original and decompiled game files out of commits and releases. Distribute mod code and patches against the player's own installation.

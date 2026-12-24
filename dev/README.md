@@ -1,0 +1,63 @@
+# EBF5 development host
+
+From the repository root, use PowerShell 7.2+, Java 8, Python 3.11 and the Steam Windows install. Extract the [FFDec 26.6.0 portable zip](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/version26.6.0) under `.tools/ffdec` for its flashlib SWCs. The build downloads and checks the Flex 4.6 compiler on first use.
+
+```powershell
+pwsh -NoProfile -File dev/dev.ps1 start -CaptureOnly
+python dev/client.py status
+python dev/client.py state
+python dev/client.py tree --depth 1
+python dev/client.py log
+```
+
+The launcher copies the installed runtime, launcher and unmodified game SWF to ignored `.tools/dev` and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
+
+## Working loop
+
+- Run `pwsh -NoProfile -File dev/dev.ps1 watch` in another terminal. It builds once and polls `mod/**/*.as` every 500 ms. Ctrl+C stops watching.
+- For a single rebuild and swap use `pwsh -NoProfile -File dev/dev.ps1 reload`. Use `build` for an offline compile of both SWFs.
+- Run `python dev/client.py reload` to reload the last compiled SWF without rebuilding.
+- Use `python dev/client.py quit` to exit. Restart after changing files in `dev/host`.
+- On a fresh session at language selection, `python -B dev/smoke.py` selects English, opens Options, reloads three times and checks for duplicate key handling. It also checks speech and screenshots, then returns to the title. Run with `-CaptureOnly` to include the queued speech test.
+
+The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
+
+## Driving the mod
+
+For silent automation use `start -CaptureOnly`. For real speech, build with `./speech/build.ps1` first and omit `-CaptureOnly`. The launcher stages the executable and DLLs. The host starts the helper on the first announcement and keeps it across reloads. Restart the host after rebuilding Rust.
+
+```powershell
+python dev/client.py wait language
+python dev/client.py input ui.next
+python dev/client.py speech --since 0
+python dev/client.py input ui.activate
+python dev/client.py wait title
+python dev/client.py gui
+```
+
+The example starts on a fresh language picker and selects English. Up and Down share the same handlers as `ui.previous` and `ui.next`. Enter activates the focused item. Escape invokes Back where available. Use `ui.read` to repeat the focused label. Focus starts at -1 and resets on module reload. Language selection and the title have navigation. Submenus currently expose only their common Back button. The raw display tree is still available everywhere.
+
+The host captures the latest 500 announcement requests across reloads. Pass the previous response's `next` as `--since` to read only new requests. A positive `dropped` counts overwritten entries. Cursors belong to one host session. The `sent` flag confirms a pipe write, not audible playback. Check `log` for Prism errors. Use the same callback passed into `AccessMod.start` for all future speech so tests observe it.
+
+## Control commands
+
+Prefix commands with `python dev/client.py`. Python automation can import `request` from client.py, as in smoke.py.
+
+| Command | Result |
+| --- | --- |
+| status | Host uptime in ms, load status and mod generation |
+| gui | Current mod screen, item labels, zero-based focus and available actions |
+| input ui.next | Invoke a named action on the current screen |
+| wait title --timeout 10 | Wait for controls on a screen, or use ready to wait for the module |
+| speech --since 0 | Read indexed speech requests and the next cursor |
+| say "Test" --queue | Probe the speech path. Omit --queue to interrupt |
+| screenshot | Save the 1000 by 560 game display to screenshot.png in AIR app storage, replacing the last capture, and return its path |
+| state | Game mode, frame, root name, map, battle, focus and game error count |
+| log | Last 100 in-memory events including reloads, errors, game key codes and state changes |
+| tree [path] --depth 2 | Visible display objects, text, frame and mouse listeners. Up to 500 rows. Start at depth 1 and narrow to a subtree. |
+| click 1/6 | Dispatch mouse down, up and click to a display object while attached |
+| key 13 | Dispatch key down and up for a Flash key code to focus or stage |
+
+Paths are zero-based display child indices from the game root (`.`). Inspect them again after screen changes. Synthetic events do not move the OS pointer, simulate timing or enforce hit testing. Some controls require specific event targets. Game mode can say main menu during language selection, so check the tree.
+
+The dev server listens on `127.0.0.1:48551` once the game initializes. Closing the game window, unloading the game SWF or sending `quit` shuts down the host and server together. Any local process can issue commands without authentication. Each connection accepts one newline-terminated UTF-8 JSON request such as `{"cmd":"status"}`, up to 4096 bytes including the newline. No command accepts executable code or a file path. Keep the host out of release builds.
