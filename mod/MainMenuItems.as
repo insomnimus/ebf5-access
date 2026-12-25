@@ -48,6 +48,14 @@ package {
                 add(id || name, label, target, "button");
         }
 
+        public function naming(box:MovieClip):void {
+            screen = "combat.naming";
+            back = "cancel";
+            add("nickname", locale.text("combat.nickname"), box.inputBox, "editable", box.inputBox.text);
+            add("confirm", field(box, "tf1"), box.confirm, "button");
+            add("cancel", field(box, "tf2"), box.cancel, "button");
+        }
+
         public function victory(box:MovieClip, battle:Object, players:Object, strings:Object, noRewards:Boolean):void {
             screen = "combat.victory";
             var labels:Object = strings.getMenusFile();

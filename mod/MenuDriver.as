@@ -13,6 +13,7 @@ package {
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
         private var search:MenuSearch;
+        private var editor:TextEditor;
         public var sounds:InterfaceSounds;
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
@@ -79,7 +80,10 @@ package {
                 else if (type == "BattleMenu") {
                     battle = clip;
                     if (clip.speechBox && clip.speechBox.visible) textbox = clip.speechBox;
-                    else if (clip.awardDisplay && clip.awardDisplay.visible && clip.awardDisplay.done.visible) {
+                    else if (clip.naming && clip.naming.visible) {
+                        current = clip.naming;
+                        screen = "combat.naming";
+                    } else if (clip.awardDisplay && clip.awardDisplay.visible && clip.awardDisplay.done.visible) {
                         current = clip.awardDisplay;
                         screen = "combat.victory";
                     }
@@ -125,6 +129,7 @@ package {
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
             sounds.updateMap(mapMenu ? current : hud);
             var changed:Boolean = current != panel || screen != page;
+            if (changed) editor = null;
             // A mouse interaction can replace the active panel or its rows.
             if (search && (changed || dialogue.active || currentView().items != search.items))
                 search = null;
@@ -134,7 +139,8 @@ package {
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
             var next:MainMenuItems = new MainMenuItems(locale);
-            if (screen == "combat.victory") {
+            if (screen == "combat.naming") next.naming(current);
+            else if (screen == "combat.victory") {
                 var flags:Object = domain.getDefinition("Flags");
                 next.victory(current, domain.getDefinition("Battle"), domain.getDefinition("Players"),
                              domain.getDefinition("text.SetStrings"), flags.expStyle == flags.NO_EXP && !options.alwaysScaleFoes);
@@ -231,6 +237,11 @@ package {
         public function inspect():Object {
             update(!search);
             var view:Object = currentView();
+            if (editor) {
+                view.editing = true;
+                view.actions = [];
+                return view;
+            }
             if (search) {
                 view.actions = combatControls ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
                 view.search = search.inspect();
@@ -289,6 +300,14 @@ package {
         // Return true to suppress repeats until release.
         public function handleKey(key:String, code:uint, character:uint):Boolean {
             update();
+            if (editor) {
+                if (editor.handleKey(code, character)) {
+                    editor = null;
+                    update(true);
+                    announce();
+                }
+                return true;
+            }
             if (search) {
                 var command:String = bindings.lookup(combatControls ? "combat.search" : "search", key, overlay.recovery);
                 if (command) input(command, true, code);
@@ -308,13 +327,14 @@ package {
                 return true;
             }
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
-            return modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
+            return editor != null || modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
                    (world.active && world.mode == "menus");
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(!search);
+            if (editor) throw new Error("Use keyboard input while editing text");
             combat.events.queued = false;
             var destination:int = -1;
             var inCombat:Boolean = combatControls;
@@ -390,7 +410,11 @@ package {
                 var deltas:Object = {"ui.left":-5, "ui.right":5, "ui.fineLeft":-1, "ui.fineRight":1, "ui.activate":0};
                 volume(id, deltas[action]);
             } else if (action == "ui.activate" || action == "ui.back") {
-                if (picker) {
+                if (action == "ui.activate" && item.role == "editable") {
+                    editor = new TextEditor(list.targets[id], locale, speak);
+                    editor.start();
+                    return keyboard ? null : inspect();
+                } else if (picker) {
                     if (action == "ui.activate" && id != list.selected) click(list.targets[id]);
                     picker = null;
                 } else if (list.pickers[id]) {
