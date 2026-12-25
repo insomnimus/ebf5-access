@@ -29,6 +29,8 @@ package {
         private var objects:Array;
         private var nativeMenu:String;
         private var cursor:Object;
+        private var logIndex:int = -1;
+        private var emptyLog:Array;
 
         public function Combat(domain:ApplicationDomain, language:Localization, announce:Function,
                                cues:InterfaceSounds, reader:ItemBuffers) {
@@ -43,6 +45,7 @@ package {
         }
 
         public function get active():Boolean { return actor != null; }
+        public function get logOpen():Boolean { return logIndex >= 0; }
 
         public function update(next:MovieClip, restore:Boolean):void {
             if (next != hud) {
@@ -64,17 +67,22 @@ package {
             }
             // Also follow mouse selection, cancellation and reloads during targeting.
             if (opening || nativeMenu != hud.currentMenu || cursor != hud.cursor) {
+                logIndex = -1;
                 lane = 2;
                 positions[2] = COMMANDS.indexOf(hud.currentMenu);
                 aiming = Boolean(hud.cursor);
                 picker = hud.currentMenu == "recent" && !aiming ? null : hud.currentMenu;
                 rebuild(0, opening ? details.name(actor) + ", " : "");
-            } else if (restore) rebuild(index);
+            } else if (restore) {
+                if (logOpen) readLog();
+                else rebuild(index);
+            }
         }
 
         private function reset():void {
             if (active) buffers.clear();
             actor = cursor = null;
+            logIndex = -1;
             nativeMenu = picker = null;
             rows = objects = null;
             positions = [0,0,0];
@@ -84,7 +92,8 @@ package {
         }
 
         public function actions():Array {
-            var result:Array = ["mod.open"];
+            if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
+            var result:Array = ["mod.open","combat.log"];
             if (aiming) return result.concat("combat.left","combat.right","combat.back","combat.activate");
             result.push("combat.up","combat.down","combat.first","combat.last");
             if (!picker) result.push("combat.left","combat.right");
@@ -94,6 +103,7 @@ package {
         }
 
         public function inspect():Object {
+            if (logOpen) return {screen:"combat.log", items:logRows, focused:logIndex, actions:actions()};
             var screen:String = aiming ? "target" : picker ? "picker." + picker : LANES[lane];
             return {screen:"combat." + screen, items:rows, focused:index, actions:actions(),
                     actor:details.name(actor), wave:hud.foeBars.waveBox.text};
@@ -263,7 +273,7 @@ package {
                 MenuDriver.click(MovieClip(object));
                 if (!hud.commandMenu.visible) {
                     reset();
-                    if (!events.hasSelection) speak(message, true);
+                    if (!events.hasSelection) events.announce(message);
                     return;
                 }
             }
@@ -272,7 +282,39 @@ package {
             rebuild(0, aiming ? hud.selectedSkill.name + ", " : "");
         }
 
-        public function input(action:String):void {
+        private function get logRows():Array {
+            return events.entries.length ? events.entries : emptyLog;
+        }
+
+        private function readLog():void {
+            if (!events.entries.length) {
+                emptyLog = [{id:"empty", role:"text", label:locale.text("combat.logEmpty"), value:""}];
+                speak(emptyLog[0].label, true);
+            } else MenuDriver.announceItem(locale, speak, events.entries, logIndex);
+        }
+
+        public function input(action:String, destination:int = -1):void {
+            if (action == "combat.log") {
+                buffers.clear();
+                sounds.play("menuOpen");
+                logIndex = Math.max(0, events.entries.length - 1);
+                readLog();
+                return;
+            }
+            if (logOpen) {
+                if (action == "ui.back") {
+                    logIndex = -1;
+                    sounds.play("menuClose");
+                    focus(index);
+                    return;
+                }
+                var at:int = MenuDriver.move(action, logIndex, logRows.length, destination);
+                if (at != logIndex) sounds.play("selection");
+                else if (action != "ui.read") return;
+                logIndex = at;
+                readLog();
+                return;
+            }
             if (action == "combat.activate") {
                 activate();
                 return;

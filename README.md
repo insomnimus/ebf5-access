@@ -56,6 +56,8 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustr
 
 ## Combat
 
+Press **L** during your turn to open the read-only combat log from any lane, move list, or target. It records action and result announcements for the current battle, oldest first. Each time you open it, focus starts on the newest entry. Use **Up/Down**, **Home/End**, and **Ctrl+F** to review entries. **Escape** returns to the same combat selection. Rebind **Open combat log** under **Combat**. Navigation and search use your **Menus and menu-like screens** bindings.
+
 Each player turn starts on **Recent** in the bottom lane. **Up** and **Down** change lanes. **Left** and **Right** move within a lane. **Home** and **End** jump to its first and last entries.
 
 - **Top** — Wave, weather and shared SP. Weather has a description buffer.

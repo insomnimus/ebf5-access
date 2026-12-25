@@ -232,7 +232,7 @@ package {
             update(!search);
             var view:Object = currentView();
             if (search) {
-                view.actions = combat.active && !overlay.active ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
+                view.actions = combatControls ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
                 view.search = search.inspect();
                 return view;
             }
@@ -240,6 +240,10 @@ package {
             if (view.screen != "mod.capture" && view.screen != "mod.confirm")
                 view.actions = view.actions.concat(Buffers.ACTIONS);
             return view;
+        }
+
+        private function get combatControls():Boolean {
+            return combat.active && !combat.logOpen && !overlay.active;
         }
 
         private function searchable(view:Object):Boolean {
@@ -286,13 +290,13 @@ package {
         public function handleKey(key:String, code:uint, character:uint):Boolean {
             update();
             if (search) {
-                var command:String = bindings.lookup(combat.active && !overlay.active ? "combat.search" : "search", key, overlay.recovery);
+                var command:String = bindings.lookup(combatControls ? "combat.search" : "search", key, overlay.recovery);
                 if (command) input(command, true, code);
                 else search.edit(character, code == 8);
                 return true;
             }
             var modal:Boolean = overlay.active;
-            var mode:String = dialogue.active ? "dialogues" : combat.active ? "combat" :
+            var mode:String = dialogue.active ? "dialogues" : combat.logOpen ? "menus" : combat.active ? "combat" :
                               world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             // Advance can share the default Activate key even on read-only rewards.
@@ -313,7 +317,7 @@ package {
             update(!search);
             combat.events.queued = false;
             var destination:int = -1;
-            var inCombat:Boolean = combat.active && !overlay.active;
+            var inCombat:Boolean = combatControls;
             if (search && action != KeyBindings.OPEN) {
                 var commands:Array = inCombat ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
                 if (commands.indexOf(action) < 0)
@@ -370,7 +374,7 @@ package {
                 return keyboard ? null : inspect();
             }
             if (combat.active) {
-                combat.input(action);
+                combat.input(action, destination);
                 update();
                 return keyboard ? null : inspect();
             }

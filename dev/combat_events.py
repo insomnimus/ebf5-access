@@ -55,6 +55,23 @@ class CombatEventsTest(unittest.TestCase):
             self.assertLess(lines[start]["ms"], lines[result]["ms"])
         self.assertFalse(any("null attacks" in line["text"] for line in lines))
         self.assertTrue(lines[-1]["text"].startswith("Matt, "))
+        turn = request("gui")
+        self.assertEqual(request("key", code=76)["leaked"], [])
+        log = wait("combat.log")
+        entries = [item["label"] for item in log["items"]]
+        self.assertEqual(log["focused"], len(entries) - 1)
+        self.assertNotIn("ui.activate", log["actions"])
+        self.assertIn("Matt uses Defend", entries)
+        self.assertEqual(entries[-1], lines[results[-1]]["text"])
+        request("input", action="ui.first")
+        self.assertEqual(request("gui")["focused"], 0)
+        request("input", action="ui.back")
+        self.assertEqual(request("gui"), turn)
+        request("reload")
+        wait("combat.bottom")
+        request("input", action="combat.log")
+        self.assertEqual(request("gui"), log)
+        request("input", action="ui.back")
         self.assertEqual(request("state")["errors"], errors)
 
 

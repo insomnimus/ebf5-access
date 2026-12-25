@@ -8,6 +8,7 @@ package {
             ENGLISH: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Available", "combat.unavailable":"Unavailable",
+                "combat.log":"Open combat log", "combat.logEmpty":"Combat log is empty",
                 "combat.joins":"{0} joins the battle",
                 "combat.attacks":"{0} attacks", "combat.damage":"{0} damage", "combat.healed":"{0} HP restored",
                 "combat.hits":"{0} hits", "combat.miss":"Miss", "combat.critical":"Critical hit",
@@ -127,6 +128,7 @@ package {
             SPANISH: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"No disponible",
+                "combat.log":"Abrir el registro de combate", "combat.logEmpty":"El registro de combate está vacío",
                 "combat.joins":"{0} se une al combate",
                 "combat.attacks":"{0} ataca", "combat.damage":"{0} de daño", "combat.healed":"{0} PS recuperados",
                 "combat.hits":"{0} golpes", "combat.miss":"Fallo", "combat.critical":"Golpe crítico",
@@ -253,6 +255,7 @@ package {
             PORTUGUESE: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Disponível", "combat.unavailable":"Indisponível",
+                "combat.log":"Abrir registro de batalha", "combat.logEmpty":"O registro de batalha está vazio",
                 "combat.joins":"{0} entra na batalha",
                 "combat.attacks":"{0} ataca", "combat.damage":"{0} de dano", "combat.healed":"{0} PV recuperados",
                 "combat.hits":"{0} golpes", "combat.miss":"Errou", "combat.critical":"Golpe crítico",
@@ -379,6 +382,7 @@ package {
             FRENCH: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"Indisponible",
+                "combat.log":"Ouvrir le journal de combat", "combat.logEmpty":"Le journal de combat est vide",
                 "combat.joins":"{0} rejoint le combat",
                 "combat.attacks":"{0} attaque", "combat.damage":"{0} dégâts", "combat.healed":"{0} PV récupérés",
                 "combat.hits":"{0} coups", "combat.miss":"Raté", "combat.critical":"Coup critique",
@@ -505,6 +509,7 @@ package {
             GERMAN: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
+                "combat.log":"Kampfprotokoll öffnen", "combat.logEmpty":"Das Kampfprotokoll ist leer",
                 "combat.joins":"{0} greift in den Kampf ein",
                 "combat.attacks":"{0} greift an", "combat.damage":"{0} Schaden", "combat.healed":"{0} LP geheilt",
                 "combat.hits":"{0} Treffer", "combat.miss":"Verfehlt", "combat.critical":"Kritischer Treffer",
@@ -630,6 +635,7 @@ package {
             POLISH: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
+                "combat.log":"Otwórz dziennik walki", "combat.logEmpty":"Dziennik walki jest pusty",
                 "combat.joins":"{0} dołącza do walki",
                 "combat.attacks":"{0} atakuje", "combat.damage":"Obrażenia: {0}", "combat.healed":"Odzyskane PŻ: {0}",
                 "combat.hits":"Liczba trafień: {0}", "combat.miss":"Pudło", "combat.critical":"Trafienie krytyczne",
@@ -755,6 +761,7 @@ package {
             RUSSIAN: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Доступно", "combat.unavailable":"Недоступно",
+                "combat.log":"Открыть журнал боя", "combat.logEmpty":"Журнал боя пуст",
                 "combat.joins":"{0} вступает в бой",
                 "combat.attacks":"{0} атакует", "combat.damage":"Урон: {0}", "combat.healed":"Восстановлено здоровья: {0}",
                 "combat.hits":"Ударов: {0}", "combat.miss":"Промах", "combat.critical":"Критический удар",
@@ -880,6 +887,7 @@ package {
             CHIN_SIMP: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"不可用",
+                "combat.log":"打开战斗记录", "combat.logEmpty":"暂无战斗记录",
                 "combat.joins":"{0}加入战斗",
                 "combat.attacks":"{0}发动攻击", "combat.damage":"造成{0}点伤害", "combat.healed":"恢复{0}点生命值",
                 "combat.hits":"命中{0}次", "combat.miss":"未命中", "combat.critical":"暴击",
@@ -986,6 +994,7 @@ package {
             CHIN_TRAD: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"無法使用",
+                "combat.log":"開啟戰鬥紀錄", "combat.logEmpty":"目前沒有戰鬥紀錄",
                 "combat.joins":"{0}加入戰鬥",
                 "combat.attacks":"{0}發動攻擊", "combat.damage":"造成{0}點傷害", "combat.healed":"恢復{0}點生命值",
                 "combat.hits":"命中{0}次", "combat.miss":"未命中", "combat.critical":"暴擊",
@@ -1092,6 +1101,7 @@ package {
             VIETNAMESE: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
+                "combat.log":"Mở nhật ký chiến đấu", "combat.logEmpty":"Nhật ký chiến đấu trống",
                 "combat.joins":"{0} tham chiến",
                 "combat.attacks":"{0} tấn công", "combat.damage":"{0} sát thương", "combat.healed":"Hồi {0} HP",
                 "combat.hits":"Trúng {0} lần", "combat.miss":"Trượt", "combat.critical":"Chí mạng",
@@ -1213,6 +1223,7 @@ package {
             KOREAN: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
                 "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
+                "combat.log":"전투 기록 열기", "combat.logEmpty":"전투 기록이 없습니다",
                 "combat.joins":"{0} 전투 참가",
                 "combat.attacks":"{0}의 공격", "combat.damage":"피해 {0}", "combat.healed":"HP {0} 회복",
                 "combat.hits":"{0}회 명중", "combat.miss":"빗나감", "combat.critical":"치명타",
@@ -1322,6 +1333,7 @@ package {
             JAPANESE: {
                 "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
                 "combat.available":"使用可能", "combat.unavailable":"使用不可",
+                "combat.log":"戦闘ログを開く", "combat.logEmpty":"戦闘ログは空です",
                 "combat.joins":"{0}が戦闘に参加",
                 "combat.attacks":"{0}の攻撃", "combat.damage":"{0}ダメージ", "combat.healed":"HPが{0}回復",
                 "combat.hits":"{0}回ヒット", "combat.miss":"ミス", "combat.critical":"クリティカル",

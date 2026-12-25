@@ -46,6 +46,7 @@ package {
             {id:"combat.last", mode:"combat", key:"35"},
             {id:"combat.activate", mode:"combat", key:"13"},
             {id:"combat.back", mode:"combat", key:"27"},
+            {id:"combat.log", mode:"combat", key:"76"},
             {id:"combat.search.start", mode:"combat", group:"combat.search", key:"Ctrl+70"},
             {id:"combat.search.finish", mode:"combat", group:"combat.search", searchOnly:true, key:"13"},
             {id:"combat.search.cancel", mode:"combat", group:"combat.search", searchOnly:true, key:"27"},

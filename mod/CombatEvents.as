@@ -16,6 +16,7 @@ package {
         private var listener:Function;
         private var session:Object = {};
         private var history:Array;
+        public var entries:Array = [];
         private var idle:Boolean;
         private var results:Array = [];
         private var actor:String;
@@ -48,6 +49,8 @@ package {
             session = bridge.session;
             history = session.history || [];
             session.history = history;
+            entries = session.entries || [];
+            session.entries = entries;
             if (session.pending) {
                 results = session.pending.results;
                 actor = session.pending.actor;
@@ -313,7 +316,9 @@ package {
             }
         }
 
-        private function announce(message:String):void {
+        public function announce(message:String):void {
+            // Only plain data crosses reloads. Preserve the names visible at the time.
+            entries.push({id:"event." + entries.length, role:"text", label:message, value:""});
             speak(message, !queued);
             queued = true;
         }
@@ -339,6 +344,7 @@ package {
         }
 
         public function clear():void {
+            entries.length = 0;
             session.pending = null;
             actor = move = null;
             queued = idle = false;
