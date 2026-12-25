@@ -103,6 +103,10 @@ package {
             }
             var entry:Object = entries[action];
             if (!hud.maps || !hud.maps.player) return;
+            if (action == "overworld.mapName") {
+                scanner.announceMapName();
+                return;
+            }
             if (action == "overworld.stop") {
                 cursor.stopTravel();
                 return;

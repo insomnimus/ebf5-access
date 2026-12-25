@@ -17,6 +17,15 @@ PAGES = [
 class OverworldTest(OptionsChecks, unittest.TestCase):
     options_screen = "overworld.options"
 
+    def test_map_name(self):
+        self.assertIn("overworld.mapName", wait("overworld")["actions"])
+        name = request("state")["scanner"]["mapName"]
+        self.assertTrue(name)
+        start = request("speech")["next"]
+        self.assertEqual(request("key", code=ord("Z"))["leaked"], [])
+        lines = request("speech", since=start)["lines"]
+        self.assertEqual([(line["text"], line["interrupt"]) for line in lines], [(name, True)])
+
     def test_cursor(self):
         view = wait("overworld")
         self.assertEqual(len([a for a in view["actions"] if a.startswith("cursor.")]), 20)

@@ -95,7 +95,7 @@ package {
             language = options.language;
             if (changed) {
                 area = currentName();
-                if (entered && area) speak(area, true);
+                if (entered) announceMapName();
                 cells = grid.slice(0, width * height);
                 rebuild();
             }
@@ -124,6 +124,10 @@ package {
         private function nameAt(x:int, y:int):String {
             var row:Array = maps.mapNames[y];
             return row && row[x] ? locale.mapName(row[x]) : "";
+        }
+
+        public function announceMapName():void {
+            if (area) speak(area, true);
         }
 
         private function currentName():String {

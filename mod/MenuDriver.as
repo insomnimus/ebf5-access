@@ -202,7 +202,8 @@ package {
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
             return modal || mode == "dialogues" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
-                   action == "overworld.interact" || (world.active && world.mode == "menus");
+                   action == "overworld.mapName" || action == "overworld.interact" ||
+                   (world.active && world.mode == "menus");
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {

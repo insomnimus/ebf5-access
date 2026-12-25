@@ -85,6 +85,7 @@ package {
              menu:"players", open:"openPlayersMenu", label:"party"},
             {id:"overworld.quit", mode:"overworld", group:"pages", key:"Ctrl+81",
              menu:"quit", open:"openQuitMenu", label:"hud11"},
+            {id:"overworld.mapName", mode:"overworld", key:"90"},
             {id:"overworld.stop", mode:"overworld", key:"71"},
             {id:"overworld.interact", mode:"overworld", key:"32", gameKey:13}
         ];
