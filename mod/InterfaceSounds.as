@@ -52,7 +52,8 @@ package {
                     if (hud.summonsMenu.renameMenu.visible) return "summons/rename";
                     break;
                 case "save":
-                    if (hud.saveMenu.saves.confirmMenu.visible || hud.saveMenu.saves.deleteMenu.visible) return "save/confirm";
+                    var saves:MovieClip = hud.saveMenu.saves;
+                    if (saves.currentFrame == 1 && (saves.confirmMenu.visible || saves.deleteMenu.visible)) return "save/confirm";
                     break;
                 case "":
                     if (hud.shopMenu && hud.shopMenu.visible) return "shop";

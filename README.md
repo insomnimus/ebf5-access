@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips, Forge and basic overworld controls.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips, Forge, Save and basic overworld controls.
 
 ## Starting and reloading
 
@@ -115,6 +115,10 @@ Items, Stats, Equips, Forge and the main Options screen support keyboard navigat
 | Ctrl+V | Save |
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
+
+**Ctrl+V** opens seven manual slots and a read-only autosave. Press **Enter** to save. Empty slots save immediately. Occupied slots ask for confirmation with No selected. Press **Escape** to cancel.
+
+To load a manual save or the autosave, choose **Continue** on the title screen and press **Enter** on an occupied slot. Both lists announce the saved area, play time in hours and minutes, and level.
 
 **Ctrl+Q** asks whether to return to the title screen. Focus starts on **No**. Use **Up/Down** to choose, **Enter** to activate, or **Escape** to cancel. Save overwrite and delete prompts use the same controls.
 

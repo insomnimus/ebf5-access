@@ -21,6 +21,7 @@ package {
         private var buffers:ItemBuffers;
         private var panel:MovieClip;
         private var page:String;
+        private var loadingSave:Boolean;
         private var picker:String;
         private var parentFocus:String;
         private var list:MainMenuItems;
@@ -74,16 +75,6 @@ package {
                             prompt = clip.quitMenu;
                             screen = "overworld.quit";
                         } else if (clip.optionsMenu && clip.optionsMenu.visible) screen = "overworld.options";
-                        else if (clip.saveMenu && clip.saveMenu.visible) {
-                            var saves:MovieClip = clip.saveMenu.saves;
-                            if (saves.deleteMenu.visible) {
-                                prompt = saves.deleteMenu;
-                                screen = "overworld.save.delete";
-                            } else if (saves.confirmMenu.visible) {
-                                prompt = saves.confirmMenu;
-                                screen = "overworld.save.overwrite";
-                            }
-                        }
                         if (screen == "other") hud = clip;
                         else current = clip;
                     }
@@ -92,11 +83,23 @@ package {
                 current = clip;
                 break;
             }
+            // Returning from a map can leave keyboard focus on its detached player.
+            if (screen == "title" && game.stage.focus && !game.stage.focus.stage)
+                game.stage.focus = null;
+            // Disable Continue during the native fade and wait for a playable map.
+            var loaded:Boolean = loadingSave && hud && hud.maps && hud.maps.player;
+            if (loaded) {
+                loadingSave = false;
+                speak(locale.text("loaded"), true);
+            } else if (loadingSave && screen == "continue") {
+                current = null;
+                screen = "loading";
+            }
             // Baseline the first frame silently when reloading an existing screen.
             if (list && dialogue.active != Boolean(textbox))
                 sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
             dialogue.update(textbox, restore || languageChanged);
-            world.update(hud, restore || languageChanged);
+            world.update(hud, restore || languageChanged, loaded);
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
             sounds.updateMap(mapMenu ? current : hud);
             var changed:Boolean = current != panel || screen != page;
@@ -332,6 +335,10 @@ package {
                 } else if (list.pickers[id]) {
                     picker = id;
                 } else if (list.targets[id]) {
+                    if (previous == "continue" && id.indexOf("slot.") == 0) {
+                        loadingSave = true;
+                        speak(locale.text("loadingSave"), true);
+                    }
                     click(list.targets[id]);
                 }
                 update(true);

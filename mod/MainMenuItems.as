@@ -151,7 +151,8 @@ package {
             screen = page;
             question = field(prompt, "txt1");
             back = "cancel";
-            button(prompt, prompt.getChildByName("b3") ? "b3" : "b1", field(prompt, "txt2"), back);
+            button(prompt, "b3", field(prompt, "txt2"), back);
+            if (!targets[back]) button(prompt, "b1", field(prompt, "txt2"), back);
             button(prompt, "b2", field(prompt, "txt3"), "confirm");
         }
 
@@ -163,10 +164,9 @@ package {
                 return;
             }
             for each (var slot:MovieClip in list.slots) {
-                var title:String = field(slot, "title");
-                if (slot.currentFrame == 2) add("slot." + slot.ID, title + ", " + field(slot, "txt4"));
-                else button(slot, "b", title + ", " + field(slot, "time") + ", " + field(slot, "txt2")
-                    + " " + field(slot, "levels"), "slot." + slot.ID);
+                var label:String = SavePage.slotLabel(slot, locale);
+                if (slot.currentFrame == 2) add("slot." + slot.ID, label);
+                else button(slot, "b", label, "slot." + slot.ID);
             }
             for each (slot in list.slots) {
                 button(slot, "d", field(slot, "txt3") + " " + field(slot, "title"), "delete." + slot.ID);

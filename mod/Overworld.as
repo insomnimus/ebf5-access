@@ -18,6 +18,7 @@ package {
         private var inventory:ItemsPage;
         private var stats:StatsPage;
         private var equips:EquipsPage;
+        private var saves:SavePage;
         private var forge:ForgePage;
         private var detail:Object;
         private var repeating:Object;
@@ -31,6 +32,7 @@ package {
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues);
             equips = new EquipsPage(domain, language, announce, cues, buffers);
+            saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
             scanner = reader;
             cursor = pointer;
@@ -50,17 +52,18 @@ package {
 
         public function get treasureOpen():Boolean { return detail == treasure; }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(next:MovieClip, restore:Boolean, loaded:Boolean = false):void {
             var old:Object = page;
             hud = next;
             var map:Object = hud && !hud.currentMenu && !hud.gallery && !hud.treasurebox.visible ? hud.maps : null;
             if (repeating && (!map || map.player != heldPlayer)) release();
             cursor.update(map);
-            scanner.update(map);
+            scanner.update(map, false, !loaded);
             page = hud && !hud.treasurebox.visible ? pages[hud.currentMenu] : null;
             detail = hud && hud.treasurebox.visible ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "stats" ? stats : page.menu == "equips" ? equips :
-                     page.menu == "forge" ? forge : null;
+                     page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
+            saves.update(detail == saves ? hud : null, restore);
             equips.update(detail == equips ? hud : null, restore);
             inventory.update(detail == inventory ? hud : null, restore);
             forge.update(detail == forge ? hud : null, restore);

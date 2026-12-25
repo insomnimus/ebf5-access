@@ -55,7 +55,7 @@ package {
 
         // Compare the small, fixed-size grid without allocating on idle frames.
         // Player movement alone only changes distances in the active list.
-        public function update(next:Object, force:Boolean = false):void {
+        public function update(next:Object, force:Boolean = false, announceEntry:Boolean = true):void {
             if (!next || !next.player || maps.outOfGrid(next.player.X, next.player.Y)) {
                 if (map && !map.stage) dispose();
                 return;
@@ -95,7 +95,7 @@ package {
             language = options.language;
             if (changed) {
                 area = currentName();
-                if (entered) announceMapName();
+                if (entered && announceEntry) announceMapName();
                 cells = grid.slice(0, width * height);
                 rebuild();
             }

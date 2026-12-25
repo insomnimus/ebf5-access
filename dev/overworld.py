@@ -677,6 +677,26 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         request("key", code=13)
         wait("overworld")
 
+    def test_save_slots(self):
+        def press(action):
+            return request("input", action="ui." + action)
+
+        view = request("input", action="overworld.save")
+        self.assertEqual([row["id"] for row in view["items"]], [f"slot.{i}" for i in range(1, 9)])
+        for i, row in enumerate(view["items"]):
+            self.assertTrue(row["label"].startswith("Auto-Save, " if i == 7 else f"File {i + 1}, "))
+            self.assertEqual(row["disabled"], i == 7)
+            if not row["label"].endswith(", Empty"):
+                self.assertRegex(row["label"], r", .+, Play time: \d+:\d\d, EXP Level: \d+$")
+                if i != 7:
+                    prompt = press("activate")
+                    self.assertEqual(prompt["screen"], "overworld.save.overwrite")
+                    self.assertEqual(prompt["items"][0]["label"], "No")
+                    self.assertEqual(press("back")["focused"], i)
+            press("down")
+        self.assertEqual(press("activate")["focused"], 7)
+        self.assertEqual(press("back")["screen"], "overworld")
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -698,6 +718,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
             elif name in ("Stats", "Equips"):
                 expected = f"{name}, {view['items'][0]['label']}, 1 of {len(view['items'])}"
+            elif name == "Save":
+                self.assertEqual(len(view["items"]), 8)
+                expected = f"Save, {view['items'][0]['label']}, 1 of 8"
             elif name == "Quit":
                 self.assertEqual(view["focused"], 0)
                 self.assertEqual([item["label"] for item in view["items"]], ["No", "Yes"])
