@@ -329,6 +329,10 @@ package {
                 }
                 return;
             }
+            if (aiming && rows.length == 1 && (action == "combat.left" || action == "combat.right")) {
+                speak(rows[index].label, true);
+                return;
+            }
             var up:Boolean = action == "combat.up";
             if (!picker && !aiming && (up || action == "combat.down")) {
                 var nextLane:int = lane + (up ? -1 : 1);
