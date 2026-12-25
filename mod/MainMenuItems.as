@@ -48,6 +48,31 @@ package {
                 add(id || name, label, target, "button");
         }
 
+        public function victory(box:MovieClip, battle:Object, players:Object, strings:Object, noRewards:Boolean):void {
+            screen = "combat.victory";
+            var labels:Object = strings.getMenusFile();
+            question = noRewards ? labels.victory6 : labels.victory2;
+            // The counters animate from zero. The game has already applied the final rewards.
+            if (!noRewards) {
+                add("exp", Math.floor(battle.experiencePool) + " " + labels.victory4.replace(/^\s+/, ""));
+                add("ap", Math.floor(battle.abilityPool) + " " + labels.victory5.replace(/^\s+/, ""));
+                add("gold", locale.format("victoryGold", String(Math.floor(battle.goldPool))));
+                for (var i:int = 1; i <= 5; i++) {
+                    var player:Object = players["player" + i];
+                    if (!player || !player.inParty()) continue;
+                    // The second bar endpoint includes the extra frame for crossing a level.
+                    var progress:Array = box.a[i];
+                    var value:String = progress && progress[1] >= 101 ? labels.levelUp + " " : "";
+                    value += labels.level + " " + player.level + ", " + labels.EXP + " " + player.EXP + "/" + player.EXPnext;
+                    add("player." + i, strings.getPlayerName(i - 1), null, "text", value);
+                }
+            }
+            if (box.cheats.visible) add("cheats", labels.collect7, null, "text", locale.text("checked"));
+            if (box.challenges.visible) add("challenges", labels.collect8, null, "text", locale.text("checked"));
+            back = "continue";
+            add(back, labels.victory3, box.done, "button");
+        }
+
         public function build(menu:MovieClip, page:String):void {
             screen = page;
             if (!menu) return;

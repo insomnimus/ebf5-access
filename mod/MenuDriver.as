@@ -79,6 +79,10 @@ package {
                 else if (type == "BattleMenu") {
                     battle = clip;
                     if (clip.speechBox && clip.speechBox.visible) textbox = clip.speechBox;
+                    else if (clip.awardDisplay && clip.awardDisplay.visible && clip.awardDisplay.done.visible) {
+                        current = clip.awardDisplay;
+                        screen = "combat.victory";
+                    }
                     break;
                 } else if (type == "MapMenu") {
                     if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
@@ -130,7 +134,11 @@ package {
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
             var next:MainMenuItems = new MainMenuItems(locale);
-            if (prompt) next.confirmation(prompt, screen);
+            if (screen == "combat.victory") {
+                var flags:Object = domain.getDefinition("Flags");
+                next.victory(current, domain.getDefinition("Battle"), domain.getDefinition("Players"),
+                             domain.getDefinition("text.SetStrings"), flags.expStyle == flags.NO_EXP && !options.alwaysScaleFoes);
+            } else if (prompt) next.confirmation(prompt, screen);
             else next.build(current, screen);
             if (changed || !next.pickers[picker]) picker = null;
             if (picker) next = next.pickers[picker];
@@ -167,7 +175,8 @@ package {
             }
             if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) {
                 updateHelp();
-                if (list.question) announceItem(locale, speak, list.items, index, list.question + " ");
+                if (screen == "combat.victory") announceItem(locale, automaticSpeech, list.items, index, list.question + " ");
+                else if (list.question) announceItem(locale, speak, list.items, index, list.question + " ");
                 else if (openingOptions) announceItem(locale, speak, list.items, index, locale.pageName(screen) + ", ");
                 else announce();
             }
@@ -209,7 +218,9 @@ package {
             if (world.active) return world.actions();
             if (combat.active) return combat.actions();
             if (index < 0) return ["mod.open"];
-            var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
+            var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read"];
+            if (page == "combat.victory") result.push("dialogue.advance");
+            if (page != "combat.victory" || list.items[index].role == "button") result.push("ui.activate");
             if (list.back) result.push("ui.back");
             result.push("ui.up", "ui.down");
             if (list.items[index].role == "slider")
@@ -285,15 +296,15 @@ package {
                               world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             // Advance can share the default Activate key even on read-only rewards.
-            if (!modal && world.treasureOpen && key && bindings.binding("dialogue.advance") == key &&
-                (!action || action == "ui.activate" || (action != "search.start" && world.actions().indexOf(action) < 0)))
+            if (!modal && (world.treasureOpen || page == "combat.victory") && key && bindings.binding("dialogue.advance") == key &&
+                (!action || action == "ui.activate" || (action != "search.start" && actions().indexOf(action) < 0)))
                 action = "dialogue.advance";
             if (action == "search.start") {
                 input(action, true, code);
                 return true;
             }
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
-            return modal || mode == "dialogues" || combat.active || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
+            return modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
                    (world.active && world.mode == "menus");
         }
@@ -363,6 +374,7 @@ package {
                 update();
                 return keyboard ? null : inspect();
             }
+            if (action == "dialogue.advance") action = "ui.back";
             var n:int = list.items.length;
             var old:int = index;
             var id:String = action == "ui.back" ? list.back : list.items[index].id;

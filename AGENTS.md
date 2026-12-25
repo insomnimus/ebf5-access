@@ -190,3 +190,9 @@ Python automation can import `request` and `wait` from `dev/client.py`.
 - Allow players to interrupt speech through navigation.
 - Preserve existing mouse and sighted gameplay.
 - Design reusable accessibility components across screens.
+- If there's a tooltip, it must be represented. The go-to pattern for tooltips is *Buffers*.
+
+## Buffers
+In short:
+- When focused on something that has buffers, such as an item in the inventory, or an enemy in combat, player can read their buffers with dedicated hotkeys to quickly get information.
+- This system is how tooltips are often portrayed.
