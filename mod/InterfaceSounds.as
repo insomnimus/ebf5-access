@@ -23,6 +23,7 @@ package {
         // Native panels can change without changing MapMenu.currentMenu.
         private static function mapPage(hud:MovieClip):String {
             if (!hud) return "";
+            if (hud.treasurebox.visible) return "treasure";
             var page:String = hud.currentMenu || "";
             switch (page) {
                 case "items":

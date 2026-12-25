@@ -14,6 +14,7 @@ package {
         private var pages:Object = {};
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
+        private var treasure:TreasurePage;
         private var inventory:ItemsPage;
         private var stats:StatsPage;
         private var equips:EquipsPage;
@@ -25,12 +26,12 @@ package {
         private var frames:int;
 
         public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner,
-                                  domain:ApplicationDomain, cues:InterfaceSounds, buffers:Buffers) {
+                                  domain:ApplicationDomain, cues:InterfaceSounds, buffers:ItemBuffers) {
+            treasure = new TreasurePage(language, announce, cues, buffers);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues);
-            var equipment:EquipmentDetails = new EquipmentDetails(domain, language);
-            equips = new EquipsPage(domain, language, announce, cues, buffers, equipment);
-            forge = new ForgePage(domain, language, announce, cues, buffers, equipment);
+            equips = new EquipsPage(domain, language, announce, cues, buffers);
+            forge = new ForgePage(domain, language, announce, cues, buffers);
             scanner = reader;
             cursor = pointer;
             footsteps = sounds;
@@ -45,7 +46,9 @@ package {
         }
 
         public function get active():Boolean { return hud != null; }
-        public function get mode():String { return hud.currentMenu ? "menus" : "overworld"; }
+        public function get mode():String { return treasureOpen || hud.currentMenu ? "menus" : "overworld"; }
+
+        public function get treasureOpen():Boolean { return detail == treasure; }
 
         public function update(next:MovieClip, restore:Boolean):void {
             var old:Object = page;
@@ -54,21 +57,22 @@ package {
             if (repeating && (!map || map.player != heldPlayer)) release();
             cursor.update(map);
             scanner.update(map);
-            page = hud ? pages[hud.currentMenu] : null;
-            detail = !page ? null : page.menu == "items" ? inventory :
+            page = hud && !hud.treasurebox.visible ? pages[hud.currentMenu] : null;
+            detail = hud && hud.treasurebox.visible ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "stats" ? stats : page.menu == "equips" ? equips :
                      page.menu == "forge" ? forge : null;
             equips.update(detail == equips ? hud : null, restore);
             inventory.update(detail == inventory ? hud : null, restore);
             forge.update(detail == forge ? hud : null, restore);
             stats.update(detail == stats ? hud : null, restore);
+            treasure.update(treasureOpen ? hud.treasurebox : null, restore);
             if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
 
         public function actions():Array {
             if (detail) return detail.actions();
             if (hud.currentMenu) return ["mod.open", "ui.back"];
-            if (hud.gallery || hud.treasurebox.visible) return ["mod.open", "overworld.interact"];
+            if (hud.gallery) return ["mod.open", "overworld.interact"];
             return shortcuts;
         }
 

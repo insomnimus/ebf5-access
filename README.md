@@ -124,7 +124,9 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movemen
 
 Use Up and Down to move one item at a time in each tab. Food, Steroids and Crafting list only items you have. Key lists owned items first, then one entry for each missing item. Home and End jump to the first and last items. Press Enter on a usable item, choose a target with Up or Down, then press Enter again to use it or Escape to cancel.
 
-Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue with **Ctrl+Down** or go back with **Ctrl+Up**. The description includes the item's effects. The sell price follows when available. **Ctrl+Left** and **Ctrl+Right** select buffers. Each remembers its line until focus changes. These shortcuts are under **Key Bindings → Global**.
+Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue with **Ctrl+Down** or go back with **Ctrl+Up**. The first line gives the name and type, such as “Right Sock, Key item”. The description includes the item's effects. The sell price follows when available. **Ctrl+Left** and **Ctrl+Right** select buffers. Each remembers its line until focus changes. These shortcuts are under **Key Bindings → Global**.
+
+Treasure popups use the same buffers as Items and Equips. Browse rewards with **Up** and **Down**, then use **Ctrl+Down** to read an item's effects and sell price when available, or equipment descriptions, levels and stats. Use **End** to reach Close. Cancel or Advance dialogue dismisses the popup from any row.
 
 ### Equips
 

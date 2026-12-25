@@ -9,7 +9,7 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var sounds:InterfaceSounds;
-        private var buffers:Buffers;
+        private var buffers:ItemBuffers;
         private var selector:CharacterSelector;
         private var gui:Object;
         private var global:Object;
@@ -24,7 +24,7 @@ package {
         private var index:int;
 
         public function EquipsPage(domain:ApplicationDomain, language:Localization, announce:Function,
-                                   cues:InterfaceSounds, reader:Buffers, info:EquipmentDetails) {
+                                   cues:InterfaceSounds, reader:ItemBuffers) {
             locale = language;
             speak = announce;
             sounds = cues;
@@ -34,7 +34,7 @@ package {
             global = domain.getDefinition("Global");
             empty = domain.getDefinition("Equips").empty;
             strings = domain.getDefinition("text.SetStrings");
-            equipment = info;
+            equipment = reader.equipment;
         }
 
         public function update(next:MovieClip, restore:Boolean):void {
@@ -110,8 +110,8 @@ package {
             if (choices) {
                 var candidate:Object = choices[index];
                 var current:Object = player[SLOTS[slot]];
-                buffers.add(candidate.name, equipment.details(candidate));
-                buffers.add(strings.getMenusFile().equips3 + " " + nameOf(current), equipment.details(current));
+                buffers.addItem(candidate);
+                buffers.addItem(current, strings.getMenusFile().equips3 + " " + nameOf(current));
                 var changes:Array = [];
                 hud.showStats(candidate);
                 for each (var stat:String in equipment.stats) {
@@ -121,7 +121,7 @@ package {
                 buffers.add(locale.text("statChanges"), changes.length ? changes : [locale.text("noChanges")]);
             } else if (player && slot) {
                 current = player[SLOTS[slot]];
-                buffers.add(nameOf(current), equipment.details(current));
+                buffers.addItem(current, nameOf(current));
             }
             MenuDriver.announceItem(locale, speak, rows, index, prefix);
         }

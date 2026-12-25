@@ -467,6 +467,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 if len(view["items"]) == 1:
                     self.assertEqual(key(38), expected)
                     self.assertEqual(key(40), expected)
+                category = {1: "Food", 2: "Steroid", 3: "Crafting material", 4: "Key item"}[tab]
+                header = f"{first['label']}, {category}"
+                self.assertEqual(key(40, True), header)
                 description = key(40, True)
                 self.assertNotEqual(description, "No buffer")
                 cursor = request("speech")["next"]
@@ -482,6 +485,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 if len(view["items"]) > 1:
                     key(35)
                     key(36)
+                    self.assertEqual(key(40, True), header)
                     self.assertEqual(key(40, True), description)
                 if tab == 1 and any(row["id"] == "bru" for row in view["items"]):
                     brew = next(i for i, row in enumerate(view["items"]) if row["id"] == "bru")
@@ -576,6 +580,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         lines = request("speech", since=cursor)["lines"]
         self.assertEqual(len(lines), 3)
         self.assertEqual(lines[0]["text"], sword["label"])
+        self.assertEqual(lines[1]["text"], sword["label"] + ", Sword")
         self.assertEqual(lines[2]["text"], sword["label"])
         preview = act("ui.activate")
         self.assertEqual(preview["tab"], 3)

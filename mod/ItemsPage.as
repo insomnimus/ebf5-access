@@ -7,13 +7,12 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var sounds:InterfaceSounds;
-        private var buffers:Buffers;
+        private var buffers:ItemBuffers;
         private var selector:CharacterSelector;
         private var gui:Object;
         private var items:Object;
         private var itemType:Object;
         private var strings:Object;
-        private var sellRate:Number;
         private var allAllies:String;
         private var tab:int;
         private var icons:Array;
@@ -26,7 +25,7 @@ package {
         private var result:String = "";
 
         public function ItemsPage(domain:ApplicationDomain, language:Localization, announce:Function,
-                                  cues:InterfaceSounds, reader:Buffers) {
+                                  cues:InterfaceSounds, reader:ItemBuffers) {
             locale = language;
             speak = announce;
             sounds = cues;
@@ -36,7 +35,6 @@ package {
             items = domain.getDefinition("Items");
             itemType = domain.getDefinition("Item");
             strings = domain.getDefinition("text.SetStrings");
-            sellRate = domain.getDefinition("Constants").SELL_RATE;
             allAllies = domain.getDefinition("Target").ALL_ALLY;
         }
 
@@ -116,18 +114,9 @@ package {
             speak(result + Tabs.label(locale, tabName(), tab, 4) + summary, true);
         }
 
-        private function details(item:Object):void {
-            var lines:Array = [item.description];
-            var stock:Array = tab == 1 ? items.FOOD_SHOP : items.ITEM_SHOP_3;
-            if ((tab == 1 || tab == 3) && item.cost > 0 && stock.indexOf(item) >= 0) {
-                lines.push(strings.getMenusFile().shop2 + " " + gui.formatNumber(int(item.cost * sellRate)));
-            }
-            buffers.add(locale.text("details"), lines);
-        }
-
         private function focusItem():void {
             buffers.clear();
-            if (!rows[index].missing) details(cells[index].data);
+            if (!rows[index].missing) buffers.addItem(cells[index].data);
             readItem();
         }
 

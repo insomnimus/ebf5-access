@@ -18,7 +18,7 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         private var world:Overworld;
-        private var buffers:Buffers;
+        private var buffers:ItemBuffers;
         private var panel:MovieClip;
         private var page:String;
         private var picker:String;
@@ -41,7 +41,7 @@ package {
             dialogue = new Dialogue(domain, locale, speak);
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
-            buffers = new Buffers(locale, speak);
+            buffers = new ItemBuffers(domain, locale, speak);
             world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
         }
 
@@ -232,6 +232,10 @@ package {
             var modal:Boolean = overlay.active;
             var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
+            // Advance can share the default Activate key even on read-only rewards.
+            if (!modal && world.treasureOpen && key && bindings.binding("dialogue.advance") == key &&
+                (!action || action == "ui.activate" || (action != "search.start" && world.actions().indexOf(action) < 0)))
+                action = "dialogue.advance";
             if (action == "search.start") {
                 input(action, true, code);
                 return true;

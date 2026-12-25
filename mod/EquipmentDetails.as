@@ -44,6 +44,7 @@ package {
         public function details(item:Object):Array {
             if (item == empty) return [strings.getMenusFile().save8];
             var lines:Array = item.description.split(/\r?\n/);
+            lines.unshift(item.name + ", " + strings.getMenusFile()[item.type]);
             lines.push(level(item));
             for each (var attribute:Object in attributes(item, false, true)) lines.push(attribute.label);
             return lines;

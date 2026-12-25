@@ -8,7 +8,7 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var sounds:InterfaceSounds;
-        private var buffers:Buffers;
+        private var buffers:ItemBuffers;
         private var equipment:EquipmentDetails;
         private var gui:Object;
         private var strings:Object;
@@ -24,12 +24,12 @@ package {
         private var indices:Array;
 
         public function ForgePage(domain:ApplicationDomain, language:Localization, announce:Function,
-                                  cues:InterfaceSounds, reader:Buffers, info:EquipmentDetails) {
+                                  cues:InterfaceSounds, reader:ItemBuffers) {
             locale = language;
             speak = announce;
             sounds = cues;
             buffers = reader;
-            equipment = info;
+            equipment = reader.equipment;
             gui = domain.getDefinition("GUI");
             strings = domain.getDefinition("text.SetStrings");
             summon = domain.getDefinition("Summon") as Class;
@@ -150,7 +150,7 @@ package {
                 return;
             }
             var index:int = indices[tab];
-            if (tab == 2) buffers.add(choices[index].name, equipment.details(choices[index]));
+            if (tab == 2) buffers.addItem(choices[index]);
             if (tab == 3 && help[rows[index].id])
                 buffers.add(locale.text("details"), help[rows[index].id]);
             MenuDriver.announceItem(locale, speak, rows, index, prefix);
