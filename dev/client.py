@@ -44,6 +44,7 @@ if __name__ == "__main__":
         sub.add_parser(name)
     sub.add_parser("input").add_argument("action")
     sub.add_parser("speech").add_argument("--since", type=int, default=0)
+    sub.add_parser("events").add_argument("--since", type=int, default=0)
     say = sub.add_parser("say")
     say.add_argument("text")
     say.add_argument("--queue", action="store_true")

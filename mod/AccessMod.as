@@ -35,9 +35,12 @@ package {
             }
             game.stage.addEventListener(Event.DEACTIVATE, clearHeld);
             game.addEventListener(Event.ENTER_FRAME, onFrame);
+            // Transfer ownership only after the candidate has initialized successfully.
+            menu.combat.events.start(log);
         }
 
         public function dispose():void {
+            if (menu) menu.combat.events.dispose();
             if (game && game.stage) {
                 for each (var capture:Boolean in [true, false]) {
                     game.stage.removeEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture);
@@ -136,6 +139,7 @@ package {
         public function command(req:Object):Object {
             switch (req.cmd) {
                 case "gui": return menu.inspect();
+                case "events": return menu.combat.events.read(uint(req.since));
                 case "input": return menu.input(req.action);
                 case "state":
                     var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;

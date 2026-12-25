@@ -66,7 +66,11 @@ Use **Ctrl+Down** and **Ctrl+Up** to read buffer lines and **Ctrl+Right** and **
 
 Press **Enter** to choose a command. Attack goes straight to targeting unless a Limit Break is available. In a move list, **Up** and **Down** browse moves. **Escape** returns to the command. **Enter** performs an action like Defend immediately or starts targeting. While targeting, use **Left** and **Right** to choose a valid target or group, **Enter** to commit or **Escape** to return to the move.
 
-For group actions such as Scan Foes, **Left** and **Right** let you inspect each member and their buffers. **Enter** still targets the entire group. Enemy actions and battle results are not yet narrated.
+For group actions such as Scan Foes, **Left** and **Right** let you inspect each member and their buffers. **Enter** still targets the entire group.
+
+At the start of a wave you hear which enemies joined. Reinforcements are announced when they arrive, even if they replace an identical foe. Duplicate enemies have a slot number.
+
+You hear the action when you commit an attack, skill, tactic or summon. Enemy attacks are announced as they start, with translated spell names when the game identifies the cast. At the end of the action, combat speech groups hits by target and announces damage, healing, misses, critical hits, effectiveness, status effects, stat changes and defeats. The next turn's focus waits behind the results. Navigate to interrupt speech.
 
 ## Overworld
 

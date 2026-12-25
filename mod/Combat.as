@@ -15,6 +15,7 @@ package {
         private var sounds:InterfaceSounds;
         private var buffers:ItemBuffers;
         private var details:CombatDetails;
+        public var events:CombatEvents;
         private var hud:MovieClip;
         private var actor:Object;
         private var lane:int;
@@ -38,6 +39,7 @@ package {
             sounds = cues;
             buffers = reader;
             details = new CombatDetails(domain, language, reader);
+            events = new CombatEvents(domain, details, locale, speak);
         }
 
         public function get active():Boolean { return actor != null; }
@@ -261,7 +263,7 @@ package {
                 MenuDriver.click(MovieClip(object));
                 if (!hud.commandMenu.visible) {
                     reset();
-                    speak(message, true);
+                    if (!events.hasSelection) speak(message, true);
                     return;
                 }
             }

@@ -80,7 +80,8 @@ New-Item -ItemType Directory -Force "$dir/META-INF/AIR" | Out-Null
 Copy-Item dev/application.xml "$dir/META-INF/AIR/application.xml"
 Copy-Item "$Game/Epic Battle Fantasy 5.exe" "$dir/AccessDev.exe"
 Copy-Item "$Game/Adobe AIR" $dir -Recurse -Force
-Copy-Item "$Game/Epic Battle Fantasy 5.swf" "$dir/Game.swf"
+python -B instrumentation/prepare.py $Game
+if ($LASTEXITCODE) { throw 'Combat instrumentation failed' }
 $app = Start-Process -WindowStyle Hidden -FilePath "$dir/AccessDev.exe" -WorkingDirectory (Resolve-Path $dir) -PassThru
 for ($i = 0; $i -lt 60; $i++) {
     if ($app.HasExited) { throw "Dev host exited with code $($app.ExitCode)" }

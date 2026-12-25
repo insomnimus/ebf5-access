@@ -1,6 +1,6 @@
 # EBF5 development host
 
-From the repository root, use PowerShell 7.2+, Java 8, Python 3.11, FFmpeg (both `ffmpeg` and `ffprobe` on PATH) and the Steam Windows install. Extract the [FFDec 26.6.0 portable zip](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/version26.6.0) under `.tools/ffdec` for its flashlib SWCs. The build downloads and checks the Flex 4.6 compiler on first use.
+From the repository root, use PowerShell 7.2+, JDK 8 (both `java` and `javac` on PATH), Python 3.11, FFmpeg (both `ffmpeg` and `ffprobe` on PATH) and the Steam Windows install. Extract the [FFDec 26.6.0 portable zip](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/version26.6.0) under `.tools/ffdec` for its flashlib SWCs and Java library. The build downloads and checks the Flex 4.6 compiler on first use.
 
 ```powershell
 pwsh -NoProfile -File dev/dev.ps1 start -CaptureOnly
@@ -10,7 +10,19 @@ python dev/client.py tree --depth 1
 python dev/client.py log
 ```
 
-The launcher copies the installed runtime, launcher and unmodified game SWF to ignored `.tools/dev` and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
+The launcher copies the installed runtime and launcher to ignored `.tools/dev`, prepares an instrumented Game.swf there and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
+
+## Combat instrumentation
+
+On start, `instrumentation/prepare.py` checks the installed SWF against the original SHA-256 in RESEARCH.md. It compiles the bridge, uses FFDec to insert calls into the game ABC, then replaces only the development copy. The cache checks the patch sources and output hash. Restart after changing instrumentation. If the original hash changes, review the new methods before updating the fingerprint.
+
+Edit `mod/CombatEvents.as` and reload to change grouping or speech. The bridge keeps a bounded history and pending action data across mod generations. Run `python dev/client.py events --since 0` and pass the returned `next` as the next cursor. Repeated idle advances are suppressed. Compare hit and hitResolved HP with display amounts to distinguish overkill from HP loss. Check failures and the host log for listener exceptions.
+
+For action timing, `select` is the player commitment point. The same action can trigger `skill`, animation, cast and multiple hit events. Announce it once and preserve that decision through tutorial dialogue and reloads. The next `advance` closes the group. Enemy spell names become available at `cast`. Synthetic weather and summon casters must never speak as combatants.
+
+Use the post-return hooks for arrivals. `waveResolved` sees the complete roster and updated foe bars. `reinforcement` reads the slot replaced by Foe.makeFoe. The game also calls nextWave on victory, so check Battle.end before announcing entrants.
+
+Run `python -B dev/combat_events.py` in capture-only mode on an English solo Matt turn against Water Slimes. It reloads twice, consumes a Defend turn, advances any battle dialogue and checks that action speech precedes separate result speech.
 
 ## Working loop
 
@@ -71,6 +83,7 @@ Prefix commands with `python dev/client.py`. Python automation can import `reque
 | input ui.next | Invoke a named action on the current screen |
 | wait title --timeout 10 | Wait for controls on a screen, or use ready to wait for the module |
 | speech --since 0 | Read indexed speech requests and the next cursor |
+| events --since 0 | Read the last 500 combat events, bridge status and next cursor |
 | say "Test" --queue | Probe the speech path. Omit --queue to interrupt |
 | screenshot | Save the 1000 by 560 game display to screenshot.png in AIR app storage, replacing the last capture, and return its path |
 | state | Game mode, frame, root name, map, battle, focus, game error count and native dialogue state. In map mode, map comes from MapData. Dialogue is null when closed, otherwise it reports the textbox frame, page counter and more flag independently of mod focus. |

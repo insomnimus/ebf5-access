@@ -19,6 +19,7 @@ capabilities and repository structure.
 
 # Repository Structure
 - `mod/`: Reloadable ActionScript 3 accessibility mod.
+- `instrumentation/`: Build-time SWF patcher and persistent event bridge.
 - `dev/`: Development tooling, automation client and integration tests.
 - `dev/host/`: Persistent AIR host, dev server and speech bridge.
 - `speech/`: Native Rust speech helper using Prism.
@@ -32,12 +33,30 @@ capabilities and repository structure.
 - The original game communicates with its AIR wrapper via LocalConnection.
     * Game to wrapper: `app#EpicBattleFantasy5:EBF5toWrapper`
     * Wrapper to game: `localhost:EBF5toGame`
-- Development uses a separate AIR host that loads the original game SWF.
+- Development uses a separate AIR host that loads an instrumented copy of the game SWF.
 - The development host bypasses the original Steam wrapper.
 - The persistent host owns the game, speech helper and dev server.
 - Accessibility functionality belongs in the reloadable mod.
 - Access game classes through `domain.getDefinition()`.
 - Keep the persistent host small and independent of game-specific logic.
+
+# Combat instrumentation
+- On start, `instrumentation/prepare.py` verifies the installed SWF hash,
+  compiles AccessBridge and uses FFDec via CombatHooks.java to insert
+  AVM2 calls. Only the cached `.tools/dev/Game.swf` is patched.
+- Restart the dev host after changes under `instrumentation/`. For speech,
+  grouping and event interpretation, edit `mod/CombatEvents.as` and reload.
+- AccessBridge dispatches synchronously. Its session retains event history
+  and unfinished actions across generations. Never store mod objects or
+  callbacks in the session. Only the active listener may detach itself.
+- Announce committed moves before hits. Selection, skill use, animation,
+  casting and individual hits may describe one action. Group results by
+  target until the game advances. Announce entrants after the wave or
+  reinforcement has refreshed the foe bars. Respect scan visibility.
+- Compare `events --since <cursor>` with `speech --since <cursor>` using
+  separate cursors. See dev/README.md for the capture-only combat tests.
+- Steam releases must preserve the original launcher and wrapper integration.
+  The isolated dev host and server are development tools only.
 
 # Development Workflow
 - Run commands from the repository root using PowerShell 7.
@@ -66,6 +85,7 @@ Prefix the following commands with `python dev/client.py`.
 - `gui`: Accessible interface, focus and available actions.
 - `input <action>`: Invoke a named accessibility action.
 - `speech --since <cursor>`: Retrieve announcement history.
+- `events --since <cursor>`: Retrieve combat events and listener failures.
 - `wait <screen>`: Wait for an interactive screen.
 - `tree`: Inspect the underlying Flash display tree.
 - `click <path>`: Activate a display object.

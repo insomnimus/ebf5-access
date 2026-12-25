@@ -18,7 +18,7 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         private var world:Overworld;
-        private var combat:Combat;
+        public var combat:Combat;
         private var buffers:ItemBuffers;
         private var panel:MovieClip;
         private var page:String;
@@ -40,12 +40,17 @@ package {
             locale = new Localization(options, domain.getDefinition("text.SetStrings"));
             bindings = new KeyBindings(config);
             overlay = new ModMenu(locale, bindings, speak, config);
-            dialogue = new Dialogue(domain, locale, speak);
+            dialogue = new Dialogue(domain, locale, automaticSpeech);
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
             buffers = new ItemBuffers(domain, locale, speak);
-            combat = new Combat(domain, locale, speak, sounds, buffers);
+            combat = new Combat(domain, locale, automaticSpeech, sounds, buffers);
             world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
+        }
+
+        // Automatic focus and dialogue must not cut off the last hit of a turn.
+        private function automaticSpeech(text:String, interrupt:Boolean = true):void {
+            speak(text, interrupt && !combat.events.queued);
         }
 
         // Check the topmost panel each frame. Build potentially large lists only
@@ -106,6 +111,8 @@ package {
             // Baseline the first frame silently when reloading an existing screen.
             if (list && dialogue.active != Boolean(textbox))
                 sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
+            if (battle && textbox && !dialogue.active) combat.events.flush(false);
+            if (!battle) combat.events.clear();
             dialogue.update(textbox, restore || languageChanged, battle != null);
             if (hud && !world.active && list && index >= 0 && list.help[list.items[index].id])
                 buffers.clear();
@@ -293,6 +300,7 @@ package {
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(!search);
+            combat.events.queued = false;
             var destination:int = -1;
             var inCombat:Boolean = combat.active && !overlay.active;
             if (search && action != KeyBindings.OPEN) {

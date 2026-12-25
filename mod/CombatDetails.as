@@ -38,7 +38,9 @@ package {
 
         public function name(unit:Object):String {
             if (unit.isPlayer) return strings.getPlayerName(unit.playerNo - 1);
-            var label:String = battle.menu.foeBars["nameBox" + battle.foes.indexOf(unit)].text;
+            var slot:int = battle.foes.indexOf(unit);
+            var label:String = slot >= 0 && battle.menu && battle.menu.foeBars ?
+                battle.menu.foeBars["nameBox" + slot].text : "";
             if (label && label != strings.getMenusFile().unknown) return label;
             var type:String = getQualifiedClassName(unit);
             for (var i:int = 0; i < foes.FOES.length; i++) {
@@ -46,6 +48,10 @@ package {
                     return locale.format("combat.enemyId", locale.text("tile.foe"), String(i));
             }
             return locale.text("tile.foe");
+        }
+
+        public function effect(key:String, stat:Boolean):String {
+            return stat ? buffers.equipment.statName(key) : buffers.equipment.statusName(key);
         }
 
         public function hp(unit:Object):String {
