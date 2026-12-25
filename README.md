@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips and basic overworld controls.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips, Forge and basic overworld controls.
 
 ## Starting and reloading
 
@@ -91,7 +91,7 @@ Items and categories cycle in both directions. The scanner keeps your selection 
 
 ### Overworld pages
 
-Items, Stats, Equips and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
+Items, Stats, Equips, Forge and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
 
 | Key | Page |
 |---|---|
@@ -123,6 +123,16 @@ Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue w
 Press **Ctrl+E**, choose a character and press Enter. The character’s name comes first, followed by weapon, hat, armor and three flair slots. Press Enter on a slot to browse available replacements. Use **Ctrl+Left/Right** to switch between the highlighted item, current item and the game’s stat changes. **Ctrl+Up/Down** reads lines in each buffer. The comparison covers the seven character stats. Check each item’s buffer for resistances and effects.
 
 Press Enter to equip or Escape to cancel. From the slot list, Escape closes Equips and returns to the overworld. **Delete** removes the current flair from the slot or while browsing replacements. Weapons, hats and armor are required. You can rebind Remove / unequip item under menu hotkeys. Equipment presets are unsupported.
+
+### Forge
+
+Press **Ctrl+R** to open Categories. Choose one of the 12 categories, including three separate flair pages, and press **Enter** to move to the equipment list. Use **Ctrl+Up/Down** to read the focused item's description and stats in a single buffer.
+
+Press **Enter** on equipment to open Upgrading. Use **Up/Down** to review the current level, description, stats, effects and cost. A signed change follows each value that changes at the next level. Each material lists the required amount followed by how many you own in parentheses. **End** jumps to Upgrade. Press **Enter** to spend the materials. The button is disabled if you lack materials. Fully upgraded equipment ends with a completion message.
+
+On an upgrade stat, resistance or effect, use **Ctrl+Down** and **Ctrl+Up** to read the game’s explanations. Accuracy and Evade share a battle tip about hit chance. Paired resistances list available status descriptions separately. Special effects include related skill or status descriptions when available.
+
+Forge starts with Categories alone. Choosing a different category replaces the equipment list and closes Upgrading. Choosing a different item resets Upgrading to the first line. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle through the currently open tabs and remember your position in each. **Ctrl+1** through **Ctrl+3** jump directly to them. **Escape** closes Forge from any tab.
 
 ### Stats
 

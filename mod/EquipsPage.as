@@ -15,9 +15,7 @@ package {
         private var global:Object;
         private var empty:Object;
         private var strings:Object;
-        private var stats:Array;
-        private var elements:Array;
-        private var status:Object;
+        private var equipment:EquipmentDetails;
         private var player:Object;
         private var slot:int;
         private var icons:Array;
@@ -26,7 +24,7 @@ package {
         private var index:int;
 
         public function EquipsPage(domain:ApplicationDomain, language:Localization, announce:Function,
-                                   cues:InterfaceSounds, reader:Buffers) {
+                                   cues:InterfaceSounds, reader:Buffers, info:EquipmentDetails) {
             locale = language;
             speak = announce;
             sounds = cues;
@@ -36,9 +34,7 @@ package {
             global = domain.getDefinition("Global");
             empty = domain.getDefinition("Equips").empty;
             strings = domain.getDefinition("text.SetStrings");
-            stats = domain.getDefinition("Stats").STATS;
-            elements = domain.getDefinition("Element").ELEMENTS;
-            status = domain.getDefinition("Status");
+            equipment = info;
         }
 
         public function update(next:MovieClip, restore:Boolean):void {
@@ -71,7 +67,7 @@ package {
                 for each (var icon:Object in icons) {
                     if (!available(icon)) continue;
                     choices.push(icon.data);
-                    rows.push({id:icon.data.SID, role:"choice", label:icon.data.name, value:level(icon.data)});
+                    rows.push({id:icon.data.SID, role:"choice", label:icon.data.name, value:equipment.level(icon.data)});
                 }
                 if (changed) index = 0;
             } else {
@@ -105,10 +101,6 @@ package {
             return item == empty ? strings.getMenusFile().save8 : item.name;
         }
 
-        private function level(item:Object):String {
-            return strings.getMenusFile().level + " " + item.level;
-        }
-
         private function focus(prefix:String = ""):void {
             buffers.clear();
             if (!rows.length) {
@@ -118,53 +110,20 @@ package {
             if (choices) {
                 var candidate:Object = choices[index];
                 var current:Object = player[SLOTS[slot]];
-                buffers.add(candidate.name, details(candidate));
-                buffers.add(strings.getMenusFile().equips3 + " " + nameOf(current), details(current));
+                buffers.add(candidate.name, equipment.details(candidate));
+                buffers.add(strings.getMenusFile().equips3 + " " + nameOf(current), equipment.details(current));
                 var changes:Array = [];
                 hud.showStats(candidate);
-                for each (var stat:String in stats) {
+                for each (var stat:String in equipment.stats) {
                     var delta:String = hud.equipsMenu[stat + "2"].text;
-                    if (delta) changes.push(statName(stat) + " " + delta);
+                    if (delta) changes.push(equipment.statName(stat) + " " + delta);
                 }
                 buffers.add(locale.text("statChanges"), changes.length ? changes : [locale.text("noChanges")]);
             } else if (player && slot) {
                 current = player[SLOTS[slot]];
-                buffers.add(nameOf(current), details(current));
+                buffers.add(nameOf(current), equipment.details(current));
             }
             MenuDriver.announceItem(locale, speak, rows, index, prefix);
-        }
-
-        private function statName(stat:String):String {
-            return stat == "HP" ? strings.getMenusFile().HP : strings.getStatString(stat);
-        }
-
-        private function details(item:Object):Array {
-            if (item == empty) return [nameOf(item)];
-            var lines:Array = item.description.split(/\r?\n/);
-            lines.push(level(item));
-            for each (var stat:String in stats) {
-                var value:Number = item.getStat(stat);
-                if (value) lines.push(statName(stat) + " " + (value > 0 ? "+" : "") + value + "%");
-            }
-            if (item.elementDegree && elements.indexOf(item.element) >= 0)
-                lines.push(strings.getElementString(item.element) + " " + item.elementDegree + "%");
-            var menu:Object = strings.getMenusFile();
-            var effect:int = status.LIST.indexOf(item.statusEffect);
-            if (effect >= 0 && item.statusDegree)
-                lines.push(menu.status + " " + status.descriptions[effect][0] + " +" +
-                           item.getStat("statusDegree") + ", " + item.getStat("statusChance") + "%");
-            if (stats.indexOf(item.buffEffect) >= 0 && item.buffDegree)
-                lines.push(menu.buff + " " + statName(item.buffEffect) + " " +
-                           item.getStat("buffDegree") + "%, " + item.getStat("buffChance") + "%");
-            for each (var pair:Array in item.getResistance()) {
-                var key:String = pair[0];
-                var label:String;
-                if (elements.indexOf(key) >= 0) label = strings.getElementString(key);
-                else if (stats.indexOf(key) >= 0) label = statName(key);
-                else label = status.resistanceNames[StatsPage.STATUS_KEYS.indexOf(key)];
-                lines.push(locale.format("equipResist", label, pair[1] + "%"));
-            }
-            return lines;
         }
 
         public function actions():Array {

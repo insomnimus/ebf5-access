@@ -5,6 +5,8 @@ package {
         private static const messages:Object = {
             ENGLISH: {
                 "ui.remove":"Remove / unequip item", "weapon":"Weapon", "hat":"Hat", "armor":"Armor",
+                "categories":"Categories", "equipmentList":"Equipment list", "upgrading":"Upgrading",
+                "upgradeCost":"Upgrade cost", "disabled":"disabled",
                 "noEquip":"No other suitable equipment found",
                 "needWeapon":"You can't go without a weapon", "needHat":"You can't go without a hat",
                 "needArmor":"You can't go without an armor",
@@ -88,6 +90,8 @@ package {
             },
             SPANISH: {
                 "ui.remove":"Quitar / desequipar objeto", "weapon":"Arma", "hat":"Sombrero", "armor":"Armadura",
+                "categories":"Categorías", "equipmentList":"Lista de equipo", "upgrading":"Mejora",
+                "upgradeCost":"Coste de mejora", "disabled":"desactivado",
                 "noEquip":"No hay otro equipo adecuado",
                 "needWeapon":"No puedes ir sin arma", "needHat":"No puedes ir sin sombrero",
                 "needArmor":"No puedes ir sin armadura",
@@ -178,6 +182,8 @@ package {
             },
             PORTUGUESE: {
                 "ui.remove":"Remover / desequipar item", "weapon":"Arma", "hat":"Chapéu", "armor":"Armadura",
+                "categories":"Categorias", "equipmentList":"Lista de equipamentos", "upgrading":"Melhoria",
+                "upgradeCost":"Custo da melhoria", "disabled":"desativado",
                 "noEquip":"Nenhum outro equipamento adequado encontrado",
                 "needWeapon":"Você não pode ficar sem arma", "needHat":"Você não pode ficar sem chapéu",
                 "needArmor":"Você não pode ficar sem armadura",
@@ -268,6 +274,8 @@ package {
             },
             FRENCH: {
                 "ui.remove":"Retirer / déséquiper un objet", "weapon":"Arme", "hat":"Chapeau", "armor":"Armure",
+                "categories":"Catégories", "equipmentList":"Liste des équipements", "upgrading":"Amélioration",
+                "upgradeCost":"Coût de l’amélioration", "disabled":"désactivé",
                 "noEquip":"Aucun autre équipement compatible trouvé",
                 "needWeapon":"Tu ne peux pas te passer d’arme", "needHat":"Tu ne peux pas te passer de chapeau",
                 "needArmor":"Tu ne peux pas te passer d’armure",
@@ -358,6 +366,8 @@ package {
             },
             GERMAN: {
                 "ui.remove":"Gegenstand entfernen / ablegen", "weapon":"Waffe", "hat":"Hut", "armor":"Rüstung",
+                "categories":"Kategorien", "equipmentList":"Ausrüstungsliste", "upgrading":"Verbesserung",
+                "upgradeCost":"Verbesserungskosten", "disabled":"deaktiviert",
                 "noEquip":"Keine weitere passende Ausrüstung gefunden",
                 "needWeapon":"Du brauchst eine Waffe", "needHat":"Du brauchst einen Hut",
                 "needArmor":"Du brauchst eine Rüstung",
@@ -447,6 +457,8 @@ package {
             },
             POLISH: {
                 "ui.remove":"Usuń / zdejmij przedmiot", "weapon":"Broń", "hat":"Kapelusz", "armor":"Zbroja",
+                "categories":"Kategorie", "equipmentList":"Lista wyposażenia", "upgrading":"Ulepszanie",
+                "upgradeCost":"Koszt ulepszenia", "disabled":"wyłączony",
                 "noEquip":"Nie znaleziono innego odpowiedniego wyposażenia",
                 "needWeapon":"Nie możesz chodzić bez broni", "needHat":"Nie możesz chodzić bez kapelusza",
                 "needArmor":"Nie możesz chodzić bez zbroi",
@@ -536,6 +548,8 @@ package {
             },
             RUSSIAN: {
                 "ui.remove":"Убрать / снять предмет", "weapon":"Оружие", "hat":"Головной убор", "armor":"Броня",
+                "categories":"Категории", "equipmentList":"Список снаряжения", "upgrading":"Улучшение",
+                "upgradeCost":"Стоимость улучшения", "disabled":"недоступна",
                 "noEquip":"Другого подходящего снаряжения нет",
                 "needWeapon":"Нельзя ходить без оружия", "needHat":"Нельзя ходить без головного убора",
                 "needArmor":"Нельзя ходить без брони",
@@ -625,6 +639,8 @@ package {
             },
             CHIN_SIMP: {
                 "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"护甲",
+                "categories":"类别", "equipmentList":"装备列表", "upgrading":"升级",
+                "upgradeCost":"升级消耗", "disabled":"已禁用",
                 "noEquip":"没有其他合适的装备",
                 "needWeapon":"不能不带武器", "needHat":"不能不戴帽子",
                 "needArmor":"不能不穿护甲",
@@ -695,6 +711,8 @@ package {
             },
             CHIN_TRAD: {
                 "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"護甲",
+                "categories":"類別", "equipmentList":"裝備清單", "upgrading":"強化",
+                "upgradeCost":"強化所需材料", "disabled":"已停用",
                 "noEquip":"沒有其他合適的裝備",
                 "needWeapon":"不能不帶武器", "needHat":"不能不戴帽子",
                 "needArmor":"不能不穿護甲",
@@ -765,6 +783,8 @@ package {
             },
             VIETNAMESE: {
                 "ui.remove":"Gỡ / tháo trang bị", "weapon":"Vũ khí", "hat":"Mũ", "armor":"Áo giáp",
+                "categories":"Danh mục", "equipmentList":"Danh sách trang bị", "upgrading":"Nâng cấp",
+                "upgradeCost":"Chi phí nâng cấp", "disabled":"đã vô hiệu hóa",
                 "noEquip":"Không tìm thấy trang bị phù hợp nào khác",
                 "needWeapon":"Bạn không thể thiếu vũ khí", "needHat":"Bạn không thể thiếu mũ",
                 "needArmor":"Bạn không thể thiếu áo giáp",
@@ -850,6 +870,8 @@ package {
             },
             KOREAN: {
                 "ui.remove":"아이템 제거 / 장착 해제", "weapon":"무기", "hat":"모자", "armor":"갑옷",
+                "categories":"분류", "equipmentList":"장비 목록", "upgrading":"강화",
+                "upgradeCost":"강화 비용", "disabled":"비활성화됨",
                 "noEquip":"다른 적합한 장비가 없습니다",
                 "needWeapon":"무기 없이는 다닐 수 없습니다", "needHat":"모자 없이는 다닐 수 없습니다",
                 "needArmor":"갑옷 없이는 다닐 수 없습니다",
@@ -923,6 +945,8 @@ package {
             },
             JAPANESE: {
                 "ui.remove":"アイテムを削除・装備解除", "weapon":"武器", "hat":"帽子", "armor":"鎧",
+                "categories":"カテゴリー", "equipmentList":"装備一覧", "upgrading":"強化",
+                "upgradeCost":"強化費用", "disabled":"無効",
                 "noEquip":"他に装備できるものがありません",
                 "needWeapon":"武器は外せません", "needHat":"帽子は外せません",
                 "needArmor":"鎧は外せません",

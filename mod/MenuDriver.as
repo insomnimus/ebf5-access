@@ -139,6 +139,7 @@ package {
             var text:String = item.label;
             var hasRole:Boolean = item.role != "text" && item.role != "choice";
             if (hasRole) text += " " + locale.text(item.role);
+            if (item.disabled) text += " " + locale.text("disabled");
             if (item.value) text += " " + item.value;
             var separator:String = hasRole && !item.value ? " " : ", ";
             speak(prefix + text + separator + locale.position(index, items.length), true);
