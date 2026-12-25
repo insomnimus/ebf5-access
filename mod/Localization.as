@@ -4,6 +4,13 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "currentLevel":"Current level", "nextLevel":"Next level", "unlearned":"Not learned",
+                "physical":"Physical", "magical":"Magical", "support":"Support",
+                "target.one enemy":"1 enemy", "target.all enemies":"All enemies", "target.one ally":"1 ally",
+                "target.all allies":"All allies", "target.one any":"1 ally or enemy", "target.random enemy":"Random enemies",
+                "target.center":"1 enemy and splash damage to others", "target.all enemies or all allies":"All enemies or all allies", "target.all":"Everyone",
+                "learnAP":"Learn for {0} (you have {1})", "upgradeAP":"Upgrade for {0} (you have {1})", "death":"Death",
+                "random":"Random", "skillMax":"Max level reached",
                 "medalException":"Does not disable Epic medals",
                 "search":"Search", "search.start":"Search by text",
                 "search.finish":"Conclude search", "search.cancel":"Cancel search",
@@ -104,6 +111,13 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "currentLevel":"Nivel actual", "nextLevel":"Siguiente nivel", "unlearned":"Sin aprender",
+                "physical":"Físico", "magical":"Mágico", "support":"Apoyo",
+                "target.one enemy":"1 enemigo", "target.all enemies":"Todos los enemigos", "target.one ally":"1 aliado",
+                "target.all allies":"Todos los aliados", "target.one any":"1 aliado o enemigo", "target.random enemy":"Enemigos aleatorios",
+                "target.center":"1 enemigo y daño reducido a los demás", "target.all enemies or all allies":"Todos los enemigos o todos los aliados", "target.all":"Todos",
+                "learnAP":"Aprender por {0} (tienes {1})", "upgradeAP":"Mejorar por {0} (tienes {1})", "death":"Muerte",
+                "random":"Aleatorio", "skillMax":"Nivel máximo alcanzado",
                 "medalException":"No desactiva las medallas de dificultad Épica",
                 "search":"Búsqueda", "search.start":"Buscar por texto",
                 "search.finish":"Finalizar búsqueda", "search.cancel":"Cancelar búsqueda",
@@ -211,6 +225,13 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "currentLevel":"Nível atual", "nextLevel":"Próximo nível", "unlearned":"Não aprendido",
+                "physical":"Físico", "magical":"Mágico", "support":"Suporte",
+                "target.one enemy":"1 inimigo", "target.all enemies":"Todos os inimigos", "target.one ally":"1 aliado",
+                "target.all allies":"Todos os aliados", "target.one any":"1 aliado ou inimigo", "target.random enemy":"Inimigos aleatórios",
+                "target.center":"1 inimigo e dano reduzido aos demais", "target.all enemies or all allies":"Todos os inimigos ou todos os aliados", "target.all":"Todos",
+                "learnAP":"Aprender por {0} (você tem {1})", "upgradeAP":"Melhorar por {0} (você tem {1})", "death":"Morte",
+                "random":"Aleatório", "skillMax":"Nível máximo atingido",
                 "medalException":"Não desativa as medalhas de dificuldade Épica",
                 "search":"Pesquisa", "search.start":"Pesquisar por texto",
                 "search.finish":"Concluir pesquisa", "search.cancel":"Cancelar pesquisa",
@@ -318,6 +339,13 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "currentLevel":"Niveau actuel", "nextLevel":"Niveau suivant", "unlearned":"Non appris",
+                "physical":"Physique", "magical":"Magique", "support":"Soutien",
+                "target.one enemy":"1 ennemi", "target.all enemies":"Tous les ennemis", "target.one ally":"1 allié",
+                "target.all allies":"Tous les alliés", "target.one any":"1 allié ou ennemi", "target.random enemy":"Ennemis aléatoires",
+                "target.center":"1 ennemi et dégâts réduits aux autres", "target.all enemies or all allies":"Tous les ennemis ou tous les alliés", "target.all":"Tout le monde",
+                "learnAP":"Apprendre pour {0} (vous avez {1})", "upgradeAP":"Améliorer pour {0} (vous avez {1})", "death":"Mort",
+                "random":"Aléatoire", "skillMax":"Niveau maximum atteint",
                 "medalException":"Ne désactive pas les médailles de difficulté Épique",
                 "search":"Recherche", "search.start":"Rechercher par texte",
                 "search.finish":"Terminer la recherche", "search.cancel":"Annuler la recherche",
@@ -425,6 +453,13 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "currentLevel":"Aktuelle Stufe", "nextLevel":"Nächste Stufe", "unlearned":"Nicht erlernt",
+                "physical":"Physisch", "magical":"Magisch", "support":"Unterstützung",
+                "target.one enemy":"1 Gegner", "target.all enemies":"Alle Gegner", "target.one ally":"1 Verbündeter",
+                "target.all allies":"Alle Verbündeten", "target.one any":"1 Verbündeter oder Gegner", "target.random enemy":"Zufällige Gegner",
+                "target.center":"1 Gegner und reduzierter Schaden für die übrigen", "target.all enemies or all allies":"Alle Gegner oder alle Verbündeten", "target.all":"Alle",
+                "learnAP":"Für {0} erlernen (verfügbar {1})", "upgradeAP":"Für {0} verbessern (verfügbar {1})", "death":"Tod",
+                "random":"Zufällig", "skillMax":"Höchste Stufe erreicht",
                 "medalException":"Deaktiviert keine Medaillen für den Schwierigkeitsgrad Episch",
                 "search":"Suche", "search.start":"Nach Text suchen",
                 "search.finish":"Suche abschließen", "search.cancel":"Suche abbrechen",
@@ -531,6 +566,13 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "currentLevel":"Obecny poziom", "nextLevel":"Następny poziom", "unlearned":"Nieopanowana",
+                "physical":"Fizyczna", "magical":"Magiczna", "support":"Wsparcie",
+                "target.one enemy":"1 wróg", "target.all enemies":"Wszyscy wrogowie", "target.one ally":"1 sojusznik",
+                "target.all allies":"Wszyscy sojusznicy", "target.one any":"1 sojusznik lub wróg", "target.random enemy":"Losowi wrogowie",
+                "target.center":"1 wróg i mniejsze obrażenia dla pozostałych", "target.all enemies or all allies":"Wszyscy wrogowie lub wszyscy sojusznicy", "target.all":"Wszyscy",
+                "learnAP":"Naucz się za {0} (masz {1})", "upgradeAP":"Ulepsz za {0} (masz {1})", "death":"Śmierć",
+                "random":"Losowy", "skillMax":"Osiągnięto maksymalny poziom",
                 "medalException":"Nie wyłącza medali za epicki poziom trudności",
                 "search":"Wyszukiwanie", "search.start":"Szukaj według tekstu",
                 "search.finish":"Zakończ wyszukiwanie", "search.cancel":"Anuluj wyszukiwanie",
@@ -637,6 +679,13 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "currentLevel":"Текущий уровень", "nextLevel":"Следующий уровень", "unlearned":"Не изучено",
+                "physical":"Физический", "magical":"Магический", "support":"Поддержка",
+                "target.one enemy":"1 враг", "target.all enemies":"Все враги", "target.one ally":"1 союзник",
+                "target.all allies":"Все союзники", "target.one any":"1 союзник или враг", "target.random enemy":"Случайные враги",
+                "target.center":"1 враг и сниженный урон остальным", "target.all enemies or all allies":"Все враги или все союзники", "target.all":"Все",
+                "learnAP":"Изучить за {0} (у вас {1})", "upgradeAP":"Улучшить за {0} (у вас {1})", "death":"Смерть",
+                "random":"Случайный", "skillMax":"Достигнут максимальный уровень",
                 "medalException":"Не отключает медали за эпическую сложность",
                 "search":"Поиск", "search.start":"Поиск по тексту",
                 "search.finish":"Завершить поиск", "search.cancel":"Отменить поиск",
@@ -743,6 +792,13 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "currentLevel":"当前等级", "nextLevel":"下一等级", "unlearned":"未学习",
+                "physical":"物理", "magical":"魔法", "support":"辅助",
+                "target.one enemy":"单个敌人", "target.all enemies":"全体敌人", "target.one ally":"单个队友",
+                "target.all allies":"全体队友", "target.one any":"单个队友或敌人", "target.random enemy":"随机敌人",
+                "target.center":"单个敌人并对其他敌人造成溅射伤害", "target.all enemies or all allies":"全体敌人或全体队友", "target.all":"所有人",
+                "learnAP":"花费{0}学习（拥有{1}）", "upgradeAP":"花费{0}升级（拥有{1}）", "death":"即死",
+                "random":"随机", "skillMax":"已达最高等级",
                 "medalException":"不会禁用史诗难度奖章",
                 "search":"搜索", "search.start":"按文本搜索",
                 "search.finish":"结束搜索", "search.cancel":"取消搜索",
@@ -830,6 +886,13 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "currentLevel":"目前等級", "nextLevel":"下一等級", "unlearned":"未學習",
+                "physical":"物理", "magical":"魔法", "support":"輔助",
+                "target.one enemy":"單個敵人", "target.all enemies":"全體敵人", "target.one ally":"單個隊友",
+                "target.all allies":"全體隊友", "target.one any":"單個隊友或敵人", "target.random enemy":"隨機敵人",
+                "target.center":"單個敵人並對其他敵人造成濺射傷害", "target.all enemies or all allies":"全體敵人或全體隊友", "target.all":"所有人",
+                "learnAP":"花費{0}學習（擁有{1}）", "upgradeAP":"花費{0}升級（擁有{1}）", "death":"即死",
+                "random":"隨機", "skillMax":"已達最高等級",
                 "medalException":"不會停用史詩難度獎章",
                 "search":"搜尋", "search.start":"依文字搜尋",
                 "search.finish":"結束搜尋", "search.cancel":"取消搜尋",
@@ -917,6 +980,13 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "currentLevel":"Cấp hiện tại", "nextLevel":"Cấp tiếp theo", "unlearned":"Chưa học",
+                "physical":"Vật lý", "magical":"Phép thuật", "support":"Hỗ trợ",
+                "target.one enemy":"1 kẻ địch", "target.all enemies":"Tất cả kẻ địch", "target.one ally":"1 đồng minh",
+                "target.all allies":"Tất cả đồng minh", "target.one any":"1 đồng minh hoặc kẻ địch", "target.random enemy":"Kẻ địch ngẫu nhiên",
+                "target.center":"1 kẻ địch và sát thương lan cho các kẻ địch khác", "target.all enemies or all allies":"Tất cả kẻ địch hoặc tất cả đồng minh", "target.all":"Tất cả",
+                "learnAP":"Học với {0} (bạn có {1})", "upgradeAP":"Nâng cấp với {0} (bạn có {1})", "death":"Chết",
+                "random":"Ngẫu nhiên", "skillMax":"Đã đạt cấp tối đa",
                 "medalException":"Không vô hiệu hóa huy chương độ khó Sử Thi",
                 "search":"Tìm kiếm", "search.start":"Tìm theo văn bản",
                 "search.finish":"Kết thúc tìm kiếm", "search.cancel":"Hủy tìm kiếm",
@@ -1019,6 +1089,13 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "currentLevel":"현재 레벨", "nextLevel":"다음 레벨", "unlearned":"미습득",
+                "physical":"물리", "magical":"마법", "support":"지원",
+                "target.one enemy":"적 1명", "target.all enemies":"모든 적", "target.one ally":"아군 1명",
+                "target.all allies":"모든 아군", "target.one any":"아군 또는 적 1명", "target.random enemy":"무작위 적",
+                "target.center":"적 1명과 나머지 적에게 약한 피해", "target.all enemies or all allies":"모든 적 또는 모든 아군", "target.all":"모두",
+                "learnAP":"{0}로 습득 (보유 {1})", "upgradeAP":"{0}로 강화 (보유 {1})", "death":"즉사",
+                "random":"무작위", "skillMax":"최고 레벨 도달",
                 "medalException":"에픽 난이도 메달을 비활성화하지 않음",
                 "search":"검색", "search.start":"텍스트로 검색",
                 "search.finish":"검색 완료", "search.cancel":"검색 취소",
@@ -1109,6 +1186,13 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "currentLevel":"現在のレベル", "nextLevel":"次のレベル", "unlearned":"未習得",
+                "physical":"物理", "magical":"魔法", "support":"補助",
+                "target.one enemy":"敵単体", "target.all enemies":"敵全体", "target.one ally":"味方単体",
+                "target.all allies":"味方全体", "target.one any":"敵または味方単体", "target.random enemy":"ランダムな敵",
+                "target.center":"敵単体と他の敵に小ダメージ", "target.all enemies or all allies":"敵全体または味方全体", "target.all":"全員",
+                "learnAP":"{0}で習得（所持{1}）", "upgradeAP":"{0}で強化（所持{1}）", "death":"即死",
+                "random":"ランダム", "skillMax":"最高レベルに到達",
                 "medalException":"エピック難易度のメダルは無効になりません",
                 "search":"検索", "search.start":"テキストで検索",
                 "search.finish":"検索を終了", "search.cancel":"検索をキャンセル",

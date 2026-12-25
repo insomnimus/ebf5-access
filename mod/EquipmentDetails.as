@@ -50,6 +50,11 @@ package {
             return lines;
         }
 
+        public function statusName(key:String):String {
+            var index:int = STATUS_ORDER.indexOf(key);
+            return index < 0 ? locale.text(key) : status.descriptions[index][0];
+        }
+
         private function statusHelp(key:String):String {
             var index:int = STATUS_ORDER.indexOf(key);
             if (index < 0) return "";

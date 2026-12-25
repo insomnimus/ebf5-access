@@ -17,6 +17,7 @@ package {
         private var treasure:TreasurePage;
         private var inventory:ItemsPage;
         private var stats:StatsPage;
+        private var skills:SkillsPage;
         private var equips:EquipsPage;
         private var saves:SavePage;
         private var forge:ForgePage;
@@ -31,6 +32,7 @@ package {
             treasure = new TreasurePage(language, announce, cues, buffers);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues, buffers);
+            skills = new SkillsPage(domain, language, announce, cues, buffers);
             equips = new EquipsPage(domain, language, announce, cues, buffers);
             saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
@@ -62,7 +64,8 @@ package {
             page = hud && !hud.treasurebox.visible ? pages[hud.currentMenu] : null;
             detail = hud && hud.treasurebox.visible ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "stats" ? stats : page.menu == "equips" ? equips :
-                     page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
+                     page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
+            skills.update(detail == skills ? hud : null, restore);
             saves.update(detail == saves ? hud : null, restore);
             equips.update(detail == equips ? hud : null, restore);
             inventory.update(detail == inventory ? hud : null, restore);

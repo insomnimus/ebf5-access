@@ -23,7 +23,7 @@ To change a sound, replace its file in `extra-sounds/` using the same filename a
 
 Speech follows the game's language across all 12 supported languages. The mod uses game labels and translates control roles, states and menu positions. Language names appear in their own language. Changing the game language leaves the screen reader's voice settings alone.
 
-Menus use vertical lists, including inventory tabs. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
+Menus use vertical lists. The mod announces focus on opening and movement. Closing a submenu restores focus to its parent control.
 
 | Key | Action |
 | --- | --- |
@@ -138,6 +138,18 @@ Use Up and Down to move one item at a time in each tab. Food, Steroids and Craft
 Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue with **Ctrl+Down** or go back with **Ctrl+Up**. The first line gives the name and type, such as “Right Sock, Key item”. The description includes the item's effects. The sell price follows when available. **Ctrl+Left** and **Ctrl+Right** select buffers. Each remembers its line until focus changes. These shortcuts are under **Key Bindings → Global**.
 
 Treasure popups use the same buffers as Items and Equips. Browse rewards with **Up** and **Down**, then use **Ctrl+Down** to read an item's effects and sell price when available, or equipment descriptions, levels and stats. Use **End** to reach Close. Cancel or Advance dialogue dismisses the popup from any row.
+
+### Skills
+
+Press **Ctrl+S**, choose a character and press **Enter**. Switch between Base skills, Extra skills, Limit breaks and Extra limit breaks with **Ctrl+1** through **Ctrl+4** or cycle with **Ctrl+Tab** and **Ctrl+Shift+Tab**. Each tab remembers its focused slot.
+
+Use **Up/Down** to move one item at a time. Learned skills come first. Within each group, skills follow the original layout from top to bottom and left to right within each row. **Home** and **End** jump to the first and last slots. **Ctrl+Left/Right** selects the current or next level buffer. Read its lines with **Ctrl+Up/Down**. Unlearned skills preview their starting stats. Limit breaks include the character's limit gauge.
+
+Press **Enter** on a skill to inspect it. Use **Up/Down** to review details and **Ctrl+Tab** to compare levels. The next level shows signed changes in parentheses. Unlearned skills only show the next level. Maxed skills only show the current level. The second row offers Learn or Upgrade when available and announces the AP cost and balance. Press **Enter** on that button to spend AP.
+
+On either level tab, use **Ctrl+Down** on a status or buff to hear its explanation. For example, Temper grants Brave and increases Attack. Each effect has its own help. Type, element and limit gauge rows also offer help where available.
+
+Press **Enter** on an empty extra slot to browse candidates, then **Enter** to equip one. To free a slot, open the equipped skill and choose **Remove** at the end of its details. **Escape** returns from details or the picker to the skill list. From the list, **Escape** returns directly to the overworld.
 
 ### Equips
 

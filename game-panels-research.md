@@ -103,6 +103,63 @@ Extra skills and extra limit breaks have separate selection panels. The game acc
 
 There are also learn, upgrade and forget operations.
 
+#### What the player can inspect before selecting
+
+The following details come from tracing the game scripts and English strings. Skills and limit breaks use the same display code.
+
+- **Grid.** Icons show the level, Max, or a plus for a learnable skill. Unavailable unlearned skills are dimmed. A character has a normal attack, 13 basic skills, two personal limit breaks and slots for eight extra skills and four extra limit breaks.
+- **Hover.** A populated icon opens a tooltip immediately on rollover. The extra skill and extra limit break pickers also provide these previews. Empty slots have a separate tooltip. The player can inspect a candidate before equipping it.
+- **Select in the main grid.** The panel changes. An unlearned skill previews level 1 and its AP cost. An upgrade compares current and next levels and shows the AP price, highlighting changes. A maxed skill shows its current details. The panel also shows available AP. A skill can change name or gain a targeting option on upgrade.
+- **Select in an extra slot picker.** Choosing an eligible candidate equips it and returns to the grid. The picker is a particularly important place to make the tooltip accessible.
+- **Battle.** Hovering previews a skill. Selecting it starts targeting with crosshairs. The battle menu accounts for available targets and alternative casts.
+
+#### Tooltip and detail fields
+
+Both show the localized name and description, plus six labeled fields. Several values are icons, so reading only text fields loses information.
+
+| Field | What it tells the player |
+|---|---|
+| Type | Physical, magical or neither |
+| Element | Element and percentage, when applicable |
+| Target | Who can be selected, with a second target for alternative casts |
+| Power | Level-dependent power, shown as dashes when zero. This is not a prediction of HP lost or restored. |
+| Status | Effect, chance and magnitude or duration when shown |
+| Buff | Affected stat or effect, signed change and chance when shown |
+
+Weapon-dependent values can reflect the selected character's weapon and flairs. Alternative casts can have separate power, status and buff values. The description adds mechanics such as hit count, retargeting, accuracy, critical hits, backup effects and cooldown. Exact accuracy and critical chance are not standard display fields.
+
+#### Costs and cooldowns
+
+- **AP** pays for learning and upgrading. Ordinary skills, including equipped extras, have no mana cost in normal play. Some spell definitions retain MP values and a separate menu checks MP against `skillsSub`. All five characters initialize that list empty. Equipped extra skills go into `skillsMain`, whose battle menu checks cooldown and Syphon. Summons use SP separately.
+- **Cooldown** appears in the localized description when applicable. The standard durations are 1, 2, 3, 5 and 10 turns. The corresponding internal `cooldownTime` values are 2, 3, 4, 6 and 11. In battle the disabled icon shows the live `cooldown` counter. Read that counter directly for remaining turns. Equipment and items can reduce the wait. Haste extra turns do not advance recovery.
+- **Limit breaks** require a full personal limit bar and spend it on use. None of the 20 spells marked as limit breaks defines a turn cooldown. All learned and equipped breaks for that character share the bar.
+
+#### Targeting and description examples
+
+Read `Spell.target` and, when present, `Spell.alternative.target` alongside the localized description. The target identifies the main selection. The description can tell us who else is affected.
+
+| Skill | Target and additional information |
+|---|---|
+| Steal Item | One enemy. Steals a random item, with better loot at higher levels and low accuracy. Level 1 to 2 raises power from 5 to 10 for 100 AP. No cooldown. |
+| Slicing Cyclone | All enemies. Multiple physical hits with weapon-dependent effects. 1-turn cooldown. |
+| Temper | One ally. Raises attack and grants Brave. 1-turn cooldown. |
+| Heal More | All allies or stronger healing for one ally. 1-turn cooldown. |
+| Purify | Choose all allies or all enemies. Removes common status problems while leaving neutral statuses. 2-turn cooldown. |
+| Cleaver | Limit break. Starts on one enemy. Multiple weapon-based hits can retarget. |
+| Ragnarok | Limit break. Targets all enemies and also raises attack and grants Brave to allies, including backups. |
+| Genesis | Limit break. Hits all enemies with holy damage and revives allies or grants auto-revive, including backups. |
+
+Other target modes include random enemies and a primary enemy with reduced effects on the others. A choice between two sides is distinct from affecting both sides at once.
+
+**Accessibility implication.** Offer details on focus before activation. Keep the localized description available alongside structured stats. In the comparison panel, read the rendered values or snapshot each level correctly. The game temporarily advances the spell level to draw the preview and then restores it, so reading both live data references afterward can lose the differences.
+
+**Source trail** in the local game scripts
+
+- `MapMenu.as` — `showSkills`, `openSkillEquip1/2`, `equipSkill1/2`, `selectSkill`, `highlightSkillUpgrades`
+- `Icon.as` — `onRollOverHandler` and disabled icon counter. `Tooltip.as` — frames 31–32 for Skills and 21 onward for battle. `EpicBattleFantasy5_fla/skilldisplay_3699.as` — selected detail cards
+- `text/SetStrings.as` — `setSkillStrings`. `text/english/skills.as` and `text/english/menus.as` — descriptions, cooldown phrases and group help
+- `Spell.as`, `Spells.as`, `Target.as` — level stats, alternatives and targeting. `BattleMenu.as` — menu availability, selection and cooldown assignment. `Battle.as` — `fadeCooldowns`. `Skills.as` and `Player.as` — limit consumption
+
 **Navigation depth**
 
 ```text

@@ -769,6 +769,96 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(press("activate")["focused"], 7)
         self.assertEqual(press("back")["screen"], "overworld")
 
+    def test_skills(self):
+        wait("overworld")
+        errors = request("state")["errors"]
+
+        def act(action):
+            return request("input", action=action)
+
+        def key(code, **mods):
+            self.assertEqual(request("key", code=code, **mods)["leaked"], [])
+            return request("gui")
+
+        selector = act("overworld.skills")
+        try:
+            if selector["items"][0]["id"] != "player1":
+                self.skipTest("Matt is required for the Steal Item comparison")
+            skills = act("ui.activate")
+            self.assertEqual(skills["screen"], "overworld.skills.list")
+            self.assertEqual(skills["tab"], 1)
+            items = skills["items"]
+            unlearned = ["Not learned" in item["label"] for item in items]
+            self.assertEqual(unlearned, sorted(unlearned))
+            ids = [item["id"] for item in items]
+            # These learned skills retain their original row-major order.
+            steal = ids.index("stealitem")
+            self.assertLess(steal, ids.index("temper"))
+            self.assertLess(ids.index("temper"), ids.index("swordslash"))
+            cursor = request("speech")["next"]
+            self.assertEqual(key(39), skills)
+            self.assertEqual(key(37), skills)
+            self.assertEqual(key(38), skills)
+            self.assertEqual(key(40)["focused"], 1)
+            line, = request("speech", since=cursor)["lines"]
+            self.assertTrue(line["interrupt"])
+            self.assertIn(items[1]["label"], line["text"])
+            self.assertEqual(key(38), skills)
+            for _ in range(steal):
+                act("ui.down")
+            cursor = request("speech")["next"]
+            for action in ("buffer.next", "buffer.down", "buffer.next", "buffer.down"):
+                act(action)
+            lines = [entry["text"] for entry in request("speech", since=cursor)["lines"]]
+            self.assertEqual(lines[::2], ["Current level", "Next level"])
+            self.assertIn("Steal Item", lines[1])
+            details = act("ui.activate")
+            self.assertEqual(details["screen"], "overworld.skills.details")
+            if lines[3] == "Max level reached":
+                self.assertEqual(details["items"][1]["id"], "max")
+                self.assertNotIn("tab.2", details["actions"])
+            else:
+                preview = key(9, ctrl=True)
+                self.assertEqual(preview["items"][0]["label"], lines[3])
+                self.assertEqual(preview["items"][1]["id"], "upgrade")
+                if lines[1].endswith("Level 1"):
+                    self.assertIn("Power 10 (+5)", [it["label"] for it in preview["items"]])
+                if preview["items"][1]["disabled"]:
+                    button = act("ui.down")
+                    self.assertEqual(act("ui.activate"), button)
+            self.assertEqual(act("ui.back"), dict(skills, focused=steal))
+            self.assertEqual(act("tab.2")["tab"], 2)
+            limits = act("tab.3")
+            self.assertIn("LIMIT BREAK", limits["items"][0]["label"])
+            self.assertEqual(act("tab.4")["tab"], 4)
+            self.assertEqual(act("tab.1"), dict(skills, focused=steal))
+            for _ in range(ids.index("temper") - steal):
+                act("ui.down")
+            temper = act("ui.activate")
+            for tab in ("tab.1", "tab.2"):
+                if tab not in temper["actions"]:
+                    continue
+                view = act(tab)
+                labels = [row["label"] for row in view["items"]]
+                self.assertIn("Has a 1-turn cooldown.", labels)
+                for prefix, tip in (("Status Brave", "Brave."), ("Buff Attack", "Attack Up.")):
+                    target = next(i for i, label in enumerate(labels) if label.startswith(prefix))
+                    for _ in range(target - view["focused"]):
+                        view = act("ui.down")
+                    self.assertEqual(view["focused"], target)
+                    cursor = request("speech")["next"]
+                    act("buffer.down")
+                    line, = request("speech", since=cursor)["lines"]
+                    self.assertTrue(line["text"].startswith(tip), line)
+            self.assertEqual(act("ui.back")["focused"], ids.index("temper"))
+            self.assertEqual(key(27)["screen"], "overworld")
+        finally:
+            for _ in range(3):
+                if not request("gui")["screen"].startswith("overworld.skills"):
+                    break
+                act("ui.back")
+        self.assertEqual(request("state")["errors"], errors)
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -788,7 +878,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
             elif name == "Forge":
                 expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
-            elif name in ("Stats", "Equips"):
+            elif name in ("Stats", "Equips", "Skills"):
                 expected = f"{name}, {view['items'][0]['label']}, 1 of {len(view['items'])}"
             elif name == "Save":
                 self.assertEqual(len(view["items"]), 8)

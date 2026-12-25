@@ -42,7 +42,7 @@ package {
                     break;
                 case "skills":
                     if (hud.skillEquip1.visible || hud.skillEquip2.visible) return "skills/list/equip";
-                    if (hud.skillsMenu.visible) return "skills/list";
+                    if (hud.skillsMenu.visible) return hud.skillsMenu.currentFrame == 1 ? "skills/list" : "skills/list/detail";
                     break;
                 case "equips":
                     if (hud.equipList.visible || hud.equipList2.visible) return "equips/list/equip";
