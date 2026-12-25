@@ -26,6 +26,9 @@ package {
             if (hud.treasurebox.visible) return "treasure";
             var page:String = hud.currentMenu || "";
             switch (page) {
+                case "options":
+                    if (hud.cheatsMenu.visible) return "options/cheats";
+                    break;
                 case "items":
                     if (hud.cursor && hud.selectedItem) return "items/target";
                     break;

@@ -405,6 +405,42 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             press(34, ctrl=True)
         self.assertEqual(request("state")["errors"], initial["errors"])
 
+    def test_cheats(self):
+        wait("overworld")
+        options = request("input", action=self.options_screen)
+        button = next(i for i, item in enumerate(options["items"]) if item["id"] == "cheats")
+        for _ in range(button):
+            request("input", action="ui.down")
+        cursor = request("speech")["next"]
+        request("key", code=13)
+        view = wait("overworld.options.cheats")
+        line, = request("speech", since=cursor)["lines"]
+        self.assertIn("Epic difficulty medals", line["text"])
+        self.assertIn("save file", line["text"])
+        rows = view["items"][1:-1]
+        self.assertTrue(all(row["role"] == "checkbox" for row in rows))
+        self.assertEqual([row["id"] for row in rows if row["id"].startswith("h")],
+                         [f"h{i}" for i in range(1, 16)])
+        self.assertIn("Does not disable", next(row["label"] for row in rows if row["id"] == "c6"))
+        request("key", code=40)
+        cursor = request("speech")["next"]
+        request("input", action="buffer.down")
+        line, = request("speech", since=cursor)["lines"]
+        self.assertIn("elemental weaknesses", line["text"])
+        # More SP has no mutually exclusive counterpart.
+        request("key", code=40)
+        self.assertEqual(rows[1]["id"], "c2")
+        cursor = request("speech")["next"]
+        request("key", code=13)
+        request("key", code=13)
+        lines = request("speech", since=cursor)["lines"]
+        self.assertCountEqual([line["text"] for line in lines], ["Checked", "Unchecked"])
+        self.assertEqual(request("gui")["items"], view["items"])
+        request("key", code=27)
+        self.assertEqual(wait(self.options_screen)["focused"], button)
+        request("key", code=27)
+        wait("overworld")
+
     def test_options(self):
         initial = wait("overworld")
         start = request("state")

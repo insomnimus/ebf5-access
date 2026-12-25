@@ -102,7 +102,9 @@ Items and categories cycle in both directions. The scanner keeps your selection 
 
 ### Overworld pages
 
-Items, Stats, Equips, Forge and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
+Items, Stats, Equips, Forge and Options support keyboard navigation. The other shortcuts open and announce their pages. **Escape** goes back one level or closes the page.
+
+In overworld Options, open **Cheats & Challenges** just below Difficulty. The first entry explains how these settings affect Epic medals and individual saves. Use **Down** to browse the available cheats and challenges and **Enter** to toggle one. **Ctrl+Down** reads the focused setting’s tooltip here and on the main Options screen where available. **Escape** returns to the Cheats & Challenges button.
 
 | Key | Page |
 |---|---|

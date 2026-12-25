@@ -14,7 +14,7 @@ I opened and inspected all 12 overworld pages in the live game, including their 
 | Ctrl+R | Forge | 12 categories, equipment, upgrade details | Medium |
 | Ctrl+M | Map | Interactive world map and markers | High |
 | Ctrl+N | Info | 5 independent submenus | Medium–High |
-| Backspace | Options | Settings and Cheats & Challenges | Mostly implemented |
+| Backspace | Options | Settings and Cheats & Challenges | Implemented |
 | Ctrl+V | Save | Save slots, confirmations, backup | Low–Medium |
 | Ctrl+P | Party | Character cards, reordering, shortcuts | Medium |
 | Ctrl+Q | Quit | Yes/No confirmation | Very low |
@@ -321,17 +321,7 @@ Cards are another example of a collection with an informational detail panel.
 
 ### Options — Backspace
 
-The existing accessible implementation covers the main settings screen.
-
-However, I found an additional **Cheats & Challenges** button in the overworld version of Options.
-
-It is currently absent from our accessible menu.
-
-Opening it with the mouse displays a separate panel containing numerous cheats and challenges. The game explains that these settings are saved individually per save file and that certain cheats temporarily disable Epic difficulty medals.
-
-Our mod currently announces only "Options" when this panel is open.
-
-We should include this submenu when completing Options.
+Options now includes **Cheats & Challenges**. The panel reads the game's warning about per-save settings and Epic difficulty medals, then lists the visible checkboxes. Ctrl+Down reads a setting's description. Escape returns focus to the submenu button.
 
 ### Save — Ctrl+V
 

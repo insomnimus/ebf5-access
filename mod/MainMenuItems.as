@@ -19,6 +19,7 @@ package {
         public var items:Array = [];
         public var targets:Object = {};
         public var pickers:Object = {};
+        public var help:Object = {};
         public var selected:String;
         public var dialog:MovieClip;
         public var question:String;
@@ -51,8 +52,9 @@ package {
             screen = page;
             if (!menu) return;
             var i:int;
-            if (page == "overworld.options") {
-                options(menu.optionsMenu.menu);
+            if (page == "overworld.options" || page == "overworld.options.cheats") {
+                if (page == "overworld.options") options(menu.optionsMenu.menu, menu.optionsMenu);
+                else cheats(menu.cheatsMenu);
                 back = "b0";
                 add(back, locale.backLabel(), menu.back, "button");
                 return;
@@ -95,14 +97,14 @@ package {
         }
 
         // A picker keeps the real game buttons as targets, but only clicks on confirmation.
-        private function picker(panel:MovieClip, id:String, heading:int, names:Array, first:int = 0):void {
+        private function picker(panel:MovieClip, id:String, heading:int, names:Array, first:int = 0, labels:Array = null):void {
             var choices:MainMenuItems = new MainMenuItems(locale);
             choices.screen = "picker." + id;
             choices.back = "cancel";
             var value:String = "";
             for (var i:int = 0; i < names.length; i++) {
                 var name:String = names[i];
-                var label:String = first ? field(panel, "txt" + (first + i)) : LANGUAGES[i];
+                var label:String = labels ? labels[i] : first ? field(panel, "txt" + (first + i)) : LANGUAGES[i];
                 choices.add(name, label, panel[name], "choice");
                 if (panel[name + "t"].currentLabel == "on") {
                     choices.selected = name;
@@ -117,20 +119,60 @@ package {
             return field(panel, "tx" + number).replace(/\s*[:：]$/, "");
         }
 
-        private function options(panel:MovieClip):void {
+        private function options(panel:MovieClip, outer:MovieClip = null):void {
             picker(panel, "quality", 1, ["low", "medium", "high"], 1);
             option(panel, "players", 4, 2);
             option(panel, "background", 5, 2);
             option(panel, "speed", 25);
             option(panel, "fullscreen", 20);
+            if (panel.res1.visible) {
+                var sizes:Array = [];
+                for (var size:int = 1; size <= 6; size++) sizes.push(field(panel, "txtW" + size));
+                picker(panel, "windowSize", 10, ["res1","res2","res3","res4","res5","res6"], 0, sizes);
+            }
+            if (panel.fs1.visible) {
+                // The wrapper's resolution table is drawn as artwork in the game.
+                picker(panel, "fullscreenResolution", 11, ["fs1","fs2","fs3","fs4","fs5","fs6","fs7"], 0,
+                    ["1024 × 576","1152 × 648","1280 × 720","1366 × 768","1600 × 900","1920 × 1080",field(panel, "txt26")]);
+            }
             add("music", headingText(panel, 4), null, "slider", field(panel, "text1"));
             add("sound", headingText(panel, 5), null, "slider", field(panel, "text2"));
             var filters:Array = ["tips", "blood", "flashes", "cleavage", "mature"];
             for (var i:int = 0; i < filters.length; i++) option(panel, filters[i], 7 + i, 6);
             option(panel, "shake", 24, 6);
             picker(panel, "difficulty", 7, ["zero", "easy", "normal", "hard", "epic"], 12);
+            // The game embeds the button in an unnamed sibling of the settings.
+            if (outer) {
+                for (i = 0; i < outer.numChildren; i++) {
+                    var child:MovieClip = outer.getChildAt(i) as MovieClip;
+                    if (child && child.visible && child.getChildByName("chb"))
+                        button(child, "chb", field(child, "cht"), "cheats");
+                }
+            }
             picker(panel, "skin", 12, ["brown", "blue", "black"], 21);
             picker(panel, "language", 9, CODES);
+            for each (var id:String in filters.concat(["shake", "quality", "difficulty"]))
+                help[id] = panel[id + "i"].tip.text;
+            help.players = help.background = panel.idlei.tip.text;
+            help.speed = panel.frameskipi.tip.text;
+        }
+
+        private function cheats(panel:MovieClip):void {
+            add("warning", field(panel, "txt1"));
+            for each (var group:String in ["c", "h"]) {
+                var heading:String = field(panel, group == "c" ? "txt2" : "txt3");
+                for (var i:int = 1; i <= 15; i++) {
+                    var id:String = group + i;
+                    var row:MovieClip = panel[id];
+                    if (!row.visible || !row.butt.visible) continue;
+                    var label:String = heading + " " + field(row, "txt");
+                    // Some translations omit the star and speech may skip punctuation.
+                    if (id == "c6" || id == "c11" || id == "c13")
+                        label = label.replace(/[*＊]/g, "") + ". " + locale.text("medalException");
+                    add(id, label, row.butt, "checkbox", checked(row.tick));
+                    help[id] = row.info.tip.text;
+                }
+            }
         }
 
         private function option(panel:MovieClip, id:String, number:int, heading:int = 0):void {

@@ -4,6 +4,7 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "medalException":"Does not disable Epic medals",
                 "search":"Search", "search.start":"Search by text",
                 "search.finish":"Conclude search", "search.cancel":"Cancel search",
                 "search.next":"Next search result", "search.previous":"Previous search result",
@@ -103,6 +104,7 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "medalException":"No desactiva las medallas de dificultad Épica",
                 "search":"Búsqueda", "search.start":"Buscar por texto",
                 "search.finish":"Finalizar búsqueda", "search.cancel":"Cancelar búsqueda",
                 "search.next":"Resultado siguiente", "search.previous":"Resultado anterior",
@@ -209,6 +211,7 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "medalException":"Não desativa as medalhas de dificuldade Épica",
                 "search":"Pesquisa", "search.start":"Pesquisar por texto",
                 "search.finish":"Concluir pesquisa", "search.cancel":"Cancelar pesquisa",
                 "search.next":"Próximo resultado", "search.previous":"Resultado anterior",
@@ -315,6 +318,7 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "medalException":"Ne désactive pas les médailles de difficulté Épique",
                 "search":"Recherche", "search.start":"Rechercher par texte",
                 "search.finish":"Terminer la recherche", "search.cancel":"Annuler la recherche",
                 "search.next":"Résultat suivant", "search.previous":"Résultat précédent",
@@ -421,6 +425,7 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "medalException":"Deaktiviert keine Medaillen für den Schwierigkeitsgrad Episch",
                 "search":"Suche", "search.start":"Nach Text suchen",
                 "search.finish":"Suche abschließen", "search.cancel":"Suche abbrechen",
                 "search.next":"Nächster Treffer", "search.previous":"Vorheriger Treffer",
@@ -526,6 +531,7 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "medalException":"Nie wyłącza medali za epicki poziom trudności",
                 "search":"Wyszukiwanie", "search.start":"Szukaj według tekstu",
                 "search.finish":"Zakończ wyszukiwanie", "search.cancel":"Anuluj wyszukiwanie",
                 "search.next":"Następny wynik", "search.previous":"Poprzedni wynik",
@@ -631,6 +637,7 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "medalException":"Не отключает медали за эпическую сложность",
                 "search":"Поиск", "search.start":"Поиск по тексту",
                 "search.finish":"Завершить поиск", "search.cancel":"Отменить поиск",
                 "search.next":"Следующий результат", "search.previous":"Предыдущий результат",
@@ -736,6 +743,7 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "medalException":"不会禁用史诗难度奖章",
                 "search":"搜索", "search.start":"按文本搜索",
                 "search.finish":"结束搜索", "search.cancel":"取消搜索",
                 "search.next":"下一个搜索结果", "search.previous":"上一个搜索结果",
@@ -822,6 +830,7 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "medalException":"不會停用史詩難度獎章",
                 "search":"搜尋", "search.start":"依文字搜尋",
                 "search.finish":"結束搜尋", "search.cancel":"取消搜尋",
                 "search.next":"下一個搜尋結果", "search.previous":"上一個搜尋結果",
@@ -908,6 +917,7 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "medalException":"Không vô hiệu hóa huy chương độ khó Sử Thi",
                 "search":"Tìm kiếm", "search.start":"Tìm theo văn bản",
                 "search.finish":"Kết thúc tìm kiếm", "search.cancel":"Hủy tìm kiếm",
                 "search.next":"Kết quả tiếp theo", "search.previous":"Kết quả trước",
@@ -1009,6 +1019,7 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "medalException":"에픽 난이도 메달을 비활성화하지 않음",
                 "search":"검색", "search.start":"텍스트로 검색",
                 "search.finish":"검색 완료", "search.cancel":"검색 취소",
                 "search.next":"다음 검색 결과", "search.previous":"이전 검색 결과",
@@ -1098,6 +1109,7 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "medalException":"エピック難易度のメダルは無効になりません",
                 "search":"検索", "search.start":"テキストで検索",
                 "search.finish":"検索を終了", "search.cancel":"検索をキャンセル",
                 "search.next":"次の検索結果", "search.previous":"前の検索結果",

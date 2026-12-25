@@ -74,7 +74,8 @@ package {
                         if (clip.quitMenu && clip.quitMenu.visible) {
                             prompt = clip.quitMenu;
                             screen = "overworld.quit";
-                        } else if (clip.optionsMenu && clip.optionsMenu.visible) screen = "overworld.options";
+                        } else if (clip.cheatsMenu && clip.cheatsMenu.visible) screen = "overworld.options.cheats";
+                        else if (clip.optionsMenu && clip.optionsMenu.visible) screen = "overworld.options";
                         if (screen == "other") hud = clip;
                         else current = clip;
                     }
@@ -99,6 +100,8 @@ package {
             if (list && dialogue.active != Boolean(textbox))
                 sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
             dialogue.update(textbox, restore || languageChanged);
+            if (hud && !world.active && list && index >= 0 && list.help[list.items[index].id])
+                buffers.clear();
             world.update(hud, restore || languageChanged, loaded);
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
             sounds.updateMap(mapMenu ? current : hud);
@@ -106,7 +109,8 @@ package {
             // A mouse interaction can replace the active panel or its rows.
             if (search && (changed || dialogue.active || (world.active ? world.inspect().items : list.items) != search.items))
                 search = null;
-            var openingOptions:Boolean = changed && screen == "overworld.options";
+            var returning:Boolean = page == "overworld.options.cheats" && screen == "overworld.options";
+            var openingOptions:Boolean = changed && screen == "overworld.options" && !returning;
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
@@ -120,6 +124,7 @@ package {
             if (changed) {
                 parentFocus = null;
                 wanted = screen == "title" ? TITLE_BUTTONS[current.previousMenu] : null;
+                if (returning) wanted = "cheats";
             } else if (next.screen != list.screen) {
                 changed = true;
                 if (next.screen == screen) {
@@ -146,10 +151,19 @@ package {
                 if (list.items[i].id == wanted) index = i;
             }
             if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) {
+                updateHelp();
                 if (list.question) announceItem(locale, speak, list.items, index, list.question + " ");
                 else if (openingOptions) announceItem(locale, speak, list.items, index, locale.pageName(screen) + ", ");
                 else announce();
             }
+        }
+
+        private function updateHelp():void {
+            buffers.clear();
+            if (index < 0) return;
+            var item:Object = list.items[index];
+            var tip:String = list.help[item.id];
+            if (tip) buffers.add(locale.text("details"), [tip]);
         }
 
         private function announce():void {
@@ -340,6 +354,9 @@ package {
                         speak(locale.text("loadingSave"), true);
                     }
                     click(list.targets[id]);
+                    // The native Cheats button replaces Options. Back closes both.
+                    if (previous == "overworld.options.cheats" && id == list.back)
+                        panel.openOptionsMenu();
                 }
                 update(true);
                 if (action == "ui.activate" && index >= 0 && previous == list.screen && list.items[index].id == id) {
@@ -349,6 +366,7 @@ package {
                 return {activated:id, screen:previous};
             } else {
                 index = move(action, index, n, destination);
+                if (old != index) updateHelp();
                 if (old != index) sounds.play("selection");
                 if (old != index || shouldRead(action, n)) announce();
             }
