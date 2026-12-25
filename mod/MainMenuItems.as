@@ -21,6 +21,7 @@ package {
         public var pickers:Object = {};
         public var selected:String;
         public var dialog:MovieClip;
+        public var question:String;
         public var back:String;
         public var screen:String;
 
@@ -146,14 +147,19 @@ package {
             }
         }
 
+        public function confirmation(prompt:MovieClip, page:String):void {
+            screen = page;
+            question = field(prompt, "txt1");
+            back = "cancel";
+            button(prompt, prompt.getChildByName("b3") ? "b3" : "b1", field(prompt, "txt2"), back);
+            button(prompt, "b2", field(prompt, "txt3"), "confirm");
+        }
+
         private function saves(panel:MovieClip):void {
             var list:MovieClip = panel.saves;
             dialog = list.deleteMenu;
             if (dialog && dialog.visible) {
-                screen = "delete";
-                back = "cancel";
-                button(dialog, "b3", field(dialog, "txt1") + " " + field(dialog, "txt2"), back);
-                button(dialog, "b2", field(dialog, "txt3"), "confirm");
+                confirmation(dialog, "delete");
                 return;
             }
             for each (var slot:MovieClip in list.slots) {

@@ -116,6 +116,8 @@ Items, Stats, Equips, Forge and the main Options screen support keyboard navigat
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
 
+**Ctrl+Q** asks whether to return to the title screen. Focus starts on **No**. Use **Up/Down** to choose, **Enter** to activate, or **Escape** to cancel. Save overwrite and delete prompts use the same controls.
+
 Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
 ### Items and buffers

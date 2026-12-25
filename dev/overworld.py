@@ -661,6 +661,22 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(request("key", code=27)["leaked"], [])
         self.assertEqual(request("gui"), initial)
 
+    def test_quit_cancel(self):
+        wait("overworld")
+        request("input", action="overworld.quit")
+        cursor = request("speech")["next"]
+        for code in (38, 40, 40):
+            self.assertEqual(request("key", code=code)["leaked"], [])
+        self.assertEqual(request("gui")["focused"], 1)
+        request("key", code=27)
+        wait("overworld")
+        line, = request("speech", since=cursor)["lines"]
+        self.assertEqual(line["text"], "Yes button 2 of 2")
+        view = request("input", action="overworld.quit")
+        self.assertEqual(view["items"][view["focused"]]["id"], "cancel")
+        request("key", code=13)
+        wait("overworld")
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -682,6 +698,10 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
             elif name in ("Stats", "Equips"):
                 expected = f"{name}, {view['items'][0]['label']}, 1 of {len(view['items'])}"
+            elif name == "Quit":
+                self.assertEqual(view["focused"], 0)
+                self.assertEqual([item["label"] for item in view["items"]], ["No", "Yes"])
+                expected = "Return to title screen? No button 1 of 2"
             else:
                 self.assertEqual(view["items"][0]["label"], name)
                 self.assertEqual([a for a in view["actions"] if not a.startswith("buffer.")], ["mod.open", "ui.back"])

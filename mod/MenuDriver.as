@@ -58,6 +58,7 @@ package {
             var current:MovieClip;
             var textbox:MovieClip;
             var hud:MovieClip;
+            var prompt:MovieClip;
             var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
                 var clip:MovieClip = game.getChildAt(i) as MovieClip;
@@ -68,11 +69,24 @@ package {
                 else if (type == "MainMenu") screen = clip.currentMenu;
                 else if (type == "MapMenu") {
                     if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
-                    else if (clip.optionsMenu && clip.optionsMenu.visible) {
-                        current = clip;
-                        screen = "overworld.options";
+                    else {
+                        if (clip.quitMenu && clip.quitMenu.visible) {
+                            prompt = clip.quitMenu;
+                            screen = "overworld.quit";
+                        } else if (clip.optionsMenu && clip.optionsMenu.visible) screen = "overworld.options";
+                        else if (clip.saveMenu && clip.saveMenu.visible) {
+                            var saves:MovieClip = clip.saveMenu.saves;
+                            if (saves.deleteMenu.visible) {
+                                prompt = saves.deleteMenu;
+                                screen = "overworld.save.delete";
+                            } else if (saves.confirmMenu.visible) {
+                                prompt = saves.confirmMenu;
+                                screen = "overworld.save.overwrite";
+                            }
+                        }
+                        if (screen == "other") hud = clip;
+                        else current = clip;
                     }
-                    else hud = clip;
                     break;
                 } else continue;
                 current = clip;
@@ -83,7 +97,8 @@ package {
                 sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
             dialogue.update(textbox, restore || languageChanged);
             world.update(hud, restore || languageChanged);
-            sounds.updateMap(screen == "overworld.options" ? current : hud);
+            var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
+            sounds.updateMap(mapMenu ? current : hud);
             var changed:Boolean = current != panel || screen != page;
             // A mouse interaction can replace the active panel or its rows.
             if (search && (changed || dialogue.active || (world.active ? world.inspect().items : list.items) != search.items))
@@ -93,7 +108,8 @@ package {
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
             var oldId:String = index < 0 ? null : list.items[index].id;
             var next:MainMenuItems = new MainMenuItems(locale);
-            next.build(current, screen);
+            if (prompt) next.confirmation(prompt, screen);
+            else next.build(current, screen);
             if (changed || !next.pickers[picker]) picker = null;
             if (picker) next = next.pickers[picker];
             // Only keep the parent's focus while its picker or confirmation is open.
@@ -114,7 +130,7 @@ package {
             if (list) {
                 if (screen == page && next.screen != list.screen) {
                     sounds.play(next.screen == screen ? "menuClose" : "menuOpen");
-                } else if (screen != page && current && screen != "intro" && screen != "overworld.options") {
+                } else if (screen != page && current && screen != "intro" && !mapMenu) {
                     sounds.play(screen == "title" && panel == current ? "menuClose" : "menuOpen");
                 }
             }
@@ -127,7 +143,8 @@ package {
                 if (list.items[i].id == wanted) index = i;
             }
             if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) {
-                if (openingOptions) announceItem(locale, speak, list.items, index, locale.pageName(screen) + ", ");
+                if (list.question) announceItem(locale, speak, list.items, index, list.question + " ");
+                else if (openingOptions) announceItem(locale, speak, list.items, index, locale.pageName(screen) + ", ");
                 else announce();
             }
         }
