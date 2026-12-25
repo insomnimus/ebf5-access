@@ -157,7 +157,7 @@ Forge starts with Categories alone. Choosing a different category replaces the e
 
 ### Stats
 
-Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and Down to read level, EXP, AP, HP, stats, equipment multipliers and resistances. Enter repeats the current line. Escape closes Stats and returns to the overworld.
+Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and Down to read level, EXP, AP, HP, stats, equipment multipliers and resistances. On a stat or resistance, use **Ctrl+Down** and **Ctrl+Up** to read its tooltip and related game tips. Enter repeats the current line. Escape closes Stats and returns to the overworld.
 
 ## Mod menu
 

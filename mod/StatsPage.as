@@ -10,6 +10,8 @@ package {
         private var speak:Function;
         private var sounds:InterfaceSounds;
         private var selector:CharacterSelector;
+        private var buffers:ItemBuffers;
+        private var help:Object;
         private var strings:Object;
         private var elements:Array;
         private var status:Object;
@@ -17,7 +19,8 @@ package {
         private var rows:Array;
         private var index:int;
 
-        public function StatsPage(domain:ApplicationDomain, language:Localization, announce:Function, cues:InterfaceSounds) {
+        public function StatsPage(domain:ApplicationDomain, language:Localization, announce:Function, cues:InterfaceSounds, reader:ItemBuffers) {
+            buffers = reader;
             locale = language;
             speak = announce;
             sounds = cues;
@@ -29,6 +32,7 @@ package {
 
         public function update(next:MovieClip, restore:Boolean):void {
             if (!next) {
+                if (hud) buffers.clear();
                 hud = null;
                 player = null;
                 rows = null;
@@ -42,6 +46,7 @@ package {
             player = selected;
             if (player) buildStats();
             else rows = selector.choices();
+            refreshBuffer();
             MenuDriver.announceItem(locale, speak, rows, index, opening ? locale.pageName("overworld.stats") + ", " : "");
         }
 
@@ -49,8 +54,20 @@ package {
             rows.push({id:id, role:"text", label:label, value:value});
         }
 
+        private function refreshBuffer():void {
+            buffers.clear();
+            if (player && help[rows[index].id])
+                buffers.add(locale.text("details"), help[rows[index].id]);
+        }
+
+        private function resistance(key:String, name:String):void {
+            line(key, locale.format("equipResist", name).replace(/\s+$/, ""), hud.statsMenu[key].text || "0%");
+            help[key] = [name].concat(buffers.equipment.attributeHelp({resistance:key}));
+        }
+
         private function buildStats():void {
             rows = [];
+            help = {};
             var menu:Object = strings.getMenusFile();
             var view:Object = hud.statsMenu;
             line("name", strings.getPlayerName(player.playerNo - 1), menu.level + " " + player.level);
@@ -58,13 +75,15 @@ package {
             line("ap", menu.AP, String(player.AP));
             for each (var stat:String in ["HP", "attack", "magicAttack", "defence", "magicDefence", "accuracy", "evade"]) {
                 var value:String = stat == "HP" ? player.getHp() : view[stat].text;
-                line(stat, stat == "HP" ? menu.HP : strings.getStatString(stat),
+                line(stat, buffers.equipment.statName(stat),
                      value + ", " + menu.statFormulaShort + " " + view[stat + "f"].text);
+                help[stat] = buffers.equipment.attributeHelp({stat:stat});
+                if (stat != "HP") help[stat].unshift(strings.getStatString(stat));
             }
             for each (var element:String in elements)
-                line(element, menu.elementalResistance + " " + strings.getElementString(element), view[element].text || "0%");
+                resistance(element, strings.getElementString(element));
             for (var i:int = 0; i < STATUS_KEYS.length; i++)
-                line(STATUS_KEYS[i], menu.statusResistance + " " + status.resistanceNames[i], view[STATUS_KEYS[i]].text || "0%");
+                resistance(STATUS_KEYS[i], status.resistanceNames[i]);
         }
 
         public function actions():Array {
@@ -84,7 +103,10 @@ package {
             } else {
                 var previous:int = index;
                 index = MenuDriver.move(action, index, rows.length, destination);
-                if (index != previous) sounds.play("selection");
+                if (index != previous) {
+                    refreshBuffer();
+                    sounds.play("selection");
+                }
                 if (index != previous || MenuDriver.shouldRead(action, rows.length))
                     MenuDriver.announceItem(locale, speak, rows, index);
             }

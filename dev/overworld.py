@@ -718,6 +718,17 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertTrue(all(i["role"] == "text" and i["value"] for i in rows))
         self.assertIn("Base x Equips", rows[3]["value"])
         self.assertTrue(all(i["value"].endswith("%") for i in rows[10:]))
+        for row in rows[1:]:
+            cursor = request("speech")["next"]
+            request("input", action="ui.down")
+            if row["id"] in ("thunder", "stun"):
+                name = row["id"].capitalize()
+                request("key", code=40, ctrl=True)
+                focus, tooltip = request("speech", since=cursor)["lines"]
+                self.assertTrue(focus["text"].startswith(f"{name} resist {row['value']}, "))
+                self.assertEqual(tooltip["text"], name)
+            if row["id"] == "stun":
+                break
         self.assertEqual(request("input", action="ui.last")["focused"], len(rows) - 1)
         self.assertEqual(request("key", code=27)["leaked"], [])
         self.assertEqual(request("gui"), initial)

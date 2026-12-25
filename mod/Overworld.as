@@ -30,7 +30,7 @@ package {
                                   domain:ApplicationDomain, cues:InterfaceSounds, buffers:ItemBuffers) {
             treasure = new TreasurePage(language, announce, cues, buffers);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
-            stats = new StatsPage(domain, language, announce, cues);
+            stats = new StatsPage(domain, language, announce, cues, buffers);
             equips = new EquipsPage(domain, language, announce, cues, buffers);
             saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
