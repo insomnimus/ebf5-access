@@ -1,0 +1,96 @@
+"""Exercise an English solo Matt turn with two foes. Never fire a move."""
+import unittest
+
+from client import request, wait
+
+
+class CombatTest(unittest.TestCase):
+    def action(self, name):
+        request("input", action="combat." + name)
+        return request("gui")
+
+    def focused(self, view):
+        return view["items"][view["focused"]]
+
+    def key(self, code, **kwargs):
+        self.assertEqual(request("key", code=code, **kwargs)["leaked"], [])
+        return request("gui")
+
+    def test_combat(self):
+        initial = wait("combat.bottom")
+        self.assertEqual(initial["actor"], "Matt")
+        self.assertEqual([row["id"] for row in initial["items"]],
+                         ["recent", "attack", "tactics", "skill", "summon", "equip", "item"])
+        errors = request("state")["errors"]
+        self.action("first")
+        middle = self.key(38)
+        self.assertEqual(middle["screen"], "combat.middle")
+        self.assertEqual(len(middle["items"]), 3)
+        self.assertIn("Matt,", self.focused(self.action("first"))["label"])
+        start = request("speech", since=0)["next"]
+        for action in ("up", "up", "down", "down"):
+            request("input", action="buffer." + action)
+        lines = request("speech", since=start)["lines"]
+        self.assertEqual([line["text"].split()[0] for line in lines[:3]], ["HP", "LIMIT", "HP"])
+        if lines[3]["text"].startswith("Wet "):
+            self.assertRegex(lines[3]["text"], r"^Wet \d+: .+")
+        start = request("speech", since=0)["next"]
+        enemy = self.focused(self.action("right"))["label"]
+        self.assertIn("1 of 2", enemy)
+        request("input", action="buffer.up")
+        request("input", action="buffer.next")
+        request("input", action="buffer.down")
+        lines = request("speech", since=start)["lines"]
+        self.assertTrue(all(line["interrupt"] for line in lines))
+        self.assertEqual(lines[0]["text"], enemy)
+        self.assertTrue(lines[1]["text"].startswith("HP "))
+        self.assertEqual(lines[2]["text"], "Stats")
+        if enemy.startswith("Enemy"):
+            self.assertRegex(enemy, r"^Enemy \(#\d+\),")
+            self.assertEqual(lines[3]["text"], "Unavailable")
+        else:
+            self.assertTrue(lines[3]["text"].startswith("Level "))
+        self.assertIn("2 of 2", self.focused(self.action("last"))["label"])
+        self.action("first")
+        top = self.action("up")["items"]
+        self.assertEqual([row["id"] for row in top], ["wave", "weather", "sp"])
+        self.assertEqual(top[0]["label"], "WAVE: " + initial["wave"])
+        self.assertEqual(self.focused(self.action("last"))["id"], "sp")
+        self.action("first")
+        self.action("down")
+        self.action("down")
+        self.assertEqual(self.focused(self.action("right"))["id"], "attack")
+        targets = self.action("activate")
+        self.assertEqual(targets["screen"], "combat.target")
+        self.assertEqual(len(targets["items"]), 2)
+        self.assertNotIn("combat.up", targets["actions"])
+        self.assertEqual(self.key(38)["focused"], 0)
+        self.assertEqual(self.key(39)["focused"], 1)
+        self.assertEqual(self.focused(self.key(27))["id"], "attack")
+
+        self.key(70, ctrl=True)
+        for letter in "TACT":
+            self.key(ord(letter))
+        self.assertEqual(self.focused(self.key(13))["id"], "tactics")
+        moves = self.action("activate")
+        self.assertEqual(moves["screen"], "combat.picker.tactics")
+        self.assertEqual(self.action("up")["focused"], 0)
+        scan = self.action("down")
+        self.assertTrue(self.focused(scan)["label"].startswith("Scan Foes,"))
+        for _ in range(2):
+            # Only activate a verified picker entry. Never activate in targeting.
+            self.assertEqual(request("gui"), scan)
+            targets = self.action("activate")
+            self.assertEqual(targets["screen"], "combat.target")
+            self.assertEqual([row["id"] for row in targets["items"]], ["group.1.foe.0", "group.1.foe.1"])
+            self.assertEqual(self.action("right")["focused"], 1)
+            self.assertTrue(self.focused(request("gui"))["label"].startswith("Target All Foes, "))
+            self.assertEqual(self.action("back"), scan)
+        self.assertEqual(self.focused(self.action("back"))["id"], "tactics")
+        self.assertEqual(self.focused(self.action("first"))["id"], "recent")
+        self.assertEqual(request("gui")["wave"], initial["wave"])
+        self.assertEqual(request("state")["errors"], errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

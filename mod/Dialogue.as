@@ -12,6 +12,7 @@ package {
         private var raw:String;
         private var player:int;
         private var npc:String;
+        private var battle:Boolean;
         public var line:String;
 
         public function Dialogue(gameDomain:ApplicationDomain, language:Localization, announce:Function) {
@@ -22,21 +23,23 @@ package {
 
         public function get active():Boolean { return box != null; }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(next:MovieClip, restore:Boolean, inBattle:Boolean = false):void {
+            battle = inBattle;
             if (!next) {
                 box = null;
                 line = null;
                 return;
             }
             // Frame 2 uses a static field. The typewriter may still contain the prior page.
-            var portrait:Boolean = next.currentFrame == 3;
+            var portrait:Boolean = battle || next.currentFrame == 3;
             var text:String = portrait ? next.texter.fullText : next.box2.text;
             var number:int = portrait ? next.emo.playerNo : 0;
-            var name:String = portrait && next.emo.namebox && next.NpcData ? next.NpcData.name : "";
-            if (!restore && next == box && page == next.page && raw == text &&
+            var name:String = !battle && portrait && next.emo.namebox && next.NpcData ? next.NpcData.name : "";
+            var current:int = battle ? 0 : next.page;
+            if (!restore && next == box && page == current && raw == text &&
                 number == player && name == npc) return;
             box = next;
-            page = box.page;
+            page = current;
             raw = text;
             player = number;
             npc = name;
@@ -47,6 +50,11 @@ package {
         }
 
         public function advance():void {
+            if (battle) {
+                if (!box.texter.done) box.texter.skip();
+                box.nextText();
+                return;
+            }
             // Invoke the same operation as Maps.handleKeys without touching stage input.
             var map:Object = domain.getDefinition("Maps").instance;
             if (!map || map.parent != box.parent) return;

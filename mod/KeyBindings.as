@@ -38,6 +38,21 @@ package {
             {id:"ui.remove", mode:"menus", key:"46"},
             {id:"dialogue.advance", mode:"dialogues", key:"13"},
             {id:"dialogue.repeat", mode:"dialogues", key:"82"},
+            {id:"combat.up", mode:"combat", key:"38"},
+            {id:"combat.down", mode:"combat", key:"40"},
+            {id:"combat.left", mode:"combat", key:"37"},
+            {id:"combat.right", mode:"combat", key:"39"},
+            {id:"combat.first", mode:"combat", key:"36"},
+            {id:"combat.last", mode:"combat", key:"35"},
+            {id:"combat.activate", mode:"combat", key:"13"},
+            {id:"combat.back", mode:"combat", key:"27"},
+            {id:"combat.search.start", mode:"combat", group:"combat.search", key:"Ctrl+70"},
+            {id:"combat.search.finish", mode:"combat", group:"combat.search", searchOnly:true, key:"13"},
+            {id:"combat.search.cancel", mode:"combat", group:"combat.search", searchOnly:true, key:"27"},
+            {id:"combat.search.next", mode:"combat", group:"combat.search", searchOnly:true, key:"40"},
+            {id:"combat.search.previous", mode:"combat", group:"combat.search", searchOnly:true, key:"38"},
+            {id:"combat.search.first", mode:"combat", group:"combat.search", searchOnly:true, key:"36"},
+            {id:"combat.search.last", mode:"combat", group:"combat.search", searchOnly:true, key:"35"},
             {id:"overworld.north", mode:"overworld", group:"movement", key:"87", dx:0, gameKey:38},
             {id:"overworld.south", mode:"overworld", group:"movement", key:"83", dx:0, gameKey:40},
             {id:"overworld.east", mode:"overworld", group:"movement", key:"68", dx:1, gameKey:39},
@@ -129,18 +144,18 @@ package {
 
         // The Search folder lives under Menus, but its result controls are modal.
         private static function scope(action:Object):String {
-            return action.searchOnly ? "search" : action.mode;
+            return action.searchOnly ? action.group : action.mode;
         }
 
         private static function overlaps(a:String, b:String):Boolean {
-            if (a == "search" || b == "search") return a == b;
+            if (a == "search" || b == "search" || a == "combat.search" || b == "combat.search") return a == b;
             return a == b || a == "global" || b == "global";
         }
 
         public function lookup(mode:String, key:String, defaults:Boolean = false):String {
             if (key == OPEN_KEY) return OPEN;
             if (key) for each (var action:Object in actions) {
-                if ((scope(action) == mode || (mode != "search" && action.mode == "global")) &&
+                if ((scope(action) == mode || (mode != "search" && mode != "combat.search" && action.mode == "global")) &&
                     (defaults ? action.key : keys[action.id]) == key) return action.id;
             }
             return null;

@@ -1,0 +1,307 @@
+package {
+    import flash.display.MovieClip;
+    import flash.system.ApplicationDomain;
+    import flash.utils.getQualifiedClassName;
+
+    public class Combat {
+        public static const SEARCH_ACTIONS:Array = ["combat.search.finish", "combat.search.cancel",
+            "combat.search.next", "combat.search.previous", "combat.search.first", "combat.search.last"];
+        private static const COMMANDS:Array = ["recent","attack","tactics","skill","summon","equip","item"];
+        private static const LANES:Array = ["top","middle","bottom"];
+        private var battle:Object;
+        private var strings:Object;
+        private var locale:Localization;
+        private var speak:Function;
+        private var sounds:InterfaceSounds;
+        private var buffers:ItemBuffers;
+        private var details:CombatDetails;
+        private var hud:MovieClip;
+        private var actor:Object;
+        private var lane:int;
+        private var positions:Array;
+        private var picker:String;
+        private var aiming:Boolean;
+        private var index:int;
+        private var saved:int;
+        private var rows:Array;
+        // Never expose game objects through the dev server's JSON view.
+        private var objects:Array;
+        private var nativeMenu:String;
+        private var cursor:Object;
+
+        public function Combat(domain:ApplicationDomain, language:Localization, announce:Function,
+                               cues:InterfaceSounds, reader:ItemBuffers) {
+            battle = domain.getDefinition("Battle");
+            strings = domain.getDefinition("text.SetStrings");
+            locale = language;
+            speak = announce;
+            sounds = cues;
+            buffers = reader;
+            details = new CombatDetails(domain, language, reader);
+        }
+
+        public function get active():Boolean { return actor != null; }
+
+        public function update(next:MovieClip, restore:Boolean):void {
+            if (next != hud) {
+                hud = next;
+                reset();
+            }
+            if (!hud) return;
+            if (!hud.commandMenu || !hud.commandMenu.visible || hud.speechBox.visible ||
+                hud.stats.visible || hud.naming.visible || hud.awardDisplay.visible ||
+                COMMANDS.indexOf(hud.currentMenu) < 0 || hud.currentMenu == "equip" || hud.currentMenu == "item") {
+                if (active) reset();
+                return;
+            }
+            var opening:Boolean = actor != battle.currentPlayer;
+            if (opening) {
+                reset();
+                actor = battle.currentPlayer;
+                if (!actor) return;
+            }
+            // Also follow mouse selection, cancellation and reloads during targeting.
+            if (opening || nativeMenu != hud.currentMenu || cursor != hud.cursor) {
+                lane = 2;
+                positions[2] = COMMANDS.indexOf(hud.currentMenu);
+                aiming = Boolean(hud.cursor);
+                picker = hud.currentMenu == "recent" && !aiming ? null : hud.currentMenu;
+                rebuild(0, opening ? details.name(actor) + ", " : "");
+            } else if (restore) rebuild(index);
+        }
+
+        private function reset():void {
+            if (active) buffers.clear();
+            actor = cursor = null;
+            nativeMenu = picker = null;
+            rows = objects = null;
+            positions = [0,0,0];
+            saved = 0;
+            aiming = false;
+            lane = 2;
+        }
+
+        public function actions():Array {
+            var result:Array = ["mod.open"];
+            if (aiming) return result.concat("combat.left","combat.right","combat.back","combat.activate");
+            result.push("combat.up","combat.down","combat.first","combat.last");
+            if (!picker) result.push("combat.left","combat.right");
+            else result.push("combat.back");
+            if (lane == 2) result.push("combat.activate","combat.search.start");
+            return result;
+        }
+
+        public function inspect():Object {
+            var screen:String = aiming ? "target" : picker ? "picker." + picker : LANES[lane];
+            return {screen:"combat." + screen, items:rows, focused:index, actions:actions(),
+                    actor:details.name(actor), wave:hud.foeBars.waveBox.text};
+        }
+
+        private function add(id:String, label:String, object:Object = null, role:String = "text", disabled:Boolean = false):void {
+            rows.push({id:id, label:label, role:role, value:"", disabled:disabled});
+            objects.push(object);
+        }
+
+        private function unitRow(unit:Object, mark:Object = null, scope:String = ""):void {
+            var group:Array = unit.isPlayer ? battle.players : battle.foes;
+            var members:Array = [];
+            for each (var member:Object in group)
+                if (member && (member.isPlayer || !member.dead)) members.push(member);
+            var position:int = members.indexOf(unit);
+            var label:String = details.name(unit) + ", " + details.hp(unit);
+            if (position >= 0) label += ", " + locale.position(position, members.length);
+            var id:String = unit.isPlayer ? "player." + unit.playerNo : "foe." + group.indexOf(unit);
+            if (scope) {
+                id = "group." + mark.type + "." + id;
+                label = scope + ", " + label;
+            }
+            add(id, label, mark ? {mark:mark, unit:unit} : unit);
+        }
+
+        private function buildLane():void {
+            var menu:Object = strings.getMenusFile();
+            if (lane == 0) {
+                add("wave", menu.wave + " " + hud.foeBars.waveBox.text);
+                add("weather", menu.weather + " " + hud.foeBars.weatherBox.text);
+                add("sp", menu.SP + " " + hud.playerBars.spBox.text);
+            } else if (lane == 1) {
+                for each (var unit:Object in battle.players.concat(battle.foes))
+                    if (unit && (unit.isPlayer || !unit.dead)) unitRow(unit);
+            } else {
+                add("recent", locale.text("combat.recent"), null, "button");
+                for (var i:int = 1; i < COMMANDS.length; i++) {
+                    var id:String = COMMANDS[i];
+                    add(id, menu["commands" + i].replace(/^\s+|\s+$/g, ""), null, "button",
+                        id == "summon" && !hud.commandMenu.summon.visible);
+                }
+            }
+        }
+
+        private function buildMoves():void {
+            for each (var panel:MovieClip in [hud.skillMenuSmall, hud.skillMenuBig]) {
+                if (!panel.visible) continue;
+                for (var i:int = 0; i < panel.numChildren; i++) {
+                    var icon:Object = panel.getChildAt(i);
+                    if (getQualifiedClassName(icon) != "Icon" || !icon.data || !icon.onClick) continue;
+                    add("move." + rows.length, details.moveLabel(icon.data, icon.disabled), icon, "choice", icon.disabled);
+                }
+            }
+            if (!rows.length) add("empty", locale.text("empty"));
+        }
+
+        private function buildTargets():void {
+            var menu:Object = strings.getMenusFile();
+            var groups:Array = [];
+            // The game retains detached crosshairs, including party switches.
+            for each (var mark:Object in hud.crosshairs) {
+                if (mark.parent != hud || !mark.visible || getQualifiedClassName(mark) == "Crosshair3") continue;
+                if (mark.target) unitRow(mark.target, mark);
+                else groups.push(mark);
+            }
+            // Some spells create the alternative group before the single targets.
+            for each (mark in groups) {
+                var label:String = [null,menu.targetAllFoes,menu.targetAllPlayers,menu.targetAll][mark.type];
+                // Each member is inspectable, but all commit the same native group action.
+                var members:Array = mark.type == 1 ? battle.foes : mark.type == 2 ? battle.players :
+                                    battle.players.concat(battle.foes);
+                var start:int = rows.length;
+                for each (var unit:Object in members)
+                    if (unit && (unit.isPlayer || !unit.dead)) unitRow(unit, mark, label);
+                if (rows.length == start) add("group." + mark.type, label, {mark:mark, unit:null});
+            }
+        }
+
+        private function rebuild(at:int, prefix:String = "", previousMove:Object = null):void {
+            nativeMenu = hud.currentMenu;
+            cursor = hud.cursor;
+            rows = [];
+            objects = [];
+            if (aiming) {
+                buildTargets();
+                if (!rows.length) {
+                    cancelTarget(locale.text("combat.noTargets") + ". ");
+                    return;
+                }
+            } else if (picker) {
+                buildMoves();
+                if (previousMove) {
+                    for (var i:int = 0; i < objects.length; i++)
+                        if (objects[i] && objects[i].data == previousMove) at = i;
+                }
+            }
+            else {
+                buildLane();
+                at = positions[lane];
+            }
+            index = Math.min(at, rows.length - 1);
+            focus(index, prefix);
+        }
+
+        public function focus(at:int, prefix:String = ""):void {
+            if (at >= 0 && at < rows.length) index = at;
+            if (!aiming && !picker) positions[lane] = index;
+            buffers.clear();
+            var object:Object = objects[index];
+            if (aiming) {
+                if (object.unit) details.combatant(object.unit);
+            } else if (picker) {
+                if (object) details.moveBuffer(object.data);
+            } else if (lane == 1) details.combatant(object);
+            else if (rows[index].id == "weather") details.weatherBuffer();
+            if (!aiming && lane == 2 && rows[index].id != "empty")
+                MenuDriver.announceItem(locale, speak, rows, index, prefix);
+            else speak(prefix + rows[index].label, true);
+        }
+
+        private function open(id:String):void {
+            if (id == "attack") hud.openAttackMenu();
+            else if (id == "skill") hud.openSkillMenu();
+            else if (id == "tactics") hud.openTacticsMenu();
+            else if (id == "summon") hud.openSummonMenu();
+        }
+
+        private function cancelTarget(prefix:String = ""):void {
+            var previousMove:Object = hud.selectedSkill;
+            hud.cancelSelection(); // Native cancellation always opens Recent.
+            aiming = false;
+            if (picker == "attack" && (actor.limit != 100 || !actor.hasLimitSkill() ||
+                                       !hud.commandMenu.limit.visible)) picker = null;
+            if (picker) open(picker);
+            rebuild(saved, prefix, previousMove);
+        }
+
+        private function activate():void {
+            var row:Object = rows[index];
+            var object:Object = objects[index];
+            if (row.disabled || row.id == "empty") {
+                speak(locale.text("combat.unavailable"), true);
+                return;
+            }
+            if (aiming) {
+                if (object.mark.parent != hud || !object.mark.visible) return;
+                MenuDriver.click(MovieClip(object.mark));
+                if (!hud.commandMenu.visible) reset();
+                return;
+            }
+            if (!picker) {
+                if (row.id == "equip" || row.id == "item") {
+                    speak(locale.text("combat.wip"), true);
+                    return;
+                }
+                open(row.id);
+                if (!hud.cursor) picker = row.id;
+                saved = 0;
+            } else {
+                if (!object.stage || object.disabled) {
+                    speak(locale.text("combat.unavailable"), true);
+                    return;
+                }
+                saved = index;
+                var message:String = locale.format("combat.uses", details.name(actor), object.data.name);
+                MenuDriver.click(MovieClip(object));
+                if (!hud.commandMenu.visible) {
+                    reset();
+                    speak(message, true);
+                    return;
+                }
+            }
+            aiming = Boolean(hud.cursor);
+            sounds.play("menuOpen");
+            rebuild(0, aiming ? hud.selectedSkill.name + ", " : "");
+        }
+
+        public function input(action:String):void {
+            if (action == "combat.activate") {
+                activate();
+                return;
+            }
+            if (action == "combat.back") {
+                sounds.play("menuClose");
+                if (aiming) cancelTarget();
+                else {
+                    if (hud.currentMenu != "recent") hud.openRecentMenu();
+                    picker = null;
+                    rebuild(positions[2]);
+                }
+                return;
+            }
+            var up:Boolean = action == "combat.up";
+            if (!picker && !aiming && (up || action == "combat.down")) {
+                var nextLane:int = lane + (up ? -1 : 1);
+                if (nextLane < 0 || nextLane > 2) return;
+                lane = nextLane;
+                sounds.play("selection");
+                rebuild(positions[lane]);
+                return;
+            }
+            var next:int = index;
+            if (action == "combat.first") next = 0;
+            else if (action == "combat.last") next = rows.length - 1;
+            else next += up || action == "combat.left" ? -1 : 1;
+            if (next != index && next >= 0 && next < rows.length) {
+                sounds.play("selection");
+                focus(next);
+            }
+        }
+    }
+}

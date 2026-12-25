@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips, Forge, Save and basic overworld controls.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, dialogue, Items, Stats, Equips, Forge, Save, basic overworld controls and player turns in combat.
 
 ## Starting and reloading
 
@@ -47,12 +47,26 @@ Rebind these controls under **Alt+F10 → Key Bindings → Menus and menu-like s
 
 ## Dialogues
 
-The mod reads each page of the opening story and conversations that use the same map dialogue box. It announces the speaker when the game identifies them, then the full page without waiting for the typing animation.
+The mod reads the opening story, map conversations and battle dialogue. It announces the speaker when the game identifies them, then the full page without waiting for the typing animation.
 
 - Press **Enter** to advance one page or close the final page.
 - Press **R** to hear the current page again.
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustrations and separate quest reward panels are not described.
+
+## Combat
+
+Each player turn starts on **Recent** in the bottom lane. **Up** and **Down** change lanes. **Left** and **Right** move within a lane. **Home** and **End** jump to its first and last entries.
+
+- **Top** — Wave, weather and shared SP. Weather has a description buffer.
+- **Middle** — Active party members, then living enemies. Positions count separately on each side. Press **Ctrl+Up** to read the Combat buffer from the bottom, starting with HP, then the party member's Limit gauge, stat changes and conditions with their descriptions. The Stats buffer respects scanning. Unscanned enemies use a type number such as Enemy (#5) and the visible HP number.
+- **Bottom** — Recent, Attack, Tactics, Skill, Summon, Equip and Item. Equip and Item are placeholders.
+
+Use **Ctrl+Down** and **Ctrl+Up** to read buffer lines and **Ctrl+Right** and **Ctrl+Left** to change buffers. Line navigation wraps in both directions in all buffers. Press **Ctrl+F** to search the bottom lane or an open move list. Rebind combat controls, including search, under **Alt+F10 → Key Bindings → Combat**.
+
+Press **Enter** to choose a command. Attack goes straight to targeting unless a Limit Break is available. In a move list, **Up** and **Down** browse moves. **Escape** returns to the command. **Enter** performs an action like Defend immediately or starts targeting. While targeting, use **Left** and **Right** to choose a valid target or group, **Enter** to commit or **Escape** to return to the move.
+
+For group actions such as Scan Foes, **Left** and **Right** let you inspect each member and their buffers. **Enter** still targets the entire group. Enemy actions and battle results are not yet narrated.
 
 ## Overworld
 

@@ -18,6 +18,7 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         private var world:Overworld;
+        private var combat:Combat;
         private var buffers:ItemBuffers;
         private var panel:MovieClip;
         private var page:String;
@@ -43,6 +44,7 @@ package {
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
             buffers = new ItemBuffers(domain, locale, speak);
+            combat = new Combat(domain, locale, speak, sounds, buffers);
             world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
         }
 
@@ -59,6 +61,7 @@ package {
             var current:MovieClip;
             var textbox:MovieClip;
             var hud:MovieClip;
+            var battle:MovieClip;
             var prompt:MovieClip;
             var screen:String = "other";
             for (var i:int = game.numChildren - 1; i >= 0; i--) {
@@ -68,7 +71,11 @@ package {
                 if (clip.name == "preloader") screen = "language";
                 else if (type == "IntroMovie") screen = "intro";
                 else if (type == "MainMenu") screen = clip.currentMenu;
-                else if (type == "MapMenu") {
+                else if (type == "BattleMenu") {
+                    battle = clip;
+                    if (clip.speechBox && clip.speechBox.visible) textbox = clip.speechBox;
+                    break;
+                } else if (type == "MapMenu") {
                     if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
                     else {
                         if (clip.quitMenu && clip.quitMenu.visible) {
@@ -99,15 +106,16 @@ package {
             // Baseline the first frame silently when reloading an existing screen.
             if (list && dialogue.active != Boolean(textbox))
                 sounds.play(textbox ? "dialogueBegin" : "dialogueEnd");
-            dialogue.update(textbox, restore || languageChanged);
+            dialogue.update(textbox, restore || languageChanged, battle != null);
             if (hud && !world.active && list && index >= 0 && list.help[list.items[index].id])
                 buffers.clear();
             world.update(hud, restore || languageChanged, loaded);
+            combat.update(battle, restore || languageChanged);
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
             sounds.updateMap(mapMenu ? current : hud);
             var changed:Boolean = current != panel || screen != page;
             // A mouse interaction can replace the active panel or its rows.
-            if (search && (changed || dialogue.active || (world.active ? world.inspect().items : list.items) != search.items))
+            if (search && (changed || dialogue.active || currentView().items != search.items))
                 search = null;
             var returning:Boolean = page == "overworld.options.cheats" && screen == "overworld.options";
             var openingOptions:Boolean = changed && screen == "overworld.options" && !returning;
@@ -192,6 +200,7 @@ package {
         private function actions():Array {
             if (dialogue.active) return ["mod.open", "dialogue.advance", "dialogue.repeat"];
             if (world.active) return world.actions();
+            if (combat.active) return combat.actions();
             if (index < 0) return ["mod.open"];
             var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read", "ui.activate"];
             if (list.back) result.push("ui.back");
@@ -205,7 +214,7 @@ package {
             update(!search);
             var view:Object = currentView();
             if (search) {
-                view.actions = MenuSearch.ACTIONS;
+                view.actions = combat.active && !overlay.active ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
                 view.search = search.inspect();
                 return view;
             }
@@ -224,6 +233,7 @@ package {
             if (world.active) return world.inspect();
             if (dialogue.active) return {screen:"dialogue", focused:0, actions:actions(),
                 items:[{id:"dialogue", role:"text", label:dialogue.line, value:""}]};
+            if (combat.active) return combat.inspect();
             return {screen:list.screen, items:list.items, focused:index, actions:actions()};
         }
 
@@ -258,13 +268,14 @@ package {
         public function handleKey(key:String, code:uint, character:uint):Boolean {
             update();
             if (search) {
-                var command:String = bindings.lookup("search", key, overlay.recovery);
+                var command:String = bindings.lookup(combat.active && !overlay.active ? "combat.search" : "search", key, overlay.recovery);
                 if (command) input(command, true, code);
                 else search.edit(character, code == 8);
                 return true;
             }
             var modal:Boolean = overlay.active;
-            var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
+            var mode:String = dialogue.active ? "dialogues" : combat.active ? "combat" :
+                              world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             // Advance can share the default Activate key even on read-only rewards.
             if (!modal && world.treasureOpen && key && bindings.binding("dialogue.advance") == key &&
@@ -275,7 +286,7 @@ package {
                 return true;
             }
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
-            return modal || mode == "dialogues" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
+            return modal || mode == "dialogues" || combat.active || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
                    (world.active && world.mode == "menus");
         }
@@ -283,20 +294,27 @@ package {
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(!search);
             var destination:int = -1;
+            var inCombat:Boolean = combat.active && !overlay.active;
             if (search && action != KeyBindings.OPEN) {
-                if (MenuSearch.ACTIONS.indexOf(action) < 0)
-                    throw new Error("Available actions: " + MenuSearch.ACTIONS.join(", "));
+                var commands:Array = inCombat ? Combat.SEARCH_ACTIONS : MenuSearch.ACTIONS;
+                if (commands.indexOf(action) < 0)
+                    throw new Error("Available actions: " + commands.join(", "));
+                if (inCombat) action = action.substr(7);
                 if (action != "search.finish" && action != "search.cancel") {
                     search.navigate(action);
                     return keyboard ? null : inspect();
                 }
                 if (action == "search.finish") destination = search.selected;
                 search = null;
+                if (inCombat) {
+                    combat.focus(destination);
+                    return keyboard ? null : inspect();
+                }
                 // Read the original focus on cancellation or when nothing matched.
                 action = "ui.read";
-            } else if (action == "search.start") {
+            } else if (action == (inCombat ? "combat.search.start" : "search.start")) {
                 var view:Object = currentView();
-                if (searchable(view)) {
+                if (inCombat ? view.actions.indexOf(action) >= 0 : searchable(view)) {
                     search = new MenuSearch(view.items, locale, speak);
                     speak(locale.text("search.prompt"), true);
                 } else if (!keyboard) throw new Error("Search unavailable");
@@ -329,6 +347,11 @@ package {
             if (dialogue.active) {
                 if (action == "dialogue.repeat") speak(dialogue.line, true);
                 else dialogue.advance();
+                update();
+                return keyboard ? null : inspect();
+            }
+            if (combat.active) {
+                combat.input(action);
                 update();
                 return keyboard ? null : inspect();
             }

@@ -39,10 +39,11 @@ package {
             }
             if (selected < 0) selected = 0;
             var entry:Object = entries[selected];
-            var next:int = entry.index < 0 ? 0 : entry.index + (action == "buffer.down" ? 1 : -1);
-            if (next < 0 || next >= entry.lines.length) return;
-            entry.index = next;
-            speak(entry.lines[next], true);
+            var count:int = entry.lines.length;
+            var down:Boolean = action == "buffer.down";
+            if (entry.index < 0) entry.index = down ? 0 : count - 1;
+            else entry.index = (entry.index + (down ? 1 : -1) + count) % count;
+            speak(entry.lines[entry.index], true);
         }
     }
 }

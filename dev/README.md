@@ -22,6 +22,8 @@ The launcher copies the installed runtime, launcher and unmodified game SWF to i
 
 From the English overworld with default bindings, run `python -B dev/overworld.py` to check cursor movement, bearings, sound rotation, all 12 page shortcuts, inventory tabs, item buffers, skill lists and comparisons, character stats, speech and Escape. Use `wait overworld` after closing dialogue. The `state` command reports player coordinates, facing, movement status and the tile and object ahead. The `gui` command lists the active shortcuts.
 
+Run `python -B dev/combat.py` from `combat.bottom` on an English turn with default bindings, Matt alone, two enemies in the first two slots and no Limit Break. It checks lanes, buffer wrapping, scan visibility, search, group targeting and focus restoration. It cancels Attack and Scan Foes before execution.
+
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.

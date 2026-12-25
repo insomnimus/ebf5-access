@@ -6,6 +6,10 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Available", "combat.unavailable":"Unavailable",
+                "combat.uses":"{0} uses {1}", "combat.wip":"Work in progress", "combat.recent":"Recent",
+                "combat.up":"Lane up / previous move", "combat.down":"Lane down / next move", "combat.noTargets":"No valid targets",
                 "gap.requires":"{0}, requires {1}", "gap.use":"{0}, use {1}",
                 "map.outside":"Outside {0}", "map.basement":"{0}, basement",
                 "currentLevel":"Current level", "nextLevel":"Next level", "unlearned":"Not learned",
@@ -115,6 +119,10 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Disponible", "combat.unavailable":"No disponible",
+                "combat.uses":"{0} usa {1}", "combat.wip":"En desarrollo", "combat.recent":"Recientes",
+                "combat.up":"Fila superior / movimiento anterior", "combat.down":"Fila inferior / movimiento siguiente", "combat.noTargets":"No hay objetivos válidos",
                 "gap.requires":"{0}, se necesita {1}", "gap.use":"{0}, usa {1}",
                 "map.outside":"Exterior de {0}", "map.basement":"{0}, sótano",
                 "currentLevel":"Nivel actual", "nextLevel":"Siguiente nivel", "unlearned":"Sin aprender",
@@ -231,6 +239,10 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Disponível", "combat.unavailable":"Indisponível",
+                "combat.uses":"{0} usa {1}", "combat.wip":"Em desenvolvimento", "combat.recent":"Recentes",
+                "combat.up":"Faixa acima / ação anterior", "combat.down":"Faixa abaixo / próxima ação", "combat.noTargets":"Nenhum alvo válido",
                 "gap.requires":"{0}, requer {1}", "gap.use":"{0}, use {1}",
                 "map.outside":"Exterior de {0}", "map.basement":"{0}, porão",
                 "currentLevel":"Nível atual", "nextLevel":"Próximo nível", "unlearned":"Não aprendido",
@@ -347,6 +359,10 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Disponible", "combat.unavailable":"Indisponible",
+                "combat.uses":"{0} utilise {1}", "combat.wip":"En développement", "combat.recent":"Récents",
+                "combat.up":"Ligne supérieure / action précédente", "combat.down":"Ligne inférieure / action suivante", "combat.noTargets":"Aucune cible valide",
                 "gap.requires":"{0}, objet requis : {1}", "gap.use":"{0}, utilisez {1}",
                 "map.outside":"Extérieur de {0}", "map.basement":"{0}, sous-sol",
                 "currentLevel":"Niveau actuel", "nextLevel":"Niveau suivant", "unlearned":"Non appris",
@@ -463,6 +479,10 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
+                "combat.uses":"{0} setzt {1} ein", "combat.wip":"In Arbeit", "combat.recent":"Zuletzt benutzt",
+                "combat.up":"Reihe hoch / vorherige Aktion", "combat.down":"Reihe runter / nächste Aktion", "combat.noTargets":"Keine gültigen Ziele",
                 "gap.requires":"{0}, benötigt {1}", "gap.use":"{0}, {1} benutzen",
                 "map.outside":"{0}, draußen", "map.basement":"{0}, Keller",
                 "currentLevel":"Aktuelle Stufe", "nextLevel":"Nächste Stufe", "unlearned":"Nicht erlernt",
@@ -578,6 +598,10 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
+                "combat.uses":"{0} używa {1}", "combat.wip":"W przygotowaniu", "combat.recent":"Ostatnie",
+                "combat.up":"Rząd wyżej / poprzedni ruch", "combat.down":"Rząd niżej / następny ruch", "combat.noTargets":"Brak prawidłowych celów",
                 "gap.requires":"{0}, wymagany przedmiot: {1}", "gap.use":"{0}, użyj przedmiotu: {1}",
                 "map.outside":"{0}, na zewnątrz", "map.basement":"{0}, piwnica",
                 "currentLevel":"Obecny poziom", "nextLevel":"Następny poziom", "unlearned":"Nieopanowana",
@@ -693,6 +717,10 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Доступно", "combat.unavailable":"Недоступно",
+                "combat.uses":"{0} использует {1}", "combat.wip":"В разработке", "combat.recent":"Недавние",
+                "combat.up":"Ряд выше / предыдущее действие", "combat.down":"Ряд ниже / следующее действие", "combat.noTargets":"Нет доступных целей",
                 "gap.requires":"{0}, требуется предмет «{1}»", "gap.use":"{0}, используйте предмет «{1}»",
                 "map.outside":"{0}, снаружи", "map.basement":"{0}, подвал",
                 "currentLevel":"Текущий уровень", "nextLevel":"Следующий уровень", "unlearned":"Не изучено",
@@ -808,6 +836,10 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.available":"可用", "combat.unavailable":"不可用",
+                "combat.uses":"{0}使用了{1}", "combat.wip":"开发中", "combat.recent":"最近使用",
+                "combat.up":"上一行或上一个招式", "combat.down":"下一行或下一个招式", "combat.noTargets":"没有有效目标",
                 "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
                 "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "currentLevel":"当前等级", "nextLevel":"下一等级", "unlearned":"未学习",
@@ -904,6 +936,10 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.available":"可用", "combat.unavailable":"無法使用",
+                "combat.uses":"{0}使用了{1}", "combat.wip":"開發中", "combat.recent":"最近使用",
+                "combat.up":"上一列或上一個招式", "combat.down":"下一列或下一個招式", "combat.noTargets":"沒有有效目標",
                 "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
                 "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "currentLevel":"目前等級", "nextLevel":"下一等級", "unlearned":"未學習",
@@ -1000,6 +1036,10 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
+                "combat.uses":"{0} dùng {1}", "combat.wip":"Đang phát triển", "combat.recent":"Gần đây",
+                "combat.up":"Hàng trên / chiêu trước", "combat.down":"Hàng dưới / chiêu tiếp theo", "combat.noTargets":"Không có mục tiêu hợp lệ",
                 "gap.requires":"{0}, cần {1}", "gap.use":"{0}, dùng {1}",
                 "map.outside":"Bên ngoài {0}", "map.basement":"{0}, tầng hầm",
                 "currentLevel":"Cấp hiện tại", "nextLevel":"Cấp tiếp theo", "unlearned":"Chưa học",
@@ -1111,6 +1151,10 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
+                "combat.uses":"{0}의 {1} 사용", "combat.wip":"개발 중", "combat.recent":"최근 사용",
+                "combat.up":"위 줄 / 이전 기술", "combat.down":"아래 줄 / 다음 기술", "combat.noTargets":"유효한 대상 없음",
                 "gap.requires":"{0}, 필요 아이템 {1}", "gap.use":"{0}, {1} 사용",
                 "map.outside":"{0} 밖", "map.basement":"{0} 지하실",
                 "currentLevel":"현재 레벨", "nextLevel":"다음 레벨", "unlearned":"미습득",
@@ -1210,6 +1254,10 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.available":"使用可能", "combat.unavailable":"使用不可",
+                "combat.uses":"{0}が{1}を使用", "combat.wip":"開発中", "combat.recent":"最近使用",
+                "combat.up":"上の段 / 前の技", "combat.down":"下の段 / 次の技", "combat.noTargets":"対象がいません",
                 "gap.requires":"{0}、{1}が必要", "gap.use":"{0}、{1}を使う",
                 "map.outside":"{0}の外", "map.basement":"{0}の地下室",
                 "currentLevel":"現在のレベル", "nextLevel":"次のレベル", "unlearned":"未習得",
@@ -1361,6 +1409,10 @@ package {
         }
 
         public function text(key:String):String {
+            if (key == "combat.left") return text("ui.up");
+            if (key == "combat.right") return text("ui.down");
+            if (key.indexOf("combat.search") == 0) return text(key.substr(7));
+            if (/^combat\.(activate|back|first|last)$/.test(key)) return text("ui." + key.substr(7));
             if (/^tab\.[1-4]$/.test(key)) return format("focusTab", key.substr(4));
             var move:Object = cursorMoves[key];
             if (move) return format(move.move + "Cursor", text(move.direction));

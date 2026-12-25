@@ -1,0 +1,150 @@
+package {
+    import flash.system.ApplicationDomain;
+    import flash.utils.getQualifiedClassName;
+
+    public class CombatDetails {
+        private var strings:Object;
+        private var battle:Object;
+        private var foes:Object;
+        private var weather:Object;
+        private var stats:Object;
+        private var status:Object;
+        private var elements:Array;
+        private var debuffs:Array;
+        private var tactics:Array;
+        private var locale:Localization;
+        private var buffers:ItemBuffers;
+        private var skills:SkillDetails;
+
+        public function CombatDetails(domain:ApplicationDomain, language:Localization, reader:ItemBuffers) {
+            strings = domain.getDefinition("text.SetStrings");
+            battle = domain.getDefinition("Battle");
+            foes = domain.getDefinition("Foes");
+            weather = domain.getDefinition("Weather");
+            stats = domain.getDefinition("Stats");
+            status = domain.getDefinition("Status");
+            elements = domain.getDefinition("Element").ELEMENTS;
+            debuffs = domain.getDefinition("Buff").BUFFS_SHORT;
+            tactics = domain.getDefinition("Spells").ALL_TACTICS;
+            locale = language;
+            buffers = reader;
+            skills = new SkillDetails(domain, locale, buffers.equipment);
+        }
+
+        public function weatherBuffer():void {
+            var current:Object = weather.tempWeather == weather.NONE ? weather.currentWeather : weather.tempWeather;
+            buffers.add(strings.getMenusFile().weather, [current.desc]);
+        }
+
+        public function name(unit:Object):String {
+            if (unit.isPlayer) return strings.getPlayerName(unit.playerNo - 1);
+            var label:String = battle.menu.foeBars["nameBox" + battle.foes.indexOf(unit)].text;
+            if (label && label != strings.getMenusFile().unknown) return label;
+            var type:String = getQualifiedClassName(unit);
+            for (var i:int = 0; i < foes.FOES.length; i++) {
+                if (getQualifiedClassName(foes.FOES[i]) == type)
+                    return locale.format("combat.enemyId", locale.text("tile.foe"), String(i));
+            }
+            return locale.text("tile.foe");
+        }
+
+        public function hp(unit:Object):String {
+            var index:int = unit.isPlayer ? battle.players.indexOf(unit) : battle.foes.indexOf(unit);
+            if (index < 0) return unit.getHp();
+            var bars:Object = unit.isPlayer ? battle.menu.playerBars : battle.menu.foeBars;
+            var shown:String = bars["hpBox" + index].text;
+            if (!shown || unit.status[status.SHROUD]) return strings.getMenusFile().unknown;
+            if (unit.isPlayer || !/^\d+$/.test(shown)) return shown;
+            return scanned(unit) ? unit.getHp() : shown;
+        }
+
+        // The native info bubbles already account for auto-scan, shroud and glitch weather.
+        private function scanned(unit:Object):Boolean {
+            for each (var bubble:Object in battle.menu.bubbles)
+                if (bubble.parent == battle.menu && bubble.data == unit) return true;
+            return false;
+        }
+
+        public function combatant(unit:Object):void {
+            var menu:Object = strings.getMenusFile();
+            var lines:Array = [menu.HP + " " + hp(unit)];
+            var hidden:Boolean = Boolean(unit.status[status.SHROUD]) || weather.isGlitchy();
+            if (unit.isPlayer && !hidden) lines.push(menu.limit + " " + (unit.getLimitPercent() - 1) + "%");
+            if (!hidden) {
+                for each (var stat:String in stats.STATS) {
+                    var delta:int = unit.buffs[stat] - 100;
+                    if (delta) lines.push(buffers.equipment.statName(stat) + " " + (delta > 0 ? "+" : "") + delta + "%");
+                }
+            }
+            addConditions(lines, unit.statusDisplay);
+            // Ctrl+Up starts at the end, then reads Limit, modifiers and conditions.
+            buffers.add(locale.text("combat"), lines.reverse());
+            var title:String = locale.pageName("overworld.stats");
+            if (hidden || (!unit.isPlayer && !scanned(unit))) {
+                buffers.add(title, [locale.text("combat.unavailable")]);
+                return;
+            }
+            lines = [menu.level + " " + unit.level];
+            if (!unit.isPlayer) lines.push(unit.description);
+            for each (stat in (unit.isPlayer ? stats.STATS : stats.STATS_SHORT)) {
+                if (stat == "HP") continue;
+                var value:Number = unit.getStat(stat);
+                lines.push(buffers.equipment.statName(stat) + " " + (unit.isPlayer ? Math.floor(value) : Math.round(value)));
+            }
+            for each (var element:String in elements)
+                resistance(lines, unit, "elemental", element, strings.getElementString(element));
+            for (var i:int = 0; i < StatsPage.STATUS_KEYS.length; i++)
+                resistance(lines, unit, "status", StatsPage.STATUS_KEYS[i], status.resistanceNames[i]);
+            if (!unit.isPlayer) for each (stat in debuffs)
+                resistance(lines, unit, "buff", stat, buffers.equipment.statName(stat));
+            buffers.add(title, lines);
+        }
+
+        // StatusIcon.data is the localized tooltip. Use the game's fixed tooltip
+        // order even when icons are added in different orders by successive hits.
+        private function addConditions(lines:Array, display:Object):void {
+            if (!display || !display.visible) return;
+            var ordered:Array = [];
+            for (var i:int = 0; i < display.numChildren; i++) {
+                var icon:Object = display.getChildAt(i);
+                if (!icon.visible || !("data" in icon)) continue;
+                var position:int = status.descriptions.indexOf(icon.data);
+                if (position < 0) continue; // Stat modifiers have separate tooltips.
+                var count:String = icon.box ? icon.box.text : "";
+                var label:String = icon.data[0] + (count && count != "0" ? " " + count : "");
+                ordered[position] = icon.data[1] ? locale.format("combat.condition", label, icon.data[1]) : label;
+            }
+            for (i = 0; i < ordered.length; i++) if (ordered[i]) lines.push(ordered[i]);
+        }
+
+        private function resistance(lines:Array, unit:Object, type:String, key:String, label:String):void {
+            var multiplier:Number = unit.getResistance(type, key);
+            if (multiplier == 1) return;
+            var percent:int = Math.round((multiplier - 1) * (type == "buff" ? 100 : -100));
+            lines.push(locale.format("equipResist", label, percent + "%"));
+        }
+
+        public function moveLabel(move:Object, disabled:Boolean):String {
+            var menu:Object = strings.getMenusFile();
+            var parts:Array = [move.name];
+            if ("SP" in move) parts.push(menu.SP + " " + move.SP);
+            if (move.cooldown) parts.push(menu.cooldown + " " + move.cooldown);
+            else if (!disabled && (tactics.indexOf(move) < 0 || move.cooldownTime))
+                parts.push(locale.text("combat.available"));
+            if (move.description) parts.push(move.description.replace(/\s+/g, " ").replace(/^ | $/g, ""));
+            return parts.join(", ");
+        }
+
+        public function moveBuffer(move:Object):void {
+            var lines:Array;
+            if (tactics.indexOf(move) >= 0 || "SP" in move) {
+                lines = [move.name, move.description];
+                if ("SP" in move) lines.push(strings.getMenusFile().SP + " " + move.SP);
+            } else {
+                lines = skills.lines(skills.preview(move, battle.currentPlayer));
+            }
+            if (move.cooldown) lines.unshift(strings.getMenusFile().cooldown + " " + move.cooldown);
+            buffers.add(locale.text("details"), lines);
+        }
+    }
+}
