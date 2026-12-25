@@ -454,11 +454,46 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(request("gui"), initial)
         self.assertEqual(request("state")["errors"], start["errors"])
 
+    def test_equips(self):
+        initial = wait("overworld")
+        request("input", action="overworld.equips")
+        selector = request("input", action="ui.last")
+        view = request("input", action="ui.activate")
+        self.assertEqual(view["items"][0]["label"], selector["items"][-1]["label"])
+        self.assertEqual([row["id"] for row in view["items"]],
+                         ["name", "weapon", "hat", "armor", "flair1", "flair2", "flair3"])
+        for slot in range(1, 7):
+            parent = request("input", action="ui.down")
+            self.assertEqual(parent["focused"], slot)
+            if slot <= 3:
+                start = request("speech")["next"]
+                self.assertEqual(request("key", code=46)["leaked"], [])
+                line, = request("speech", since=start)["lines"]
+                self.assertEqual(line["text"], "You can't go without " + ["", "a weapon", "a hat", "an armor"][slot])
+            start = request("speech")["next"]
+            choices = request("input", action="ui.activate")
+            if choices["screen"] == "overworld.equips.choices":
+                self.assertTrue(choices["items"])
+                start = request("speech")["next"]
+                for _ in range(3):
+                    request("input", action="buffer.next")
+                    request("input", action="buffer.down")
+                lines = [line["text"] for line in request("speech", since=start)["lines"]]
+                self.assertEqual(lines[0], choices["items"][0]["label"])
+                self.assertIn(parent["items"][slot]["value"], lines[2])
+                self.assertEqual(lines[4], "Stat changes")
+                self.assertEqual(request("input", action="ui.back"), parent)
+            else:
+                self.assertEqual(choices, parent)
+                line, = request("speech", since=start)["lines"]
+                self.assertEqual(line["text"], "No other suitable equipment found")
+        self.assertEqual(request("key", code=27)["leaked"], [])
+        self.assertEqual(request("gui"), initial)
+
     def test_stats(self):
         initial = wait("overworld")
         selector = request("input", action="overworld.stats")
         request("key", code=35)
-        last = request("gui")
         request("key", code=13)
         view = wait("overworld.stats.details")
         rows = view["items"]
@@ -468,8 +503,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertIn("Base x Equips", rows[3]["value"])
         self.assertTrue(all(i["value"].endswith("%") for i in rows[10:]))
         self.assertEqual(request("input", action="ui.last")["focused"], len(rows) - 1)
-        self.assertEqual(request("input", action="ui.back"), last)
-        self.assertEqual(request("input", action="ui.back"), initial)
+        self.assertEqual(request("key", code=27)["leaked"], [])
+        self.assertEqual(request("gui"), initial)
 
     def test_pages(self):
         initial = request("gui")
@@ -488,8 +523,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if name == "Items":
                 self.assertEqual(view["tab"], 1)
                 expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
-            elif name == "Stats":
-                expected = f"Stats, {view['items'][0]['label']}, 1 of {len(view['items'])}"
+            elif name in ("Stats", "Equips"):
+                expected = f"{name}, {view['items'][0]['label']}, 1 of {len(view['items'])}"
             else:
                 self.assertEqual(view["items"][0]["label"], name)
                 self.assertEqual([a for a in view["actions"] if not a.startswith("buffer.")], ["mod.open", "ui.back"])

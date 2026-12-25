@@ -16,6 +16,7 @@ package {
         private var page:Object;
         private var inventory:ItemsPage;
         private var stats:StatsPage;
+        private var equips:EquipsPage;
         private var detail:Object;
         private var repeating:Object;
         private var heldKey:uint;
@@ -26,6 +27,7 @@ package {
                                   domain:ApplicationDomain, cues:InterfaceSounds, buffers:Buffers) {
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues);
+            equips = new EquipsPage(domain, language, announce, cues, buffers);
             scanner = reader;
             cursor = pointer;
             footsteps = sounds;
@@ -50,7 +52,9 @@ package {
             cursor.update(map);
             scanner.update(map);
             page = hud ? pages[hud.currentMenu] : null;
-            detail = page && page.menu == "items" ? inventory : page && page.menu == "stats" ? stats : null;
+            detail = !page ? null : page.menu == "items" ? inventory :
+                     page.menu == "stats" ? stats : page.menu == "equips" ? equips : null;
+            equips.update(detail == equips ? hud : null, restore);
             inventory.update(detail == inventory ? hud : null, restore);
             stats.update(detail == stats ? hud : null, restore);
             if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);

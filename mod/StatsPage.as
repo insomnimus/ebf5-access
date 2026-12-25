@@ -3,6 +3,8 @@ package {
     import flash.system.ApplicationDomain;
 
     public class StatsPage {
+        // RESISTANCE_NAMES is in tooltip order, not Status.RESISTANCE order.
+        public static const STATUS_KEYS:Array = ["burn","stun","freeze","poison","syphon","curse","stagger","wet","weight","weak","dispel","death"];
         private var hud:MovieClip;
         private var locale:Localization;
         private var speak:Function;
@@ -14,7 +16,6 @@ package {
         private var player:Object;
         private var rows:Array;
         private var index:int;
-        private var character:int;
 
         public function StatsPage(domain:ApplicationDomain, language:Localization, announce:Function, cues:InterfaceSounds) {
             locale = language;
@@ -36,16 +37,11 @@ package {
             var selected:Object = next.statsMenu.visible ? next.prevPlayer : null;
             if (next == hud && selected == player && !restore) return;
             var opening:Boolean = next != hud;
-            if (opening) character = 0;
-            if (opening || selected != player) index = selected ? 0 : character;
+            if (opening || selected != player) index = 0;
             hud = next;
             player = selected;
-            rows = selector.choices();
-            if (player) {
-                for (var i:int = 0; i < rows.length; i++)
-                    if (rows[i].number == player.playerNo) character = i;
-                buildStats();
-            }
+            if (player) buildStats();
+            else rows = selector.choices();
             MenuDriver.announceItem(locale, speak, rows, index, opening ? locale.pageName("overworld.stats") + ", " : "");
         }
 
@@ -67,10 +63,8 @@ package {
             }
             for each (var element:String in elements)
                 line(element, menu.elementalResistance + " " + strings.getElementString(element), view[element].text || "0%");
-            // RESISTANCE_NAMES is in tooltip order, not Status.RESISTANCE order.
-            var keys:Array = ["burn","stun","freeze","poison","syphon","curse","stagger","wet","weight","weak","dispel","death"];
-            for (var i:int = 0; i < keys.length; i++)
-                line(keys[i], menu.statusResistance + " " + status.resistanceNames[i], view[keys[i]].text || "0%");
+            for (var i:int = 0; i < STATUS_KEYS.length; i++)
+                line(STATUS_KEYS[i], menu.statusResistance + " " + status.resistanceNames[i], view[STATUS_KEYS[i]].text || "0%");
         }
 
         public function actions():Array {
@@ -83,11 +77,7 @@ package {
 
         public function input(action:String):void {
             if (action == "ui.back") {
-                if (!player) hud.closeMenus();
-                else {
-                    hud.removePlayer();
-                    hud.statsMenu.visible = false;
-                }
+                hud.closeMenus();
             } else if (action == "ui.activate") {
                 if (player) MenuDriver.announceItem(locale, speak, rows, index);
                 else hud.selectPlayer(rows[index].number);

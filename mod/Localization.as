@@ -4,6 +4,12 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "ui.remove":"Remove / unequip item", "weapon":"Weapon", "hat":"Hat", "armor":"Armor",
+                "noEquip":"No other suitable equipment found",
+                "needWeapon":"You can't go without a weapon", "needHat":"You can't go without a hat",
+                "needArmor":"You can't go without an armor",
+                "equipResist":"{0} resist {1}",
+                "statChanges":"Stat changes", "noChanges":"No stat changes",
                 "missingKey":"Missing key item", "missingCount":"{0} missing",
                 "battleOnly":"Only usable in battle", "absentTarget":"{0} is not in the party",
                 "forgeMaterial":"Use this material in the Forge", "keyUse":"Key items cannot be used from this menu",
@@ -81,6 +87,12 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "ui.remove":"Quitar / desequipar objeto", "weapon":"Arma", "hat":"Sombrero", "armor":"Armadura",
+                "noEquip":"No hay otro equipo adecuado",
+                "needWeapon":"No puedes ir sin arma", "needHat":"No puedes ir sin sombrero",
+                "needArmor":"No puedes ir sin armadura",
+                "equipResist":"Resistencia a {0} {1}",
+                "statChanges":"Cambios de estadísticas", "noChanges":"Sin cambios de estadísticas",
                 "missingKey":"Objeto clave faltante", "missingCount":"Faltan {0}",
                 "battleOnly":"Solo se puede usar en combate", "absentTarget":"{0} no está en el grupo",
                 "forgeMaterial":"Usa este material en la forja", "keyUse":"Los objetos clave no se pueden usar desde este menú",
@@ -165,6 +177,12 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "ui.remove":"Remover / desequipar item", "weapon":"Arma", "hat":"Chapéu", "armor":"Armadura",
+                "noEquip":"Nenhum outro equipamento adequado encontrado",
+                "needWeapon":"Você não pode ficar sem arma", "needHat":"Você não pode ficar sem chapéu",
+                "needArmor":"Você não pode ficar sem armadura",
+                "equipResist":"Resistência a {0} {1}",
+                "statChanges":"Alterações nos atributos", "noChanges":"Nenhuma alteração nos atributos",
                 "missingKey":"Item-chave ausente", "missingCount":"Faltam {0}",
                 "battleOnly":"Só pode ser usado em batalha", "absentTarget":"{0} não está no grupo",
                 "forgeMaterial":"Use este material na forja", "keyUse":"Itens-chave não podem ser usados neste menu",
@@ -249,6 +267,12 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "ui.remove":"Retirer / déséquiper un objet", "weapon":"Arme", "hat":"Chapeau", "armor":"Armure",
+                "noEquip":"Aucun autre équipement compatible trouvé",
+                "needWeapon":"Tu ne peux pas te passer d’arme", "needHat":"Tu ne peux pas te passer de chapeau",
+                "needArmor":"Tu ne peux pas te passer d’armure",
+                "equipResist":"Résistance à {0} {1}",
+                "statChanges":"Changements de statistiques", "noChanges":"Aucun changement de statistiques",
                 "missingKey":"Objet clé manquant", "missingCount":"Il en manque {0}",
                 "battleOnly":"Utilisable uniquement en combat", "absentTarget":"{0} ne fait pas partie du groupe",
                 "forgeMaterial":"Utilisez ce matériau à la forge", "keyUse":"Les objets clés ne peuvent pas être utilisés depuis ce menu",
@@ -333,6 +357,12 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "ui.remove":"Gegenstand entfernen / ablegen", "weapon":"Waffe", "hat":"Hut", "armor":"Rüstung",
+                "noEquip":"Keine weitere passende Ausrüstung gefunden",
+                "needWeapon":"Du brauchst eine Waffe", "needHat":"Du brauchst einen Hut",
+                "needArmor":"Du brauchst eine Rüstung",
+                "equipResist":"{0}-Resistenz {1}",
+                "statChanges":"Werteänderungen", "noChanges":"Keine Werteänderungen",
                 "missingKey":"Fehlender Schlüsselgegenstand", "missingCount":"{0} fehlen",
                 "battleOnly":"Nur im Kampf einsetzbar", "absentTarget":"{0} ist nicht in der Gruppe",
                 "forgeMaterial":"Verwende dieses Material in der Schmiede", "keyUse":"Schlüsselgegenstände können in diesem Menü nicht verwendet werden",
@@ -416,6 +446,12 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "ui.remove":"Usuń / zdejmij przedmiot", "weapon":"Broń", "hat":"Kapelusz", "armor":"Zbroja",
+                "noEquip":"Nie znaleziono innego odpowiedniego wyposażenia",
+                "needWeapon":"Nie możesz chodzić bez broni", "needHat":"Nie możesz chodzić bez kapelusza",
+                "needArmor":"Nie możesz chodzić bez zbroi",
+                "equipResist":"Odporność na {0} {1}",
+                "statChanges":"Zmiany statystyk", "noChanges":"Brak zmian statystyk",
                 "missingKey":"Brakujący przedmiot kluczowy", "missingCount":"Brakuje {0}",
                 "battleOnly":"Można użyć tylko w walce", "absentTarget":"Brak postaci {0} w drużynie",
                 "forgeMaterial":"Użyj tego materiału w kuźni", "keyUse":"Przedmiotów kluczowych nie można używać w tym menu",
@@ -499,6 +535,12 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "ui.remove":"Убрать / снять предмет", "weapon":"Оружие", "hat":"Головной убор", "armor":"Броня",
+                "noEquip":"Другого подходящего снаряжения нет",
+                "needWeapon":"Нельзя ходить без оружия", "needHat":"Нельзя ходить без головного убора",
+                "needArmor":"Нельзя ходить без брони",
+                "equipResist":"Сопротивление {0} {1}",
+                "statChanges":"Изменения характеристик", "noChanges":"Характеристики не изменятся",
                 "missingKey":"Отсутствующий ключевой предмет", "missingCount":"Не хватает {0}",
                 "battleOnly":"Можно использовать только в бою", "absentTarget":"{0} не в отряде",
                 "forgeMaterial":"Используйте этот материал в кузнице", "keyUse":"Ключевые предметы нельзя использовать из этого меню",
@@ -582,6 +624,12 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"护甲",
+                "noEquip":"没有其他合适的装备",
+                "needWeapon":"不能不带武器", "needHat":"不能不戴帽子",
+                "needArmor":"不能不穿护甲",
+                "equipResist":"{0}抗性 {1}",
+                "statChanges":"属性变化", "noChanges":"属性没有变化",
                 "missingKey":"缺少的关键物品", "missingCount":"还缺{0}件",
                 "battleOnly":"只能在战斗中使用", "absentTarget":"{0}不在队伍中",
                 "forgeMaterial":"请在锻造界面使用此材料", "keyUse":"无法从此菜单使用关键物品",
@@ -646,6 +694,12 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"護甲",
+                "noEquip":"沒有其他合適的裝備",
+                "needWeapon":"不能不帶武器", "needHat":"不能不戴帽子",
+                "needArmor":"不能不穿護甲",
+                "equipResist":"{0}抗性 {1}",
+                "statChanges":"屬性變化", "noChanges":"屬性沒有變化",
                 "missingKey":"缺少的關鍵物品", "missingCount":"還缺{0}件",
                 "battleOnly":"只能在戰鬥中使用", "absentTarget":"{0}不在隊伍中",
                 "forgeMaterial":"請在鍛造介面使用此材料", "keyUse":"無法從此選單使用關鍵物品",
@@ -710,6 +764,12 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "ui.remove":"Gỡ / tháo trang bị", "weapon":"Vũ khí", "hat":"Mũ", "armor":"Áo giáp",
+                "noEquip":"Không tìm thấy trang bị phù hợp nào khác",
+                "needWeapon":"Bạn không thể thiếu vũ khí", "needHat":"Bạn không thể thiếu mũ",
+                "needArmor":"Bạn không thể thiếu áo giáp",
+                "equipResist":"Kháng {0} {1}",
+                "statChanges":"Thay đổi chỉ số", "noChanges":"Chỉ số không thay đổi",
                 "missingKey":"Vật phẩm quan trọng còn thiếu", "missingCount":"Còn thiếu {0}",
                 "battleOnly":"Chỉ dùng được trong trận chiến", "absentTarget":"{0} không có trong đội",
                 "forgeMaterial":"Dùng nguyên liệu này ở lò rèn", "keyUse":"Không thể dùng vật phẩm quan trọng từ trình đơn này",
@@ -789,6 +849,12 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "ui.remove":"아이템 제거 / 장착 해제", "weapon":"무기", "hat":"모자", "armor":"갑옷",
+                "noEquip":"다른 적합한 장비가 없습니다",
+                "needWeapon":"무기 없이는 다닐 수 없습니다", "needHat":"모자 없이는 다닐 수 없습니다",
+                "needArmor":"갑옷 없이는 다닐 수 없습니다",
+                "equipResist":"{0} 저항 {1}",
+                "statChanges":"능력치 변화", "noChanges":"능력치 변화 없음",
                 "missingKey":"없는 중요 아이템", "missingCount":"{0}개 부족",
                 "battleOnly":"전투 중에만 사용 가능", "absentTarget":"{0} 캐릭터가 파티에 없습니다",
                 "forgeMaterial":"대장간에서 사용하는 재료입니다", "keyUse":"이 메뉴에서는 중요 아이템을 사용할 수 없습니다",
@@ -856,6 +922,12 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "ui.remove":"アイテムを削除・装備解除", "weapon":"武器", "hat":"帽子", "armor":"鎧",
+                "noEquip":"他に装備できるものがありません",
+                "needWeapon":"武器は外せません", "needHat":"帽子は外せません",
+                "needArmor":"鎧は外せません",
+                "equipResist":"{0}耐性 {1}",
+                "statChanges":"能力値の変化", "noChanges":"能力値の変化なし",
                 "missingKey":"未所持の大事なもの", "missingCount":"残り{0}個",
                 "battleOnly":"戦闘中のみ使用できます", "absentTarget":"{0}がパーティーにいません",
                 "forgeMaterial":"鍛冶で使う素材です", "keyUse":"大事なものはこのメニューから使用できません",

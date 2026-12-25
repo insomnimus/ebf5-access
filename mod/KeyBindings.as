@@ -28,6 +28,7 @@ package {
             {id:"tab.2", mode:"menus", group:"tabs", key:"Ctrl+50"},
             {id:"tab.3", mode:"menus", group:"tabs", key:"Ctrl+51"},
             {id:"tab.4", mode:"menus", group:"tabs", key:"Ctrl+52"},
+            {id:"ui.remove", mode:"menus", key:"46"},
             {id:"dialogue.advance", mode:"dialogues", key:"13"},
             {id:"dialogue.repeat", mode:"dialogues", key:"82"},
             {id:"overworld.north", mode:"overworld", group:"movement", key:"87", dx:0, gameKey:38},

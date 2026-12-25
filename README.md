@@ -1,6 +1,6 @@
 # EBF5 Access
 
-EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats and basic overworld controls.
+EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, map dialogue, Items, Stats, Equips and basic overworld controls.
 
 ## Starting and reloading
 
@@ -91,7 +91,7 @@ Items and categories cycle in both directions. The scanner keeps your selection 
 
 ### Overworld pages
 
-Items, Stats and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
+Items, Stats, Equips and the main Options screen support keyboard navigation. The other shortcuts open and announce their pages. The separate Cheats & Challenges panel is still inaccessible. **Escape** goes back one level or closes the page.
 
 | Key | Page |
 |---|---|
@@ -118,9 +118,15 @@ Use Up and Down to move one item at a time in each tab. Food, Steroids and Craft
 
 Use **Ctrl+Down** to start reading the focused item's Details buffer. Continue with **Ctrl+Down** or go back with **Ctrl+Up**. The description includes the item's effects. The sell price follows when available. **Ctrl+Left** and **Ctrl+Right** select buffers. Each remembers its line until focus changes. These shortcuts are under **Key Bindings → Global**.
 
+### Equips
+
+Press **Ctrl+E**, choose a character and press Enter. The character’s name comes first, followed by weapon, hat, armor and three flair slots. Press Enter on a slot to browse available replacements. Use **Ctrl+Left/Right** to switch between the highlighted item, current item and the game’s stat changes. **Ctrl+Up/Down** reads lines in each buffer. The comparison covers the seven character stats. Check each item’s buffer for resistances and effects.
+
+Press Enter to equip or Escape to cancel. From the slot list, Escape closes Equips and returns to the overworld. **Delete** removes the current flair from the slot or while browsing replacements. Weapons, hats and armor are required. You can rebind Remove / unequip item under menu hotkeys. Equipment presets are unsupported.
+
 ### Stats
 
-Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and Down to read level, EXP, AP, HP, stats, equipment multipliers and resistances. Enter repeats the current line. Escape returns to the character selector, then Escape closes Stats.
+Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and Down to read level, EXP, AP, HP, stats, equipment multipliers and resistances. Enter repeats the current line. Escape closes Stats and returns to the overworld.
 
 ## Mod menu
 
