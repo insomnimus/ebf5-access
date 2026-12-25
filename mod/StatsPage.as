@@ -85,7 +85,8 @@ package {
                 var previous:int = index;
                 index = MenuDriver.move(action, index, rows.length);
                 if (index != previous) sounds.play("selection");
-                if (index != previous || action == "ui.read") MenuDriver.announceItem(locale, speak, rows, index);
+                if (index != previous || MenuDriver.shouldRead(action, rows.length))
+                    MenuDriver.announceItem(locale, speak, rows, index);
             }
         }
     }

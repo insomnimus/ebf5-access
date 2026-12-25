@@ -160,8 +160,9 @@ package {
                     if (player && !choices) slot = index;
                     sounds.play("selection");
                     focus();
-                } else if (action == "ui.read") MenuDriver.announceItem(locale, speak, rows, index);
-            }
+                } else if (MenuDriver.shouldRead(action, rows.length))
+                    MenuDriver.announceItem(locale, speak, rows, index);
+            } else if (MenuDriver.shouldRead(action, rows.length)) focus();
         }
     }
 }

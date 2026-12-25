@@ -176,9 +176,10 @@ package {
                 hud.closeMenus();
             } else if (Tabs.ACTIONS.indexOf(action) >= 0) {
                 var number:int = Tabs.destination(action, tab, populated);
-                if (number != tab) show(number);
+                if (number != tab || (populated == 1 && (action == "tab.next" || action == "tab.previous")))
+                    show(number);
             } else if (!rows.length) {
-                if (action == "ui.read" || action == "ui.activate") focus();
+                if (MenuDriver.shouldRead(action, rows.length) || action == "ui.activate") focus();
             } else if (action == "ui.activate") {
                 // Re-entering the same selection preserves its child tabs and their focus.
                 // A new native selection rebuilds the dependent tabs in update().
@@ -197,7 +198,8 @@ package {
                 if (indices[tab] != index) {
                     sounds.play("selection");
                     focus();
-                } else if (action == "ui.read") MenuDriver.announceItem(locale, speak, rows, index);
+                } else if (MenuDriver.shouldRead(action, rows.length))
+                    MenuDriver.announceItem(locale, speak, rows, index);
             }
         }
     }

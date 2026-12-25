@@ -184,6 +184,10 @@ package {
             speak(list.items[index].value, true);
         }
 
+        public static function shouldRead(action:String, count:int):Boolean {
+            return action == "ui.read" || (count <= 1 && (action == "ui.up" || action == "ui.down"));
+        }
+
         public static function move(action:String, index:int, count:int):int {
             if (action == "ui.first") return 0;
             if (action == "ui.last") return count - 1;
@@ -267,7 +271,7 @@ package {
             } else {
                 index = move(action, index, n);
                 if (old != index) sounds.play("selection");
-                if (old != index || action == "ui.read") announce();
+                if (old != index || shouldRead(action, n)) announce();
             }
             return keyboard ? null : inspect();
         }

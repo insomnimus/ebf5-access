@@ -194,7 +194,8 @@ package {
                 var old:int = targetIndex;
                 targetIndex = MenuDriver.move(action, targetIndex, targets.length);
                 if (old != targetIndex) sounds.play("selection");
-                if (old != targetIndex || action == "ui.read") MenuDriver.announceItem(locale, speak, targets, targetIndex);
+                if (old != targetIndex || MenuDriver.shouldRead(action, targets.length))
+                    MenuDriver.announceItem(locale, speak, targets, targetIndex);
             }
         }
 
@@ -221,7 +222,10 @@ package {
                 else speak(unavailable(), true);
             } else {
                 var next:int = Math.max(0, MenuDriver.move(action, index, rows.length));
-                if (next == index) return;
+                if (next == index) {
+                    if (MenuDriver.shouldRead(action, rows.length)) readItem();
+                    return;
+                }
                 index = next;
                 sounds.play("selection");
                 focusItem();

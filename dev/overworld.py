@@ -403,6 +403,10 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 for i in reversed(range(min(len(rows), 4) - 1)):
                     self.assertTrue(key(38).endswith(f", {i + 1} of {len(rows)}"))
                 key(48 + tab, True)
+            else:
+                self.assertEqual(key(38), "No items")
+                self.assertEqual(key(40), "No items")
+                self.assertEqual(request("gui")["focused"], -1)
             if tab == 4:
                 self.assertEqual(len(rows), 65)
                 owned = sum(not row.get("missing") for row in rows)
@@ -418,7 +422,11 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if view["items"]:
                 first = view["items"][0]
                 usable = ", usable" if first["usable"] else ""
-                self.assertEqual(key(40), f"{first['label']} {first['value']}{usable}, 1 of {len(view['items'])}")
+                expected = f"{first['label']} {first['value']}{usable}, 1 of {len(view['items'])}"
+                self.assertEqual(key(40), expected)
+                if len(view["items"]) == 1:
+                    self.assertEqual(key(38), expected)
+                    self.assertEqual(key(40), expected)
                 description = key(40, True)
                 self.assertNotEqual(description, "No buffer")
                 cursor = request("speech")["next"]
@@ -508,8 +516,14 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(len(categories["items"]), 12)
         self.assertEqual([row["label"] for row in categories["items"][-3:]],
                          ["Flair Page 1", "Flair Page 2", "Flair Page 3"])
-        cycle(1, 1)
-        cycle(1, 1, reverse=True)
+        changes = request("state")["cues"]["tabChange"]
+        for reverse in (False, True):
+            cursor = request("speech")["next"]
+            self.assertEqual(cycle(1, 1, reverse), categories)
+            line, = request("speech", since=cursor)["lines"]
+            self.assertEqual(line["text"], "Categories, tab 1 of 1, Swords, 1 of 12")
+            self.assertTrue(line["interrupt"])
+        self.assertEqual(request("state")["cues"]["tabChange"], changes)
         equipment = act("ui.activate")
         cycle(1, 2)
         cycle(2, 2, reverse=True)

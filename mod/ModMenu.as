@@ -158,7 +158,8 @@ package {
             } else {
                 var old:int = page.index;
                 page.index = MenuDriver.move(action, old, items.length);
-                if (old != page.index) MenuDriver.announceItem(locale, speak, items, page.index);
+                if (old != page.index || MenuDriver.shouldRead(action, items.length))
+                    MenuDriver.announceItem(locale, speak, items, page.index);
             }
         }
     }
