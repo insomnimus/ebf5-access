@@ -140,7 +140,7 @@ package {
         private function perform(entry:Object, volume:int):void {
             var map:Object = hud.maps;
             if (entry.group == "scanner" || entry.id == "cursor.toScanner") {
-                scanner.input(entry.id);
+                scanner.input(entry);
                 return;
             }
             if (entry.group == "cursor") {

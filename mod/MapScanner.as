@@ -327,7 +327,8 @@ package {
             return {mapName:area, category:CATEGORIES[category], sort:sort, index:index, items:items};
         }
 
-        public function input(action:String):void {
+        public function input(entry:Object):void {
+            var action:String = entry.id;
             if (!map || !map.stage || !map.player || maps.outOfGrid(map.player.X, map.player.Y)) return;
             if (action == "scanner.sort") {
                 if (!config.save("scannerSort", config.scannerSort == "nearest" ? "alphabetical" : "nearest")) {
@@ -339,15 +340,25 @@ package {
                 return;
             }
             var change:Boolean = action == "scanner.nextCategory" || action == "scanner.previousCategory";
-            if (change) {
-                update(map);
+            update(map);
+            if (entry.category) {
+                var requested:int = CATEGORIES.indexOf(entry.category);
+                if (!available[requested]) {
+                    speak(locale.text("scan." + entry.category) + ", " + locale.text("noItems"), true);
+                    return;
+                }
+                change = category != requested;
+                category = requested;
+            } else if (change) {
                 var step:int = action == "scanner.nextCategory" ? 1 : -1;
                 do {
                     category = (category + step + CATEGORIES.length) % CATEGORIES.length;
                 } while (!available[category]);
-                selected = null;
             }
-            update(map, change);
+            if (change) {
+                selected = null;
+                update(map, true);
+            }
             var prefix:String = change ? locale.text("scan." + CATEGORIES[category]) + ", " : "";
             if (!items.length) {
                 speak(prefix + locale.text("noItems"), true);
@@ -370,7 +381,7 @@ package {
                                    true, interact ? target.edge : "", exits[target.id]);
                 return;
             }
-            var previous:Boolean = action == "scanner.previous";
+            var previous:Boolean = action == "scanner.previous" || entry.previous;
             if (index < 0) index = previous ? items.length - 1 : 0;
             else index = (index + (previous ? -1 : 1) + items.length) % items.length;
             var item:Object = items[index];

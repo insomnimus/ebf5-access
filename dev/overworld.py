@@ -286,7 +286,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
 
     def test_scanner(self):
         actions = wait("overworld")["actions"]
-        self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 7)
+        shortcuts = {"Exits": 69, "Loot": 81, "Enemies": 191, "NPCs": 220, "Signs": 84, "Objects": 79}
+        self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 7 + 2 * len(shortcuts))
 
         def press(code, **mods):
             start = request("speech")["next"]
@@ -378,6 +379,30 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         finally:
             if request("state")["scanner"]["sort"] != old:
                 press(80, ctrl=True, shift=True)
+        for title, code in shortcuts.items():
+            for reverse in (False, True):
+                if request("state")["scanner"]["category"] == title.lower():
+                    press(34, ctrl=True)
+                before = request("state")["scanner"]
+                speech = press(code, shift=reverse)
+                current = request("state")["scanner"]
+                if title not in visited:
+                    self.assertEqual(speech, title + ", No items")
+                    self.assertEqual(current, before)
+                    continue
+                self.assertEqual(current["category"], title.lower())
+                size = len(current["items"])
+                index = size - 1 if reverse else 0
+                self.assertEqual(current["index"], index)
+                self.assertTrue(speech.startswith(f"{title}, {size}, "))
+                for shift in (True, False, False, True):
+                    index = (index + (-1 if shift else 1)) % size
+                    self.assertTrue(press(code, shift=shift).endswith(f", {index + 1} of {size}"))
+                    self.assertEqual(request("state")["scanner"]["index"], index)
+        for _ in visited:
+            if request("state")["scanner"]["category"] == start:
+                break
+            press(34, ctrl=True)
         self.assertEqual(request("state")["errors"], initial["errors"])
 
     def test_options(self):

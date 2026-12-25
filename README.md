@@ -88,12 +88,15 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 | Key | Action |
 |---|---|
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
+| E, Q, `/`, `\`, T, O | Find the next exit (E), loot (Q), enemy (`/`), NPC (`\`), sign (T) or object (O). Hold Shift for the previous item. |
 | Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
 | Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 | Ctrl+Space | Approach and interact with the item, or take the selected exit. |
 
 When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.
+
+When a shortcut switches categories, it selects the first item, or the last with Shift. If the category is empty, you hear “No items” and keep your selection.
 
 Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting.
 
