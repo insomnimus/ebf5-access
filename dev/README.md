@@ -26,9 +26,9 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.
 
-The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–3).
+The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–2 for open tiles, 1–3 for occupied tiles).
 
-The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per tile moved or one bump for each blocked WASD or plain cursor step, including objects and terrain the player cannot currently cross. Movement inputs while busy produce no bump. `state.wallGains` reports the last bump's left and right channel gains. `state.cues` counts successful menu open, close, selection and dialogue begin and end sound starts since reload.
+The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per player tile moved or one bump for each blocked WASD step. Shift+Arrow cursor steps bump at map boundaries and when entering walls (1, 14, 68, 69). Movement inputs while busy produce no bump. `state.wallGains` reports the last bump's left and right channel gains. `state.cues` counts successful menu open, close, selection and dialogue begin and end sound starts since reload.
 
 From the title screen with default bindings, run `python -B dev/dialogue.py` to start a new game and test the opening scene. It leaves the player in Matt's house. The inspector exposes `dialogue.advance` and `dialogue.repeat` while the dialogue box is open.
 

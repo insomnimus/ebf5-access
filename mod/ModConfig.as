@@ -38,6 +38,10 @@ package {
 
         public function toggleFollow():Boolean { return save("cursorFollows", !follows); }
 
+        public function get skipGround():Boolean { return data.skipGround === true; }
+
+        public function toggleGround():Boolean { return save("skipGround", !skipGround); }
+
         public function get scannerSort():String { return data.scannerSort == "alphabetical" ? "alphabetical" : "nearest"; }
 
         public function get bindings():Object { return data.bindings || {}; }

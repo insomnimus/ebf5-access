@@ -5,6 +5,8 @@ from client import request, wait
 from options_checks import OptionsChecks
 
 
+WALL_TILES = {1, 14, 68, 69}
+
 PAGES = [
     ("I", "Items"), ("C", "Stats"), ("S", "Skills"), ("U", "Summons"),
     ("E", "Equips"), ("R", "Forge"), ("M", "Map"), ("N", "Info"),
@@ -17,7 +19,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
 
     def test_cursor(self):
         view = wait("overworld")
-        self.assertEqual(len([a for a in view["actions"] if a.startswith("cursor.")]), 19)
+        self.assertEqual(len([a for a in view["actions"] if a.startswith("cursor.")]), 20)
         initial = request("state")
         x, y = (initial["player"][axis] for axis in ("x", "y"))
 
@@ -39,21 +41,24 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         try:
             for code in (38 + dx, 39 + dy, 38 + dx, 39 + dy):
                 before = request("state")["cursor"]
-                self.assertEqual(len(press(code, shift=True)), 1)
+                lines = press(code)
                 cursor = request("state")["cursor"]
+                silent = cursor["skipGround"] and cursor["tile"] == 0
+                self.assertEqual(len(lines), 0 if silent else 1)
                 if cursor["sounds"] > before["sounds"]:
                     samples[cursor["occupied"]].append(cursor["sample"])
             self.assertEqual(press(89), [f"{x + dx*2}, {y + dy*2}"])
             self.assertEqual(press(82, shift=True), [f"4 tiles {vertical}{horizontal}"])
-            for bank in samples.values():
+            for occupied, bank in samples.items():
+                size = 3 if occupied else 2
                 for a, b in zip(bank, bank[1:]):
-                    self.assertEqual(b, a % 3 + 1)
+                    self.assertEqual(b, a % size + 1)
             player_label, = press(67)
             self.assertRegex(player_label, r"^Player, .+")
             self.assertTrue(request("state")["cursor"]["occupied"])
-            press(38 + dx, shift=True)
+            press(38 + dx)
             self.assertFalse(request("state")["cursor"]["onPlayer"])
-            self.assertEqual(press(38 - dx, shift=True), [player_label])
+            self.assertEqual(press(38 - dx), [player_label])
             self.assertTrue(request("state")["cursor"]["onPlayer"])
             line, = press(38 + dx, alt=True)
             cursor = request("state")["cursor"]
@@ -65,6 +70,96 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         state = request("state")
         self.assertEqual(initial["player"], state["player"])
         self.assertEqual(initial["errors"], state["errors"])
+
+    def test_cursor_ground(self):
+        wait("overworld")
+        initial = request("state")
+        if initial["cursor"]["skipGround"]:
+            self.skipTest("Requires default ground reporting")
+
+        def act(action):
+            start = request("speech")["next"]
+            request("input", action=action)
+            return [line["text"] for line in request("speech", since=start)["lines"]]
+
+        try:
+            for direction in ("east", "west", "north", "south"):
+                act("cursor.center")
+                step = "cursor." + direction
+                spoken = act(step)
+                tile = request("state")["cursor"]
+                if tile["tile"] == 0 and not tile["onPlayer"]:
+                    break
+            else:
+                self.skipTest("No adjacent empty ground")
+            self.assertEqual(len(spoken), 1)
+            self.assertEqual(len(act("cursor.toggleEmpty")), 1)
+            self.assertEqual(len(act("cursor.center")), 1)
+            self.assertEqual(act(step), [])
+            silent = request("state")["cursor"]
+            self.assertTrue(silent["skipGround"])
+            self.assertEqual((silent["x"], silent["y"]), (tile["x"], tile["y"]))
+            if tile["sounds"]:
+                self.assertGreater(silent["sounds"], tile["sounds"])
+            act("cursor.toggleEmpty")
+            act("cursor.center")
+            self.assertEqual(act(step), spoken)
+        finally:
+            if request("state")["cursor"]["skipGround"]:
+                act("cursor.toggleEmpty")
+            act("cursor.center")
+
+    def test_cursor_character(self):
+        wait("overworld")
+        initial = request("state")
+        player = initial["player"]
+        if player["facingTile"] not in (7, 31, 32, 33, 34, 35):
+            self.skipTest("Face a blocking NPC or enemy")
+        code = {"left": 37, "up": 38, "right": 39, "down": 40}[player["facing"]]
+        request("input", action="cursor.center")
+        try:
+            request("key", code=code, alt=True)
+            self.assertTrue(request("state")["cursor"]["onPlayer"])
+            start = request("speech")["next"]
+            request("key", code=code, shift=True)
+            result = request("state")
+            self.assertEqual(result["cursor"]["tile"], player["facingTile"])
+            self.assertTrue(result["cursor"]["occupied"])
+            self.assertEqual(result["wallBumps"], initial["wallBumps"])
+            self.assertEqual(result["player"], player)
+            line, = request("speech", since=start)["lines"]
+            self.assertTrue(line["interrupt"] and line["text"])
+        finally:
+            request("input", action="cursor.center")
+
+    def test_cursor_nonwall(self):
+        wait("overworld")
+        initial = request("state")
+        checked = False
+        try:
+            for direction in ("south", "east", "north", "west"):
+                request("input", action="cursor.center")
+                request("input", action=f"cursor.{direction}Until")
+                edge = request("state")["cursor"]
+                request("input", action=f"cursor.{direction}Ignore")
+                target = request("state")["cursor"]
+                if (target["x"], target["y"]) == (edge["x"], edge["y"]):
+                    continue
+                if not target["occupied"] or target["tile"] in WALL_TILES:
+                    continue
+                request("input", action="cursor.center")
+                request("input", action=f"cursor.{direction}Until")
+                request("input", action=f"cursor.{direction}")
+                result = request("state")
+                for key in ("x", "y", "tile", "occupied"):
+                    self.assertEqual(result["cursor"][key], target[key])
+                self.assertEqual(result["wallBumps"], initial["wallBumps"])
+                self.assertEqual(result["player"], initial["player"])
+                checked = True
+            if not checked:
+                self.skipTest("No occupied non-wall tile in a straight line")
+        finally:
+            request("input", action="cursor.center")
 
     def test_cursor_wall(self):
         wait("overworld")
@@ -78,21 +173,21 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 edge = request("state")["cursor"]
                 if edge["occupied"] or not 0 <= edge[axis] + 2 * delta < size:
                     continue
-                request("key", code=code, shift=True)
+                request("key", code=code)
                 wall = request("state")["cursor"]
-                if not wall["occupied"]:
+                if wall["tile"] not in WALL_TILES:
                     continue
                 before = request("state")["wallBumps"]
-                request("key", code=code)
+                request("key", code=code, shift=True)
                 self.assertEqual(request("state")["cursor"][axis], wall[axis] + delta)
                 self.assertEqual(request("state")["wallBumps"], before)
                 reverse = code - 2 * delta
-                request("key", code=reverse, shift=True)
                 request("key", code=reverse)
+                request("key", code=reverse, shift=True)
                 clear = request("state")["cursor"]
                 self.assertEqual(clear[axis], edge[axis])
                 start = request("speech")["next"]
-                request("key", code=code)
+                request("key", code=code, shift=True)
                 result = request("state")
                 self.assertEqual(result["cursor"], clear)
                 self.assertEqual(request("speech", since=start)["lines"], [])
@@ -106,6 +201,39 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.skipTest("No suitable wall in a straight line from the player")
         finally:
             request("input", action="cursor.center")
+
+    def test_cursor_edge_exit(self):
+        wait("overworld")
+        initial = request("state")
+        scanner = initial["scanner"]
+        items = scanner["items"]
+        index = scanner["index"]
+        for _ in items:
+            if index < 0:
+                index = len(items) - 1
+                request("input", action="scanner.previous")
+            item = items[index]
+            if item["edge"] and item["distance"]:
+                break
+            request("input", action="scanner.previous")
+            index = (index - 1) % len(items)
+        else:
+            self.skipTest("Select a category containing a map edge exit")
+
+        inward, outward = {"left": ("east", "west"), "right": ("west", "east"),
+                           "up": ("south", "north"), "down": ("north", "south")}[item["edge"]]
+        for action in ("cursor.toScanner", "cursor." + outward + "Ignore"):
+            start = request("speech")["next"]
+            request("input", action=action)
+            line, = request("speech", since=start)["lines"]
+            self.assertEqual(line["text"], item["name"])
+            self.assertTrue(line["interrupt"])
+            state = request("state")
+            self.assertEqual(state["player"], initial["player"])
+            for axis in ("x", "y"):
+                self.assertEqual(state["cursor"][axis], item[axis])
+            if action == "cursor.toScanner":
+                request("input", action="cursor." + inward + "Ignore")
 
     def test_scanner(self):
         actions = wait("overworld")["actions"]
@@ -121,14 +249,16 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         initial = request("state")
         scanner = initial["scanner"]
         categories = ["All", "Loot", "NPCs", "Enemies", "Exits", "Signs", "Objects"]
-        start = [c.lower() for c in categories].index(scanner["category"])
+        start = scanner["category"]
+        visited = []
         groups = []
         labels = {}
-        for offset in range(1, 8):
-            title = categories[(start + offset) % len(categories)]
+        for _ in categories:
             speech = press(34, ctrl=True)
             scanner = request("state")["scanner"]
-            self.assertEqual(scanner["category"], title.lower())
+            title = next(c for c in categories if c.lower() == scanner["category"])
+            self.assertNotIn(title, visited)
+            visited.append(title)
             items = scanner["items"]
             ids = {item["id"] for item in items}
             self.assertEqual(len(ids), len(items))
@@ -141,7 +271,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if not items:
                 self.assertEqual(speech, title + ", No items")
                 self.assertEqual(press(36), "No items")
-                continue
+                self.assertEqual(title, "All")
+                break
             self.assertEqual(scanner["index"], 0)
             if title == "All":
                 try:
@@ -161,7 +292,16 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if scanner["sort"] == "nearest":
                 distances = [item["distance"] for item in items]
                 self.assertEqual(distances, sorted(distances))
-        self.assertEqual(set.union(*groups), everything)
+            if scanner["category"] == start:
+                break
+        self.assertEqual(scanner["category"], start)
+        self.assertEqual(set().union(*groups), everything)
+        pos = visited.index("All")
+        self.assertEqual(visited[pos:] + visited[:pos], [c for c in categories if c in visited])
+        for title in reversed(visited):
+            self.assertEqual(request("state")["scanner"]["category"], title.lower())
+            press(33, ctrl=True)
+        self.assertEqual(request("state")["scanner"]["category"], start)
         if initial["map"] == 152:
             self.assertEqual(scanner["mapName"], "Matt's House")
             # The higher-ID computer can be closer. Numbers follow the game IDs.
@@ -171,8 +311,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         if initial["map"] == 23:
             self.assertEqual(scanner["mapName"], "Hope Harbor")
             # Three separate openings on the west edge, each multiple tiles wide.
-            west = sorted(name for name in labels.values() if name.startswith("Exit to Matt's House"))
-            self.assertEqual(west, [f"Exit to Matt's House {n}" for n in range(1, 4)])
+            west = sorted(name for name in labels.values() if name.startswith("Matt's House"))
+            self.assertEqual(west, [f"Matt's House {n}" for n in range(1, 4)])
         if scanner["items"]:
             size = len(scanner["items"])
             self.assertTrue(press(33).endswith(f", {size} of {size}"))

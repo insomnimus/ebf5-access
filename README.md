@@ -41,14 +41,14 @@ In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or lang
 
 The mod reads each page of the opening story and conversations that use the same map dialogue box. It announces the speaker when the game identifies them, then the full page without waiting for the typing animation.
 
-- Press **Space** to advance one page or close the final page.
+- Press **Enter** to advance one page or close the final page.
 - Press **R** to hear the current page again.
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustrations and separate quest reward panels are not described.
 
 ## Overworld
 
-Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Enter** to interact with the object in front of you. Enter, Space and Ctrl+Space announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
+Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Space, Ctrl+Enter and Ctrl+Space announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
 
 ### Exploring with the cursor
 
@@ -56,10 +56,10 @@ The cursor starts on your character. Move it independently to hear the terrain o
 
 | Key | Action |
 |---|---|
-| Arrow | Move one tile. From open ground, obstacles cause a bump. From an occupied tile, move freely. Hold to repeat. |
-| Shift+Arrow | Move one tile through obstacles. Hold to repeat. |
+| Arrow | Move one tile through any obstacle, including walls. Hold to repeat. |
+| Shift+Arrow | Move one tile across any terrain or object. Walls cause a bump unless the cursor is already inside a wall. Hold to repeat. |
 | Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
-| Space | Approach and interact with the selected object using the game's click-to-move behavior. |
+| Ctrl+Enter | Approach and interact with the selected object, or walk through the exit under the cursor. |
 | Shift+F | Walk to the cursor. |
 | Home | Move the cursor to the selected scanner item and hear its name. |
 | C | Return the cursor to your character and hear their name. |
@@ -69,6 +69,8 @@ The cursor starts on your character. Move it independently to hear the terrain o
 
 Follow is off by default. Change it in **Alt+F10 → Mod Settings**. The setting persists across sessions.
 
+By default the cursor announces empty ground. Enable **Do not report empty ground tiles while reviewing with the cursor** in Mod Settings to silence those announcements. Cursor sounds and scan distances still play. You can assign **Toggle cursor reports empty tiles** under **Overworld → Cursor**. It has no default shortcut.
+
 ### Exploring with the scanner
 
 Press **Page Down** to hear the nearest point of interest. The scanner starts in All and includes secret pickups and unrevealed chests. It counts each horizontal or vertical tile as one meter, regardless of obstacles. For example, two tiles north and one east count as three meters.
@@ -76,7 +78,7 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 | Key | Action |
 |---|---|
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
-| Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. |
+| Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
 | Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 | Ctrl+Space | Approach and interact with the item, or take the selected exit. |

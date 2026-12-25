@@ -21,7 +21,7 @@ class InteractionTest(unittest.TestCase):
 
         self.assertEqual(press(71), [])
         self.assertEqual(request("state")["player"], initial["player"])
-        self.assertEqual(press(13), [])
+        self.assertEqual(press(32), [])
         for item in initial["scanner"]["items"]:
             request("input", action="scanner.next")
             if item["name"] == "Unrevealed chest":
@@ -47,11 +47,11 @@ class InteractionTest(unittest.TestCase):
 
         # The console should keep its name even when scanning only loot.
         request("input", action="scanner.nextCategory")
-        self.assertEqual(press(32), [expected])
+        self.assertEqual(press(13, ctrl=True), [expected])
         wait("dialogue")
         request("input", action="dialogue.advance")
         wait("overworld")
-        lines = press(13)
+        lines = press(32)
         self.assertEqual(lines[0], expected)
         self.assertEqual(lines.count(expected), 1)
         wait("dialogue")

@@ -93,15 +93,22 @@ package {
         public function inspect():Object {
             if (!map || !map.stage) return null;
             var value:int = tile(x, y);
-            return {x:x, y:y, tile:value, onPlayer:onPlayer, occupied:onPlayer || blocked(value), follows:config.follows,
+            return {x:x, y:y, tile:value, onPlayer:onPlayer, occupied:onPlayer || blocked(value), follows:config.follows, skipGround:config.skipGround,
                     sounds:sounds.played, sample:sounds.sample};
         }
 
-        private function announce(prefix:String = ""):void {
+        private function announce(scanner:MapScanner, prefix:String = ""):void {
             var ty:int = targetY();
             sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
-            var name:String = onPlayer ? locale.playerLabel(player.player) : label(tile(x, ty), x, ty);
-            speak(prefix + name, true);
+            var value:int = tile(x, ty);
+            var exit:Object = scanner.exitAt(maps.getTile(x, y));
+            var name:String = onPlayer ? locale.playerLabel(player.player) : (exit ? exit.name : "");
+            if (!name && config.skipGround && !TILES[value]) {
+                if (prefix) speak(prefix, true);
+                return;
+            }
+            if (!name) name = label(value, x, ty);
+            speak(prefix ? prefix + ", " + name : name, true);
         }
 
         public function moveToItem(item:Object):void {
@@ -111,22 +118,25 @@ package {
             speak(item.name, true);
         }
 
-        private function move(entry:Object):void {
+        private function move(entry:Object, scanner:MapScanner):void {
             var scan:Boolean = entry.move == "scan";
-            var obstacle:Boolean = blocked(tile(x, y));
+            var step:Boolean = entry.move == "step";
+            var origin:int = tile(x, y);
+            var obstacle:Boolean = step ? TILES[origin] == "wall" : blocked(origin);
             var count:int = 0;
             while (!maps.outOfGrid(x + entry.dx, y + entry.dy)) {
                 var value:int = tile(x + entry.dx, y + entry.dy);
-                if (!obstacle && entry.move != "ignore" && !map.tryNode(value, tile(x, y), entry.dir)) break;
+                if (!obstacle && step && TILES[value] == "wall") break;
+                if (!obstacle && scan && !map.tryNode(value, tile(x, y), entry.dir)) break;
                 x += entry.dx;
                 y += entry.dy;
                 count++;
                 if (!scan || (obstacle && !blocked(value))) break;
             }
             var result:String = scan ? locale.format("scanResult", String(count), locale.text(entry.direction)) : "";
-            if (count) announce(scan ? result + ", " : "");
+            if (count) announce(scanner, result);
             else if (scan) speak(result, true);
-            else if (entry.move == "step") footsteps.bump(options.sound, entry.dx);
+            else if (step) footsteps.bump(options.sound, entry.dx);
         }
 
         public function bearing(tx:int, ty:int, meters:Boolean = false):String {
@@ -154,18 +164,27 @@ package {
         public function input(entry:Object, scanner:MapScanner):void {
             if (!player || map.player != player || !map.stage || maps.outOfGrid(player.X, player.Y)) return;
             if (entry.move) {
-                move(entry);
+                move(entry, scanner);
                 return;
             }
             switch (entry.id) {
-                case "cursor.center": x = px; y = py; announce(); break;
+                case "cursor.center": x = px; y = py; announce(scanner); break;
                 case "cursor.coordinates": speak(x + ", " + y, true); break;
                 case "cursor.direction": speak(bearing(x, y), true); break;
+                case "cursor.toggleEmpty":
+                    speak(locale.text(config.toggleGround() ? (config.skipGround ? "groundOff" : "groundOn") : "settingError"), true);
+                    break;
                 case "cursor.follow":
                     speak(locale.text(config.toggleFollow() ? (config.follows ? "followOn" : "followOff") : "settingError"), true);
                     break;
                 case "cursor.walk": travel(x, y, false); break;
                 case "cursor.interact":
+                    // Walk to the exact cursor tile, then step across the map boundary.
+                    var exit:Object = scanner.exitAt(maps.getTile(x, y));
+                    if (exit && exit.edge) {
+                        travel(x, y, true, exit.name, false, exit.edge);
+                        break;
+                    }
                     var ty:int = targetY();
                     travel(x, ty, true, scanner.interactionName(maps.getTile(x, ty)));
                     break;

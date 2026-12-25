@@ -34,7 +34,7 @@ class DialogueTest(unittest.TestCase):
         self.assertEqual(request("state")["cues"]["dialogueBegin"], 1)
         self.assertGreater(len(first), 30)
         self.assertRegex(first, r"^.{1,16}(?:: |\. |。)")
-        key(13)
+        key(32)
         key(82)
         self.assertEqual(announcement(), first)
         request("reload")
@@ -44,7 +44,7 @@ class DialogueTest(unittest.TestCase):
 
         previous = first
         for page in range(2, 12):
-            key(32)
+            key(13)
             current = announcement(page)
             self.assertNotEqual(current, previous)
             previous = current

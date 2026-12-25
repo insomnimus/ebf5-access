@@ -43,6 +43,8 @@ package {
             } else if (id == "settings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});
+                items.push({id:"skipGround", label:locale.text("skipGround"), role:"checkbox",
+                            value:locale.text(config.skipGround ? "checked" : "unchecked")});
                 items.push({id:"scannerSort", label:locale.text("scannerSort"), role:"picker", value:locale.text(config.scannerSort)});
             } else if (id == "scannerSort") {
                 button("nearest");
@@ -143,8 +145,8 @@ package {
                 else if (page.id == "scannerSort") {
                     stack.pop();
                     refresh(config.save("scannerSort", item.id) ? "" : locale.text("settingError") + " ");
-                } else if (item.id == "cursorFollows") {
-                    var saved:Boolean = config.toggleFollow();
+                } else if (item.id == "cursorFollows" || item.id == "skipGround") {
+                    var saved:Boolean = item.id == "skipGround" ? config.toggleGround() : config.toggleFollow();
                     build();
                     speak(saved ? items[page.index].value : locale.text("settingError"), true);
                 } else if (item.id == "homepage") navigateToURL(new URLRequest("https://github.com/insomnimus/ebf5-access"));

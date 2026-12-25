@@ -28,7 +28,9 @@ package {
         private var tracked:Array = [];
         private var items:Array = [];
         private var category:int;
+        private var available:Array = [];
         private var targets:Object = {};
+        private var exitTargets:Object = {};
         private var mapPlayer:Object;
         private var selected:String;
         private var index:int = -1;
@@ -137,7 +139,7 @@ package {
                 x += edge == "left" ? -1 : edge == "right" ? 1 : 0;
                 y += edge == "up" ? -1 : edge == "down" ? 1 : 0;
                 var destination:String = nameAt(x, y);
-                if (destination) return locale.format("exitTo", destination);
+                if (destination) return destination;
             }
             return locale.text("exitName");
         }
@@ -168,18 +170,23 @@ package {
         private function numberItems():void {
             var groups:Object = {};
             var filtered:Array = [];
+            available = [true];
             // Keep the numbered names available even outside the selected category.
             targets = {};
+            exitTargets = {};
             for each (var item:Object in items) {
                 if (item.generic) {
                     var key:String = ":" + item.name;
                     if (!groups[key]) groups[key] = [];
                     groups[key].push(item);
                 }
-                if (item.usable && !item.edge) {
-                    targets[item.y * width + item.x] = item;
-                    for each (var point:Object in exits[item.id]) targets[point.y * width + point.x] = item;
+                // Every tile of a wide exit shares its final numbered name.
+                for each (var point:Object in (exits[item.id] || [item])) {
+                    var pos:int = point.y * width + point.x;
+                    if (item.group == 4) exitTargets[pos] = item;
+                    if (item.usable && !item.edge) targets[pos] = item;
                 }
+                available[item.group] = true;
                 if (!category || category == item.group) filtered.push(item);
                 delete item.group;
                 delete item.generic;
@@ -189,7 +196,10 @@ package {
                 group.sort(compareIds);
                 for (var n:int = 0; n < group.length; n++) group[n].name += " " + (n + 1);
             }
-            items = filtered;
+            if (!available[category]) {
+                category = 0;
+                selected = null;
+            } else items = filtered;
         }
 
         // An edge direction selects a single destination on a given map.
@@ -289,6 +299,10 @@ package {
             numberItems();
         }
 
+        public function exitAt(tile:int):Object {
+            return exitTargets[tile];
+        }
+
         public function interactionName(tile:int, facing:String = ""):String {
             var item:Object = targets[tile];
             if (!item || mapPlayer.watered) return "";
@@ -322,7 +336,11 @@ package {
             }
             var change:Boolean = action == "scanner.nextCategory" || action == "scanner.previousCategory";
             if (change) {
-                category = (category + (action == "scanner.nextCategory" ? 1 : -1) + CATEGORIES.length) % CATEGORIES.length;
+                update(map);
+                var step:int = action == "scanner.nextCategory" ? 1 : -1;
+                do {
+                    category = (category + step + CATEGORIES.length) % CATEGORIES.length;
+                } while (!available[category]);
                 selected = null;
             }
             update(map, change);

@@ -15,7 +15,7 @@ package {
 
         public function play(occupied:Boolean, volume:int):void {
             if (volume <= 0) return;
-            if (!banks) banks = [[new Open1(), new Open2(), new Open3()],
+            if (!banks) banks = [[new Open1(), new Open2()],
                                  [new Blocked1(), new Blocked2(), new Blocked3()]];
             var group:int = int(occupied);
             var bank:Array = banks[group];
