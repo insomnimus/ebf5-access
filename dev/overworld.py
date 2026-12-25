@@ -17,6 +17,46 @@ PAGES = [
 class OverworldTest(OptionsChecks, unittest.TestCase):
     options_screen = "overworld.options"
 
+    def test_menu_search(self):
+        self.assertNotIn("search.start", wait("overworld")["actions"])
+        menu = request("input", action="overworld.forge")
+
+        def press(code, **mods):
+            self.assertEqual(request("key", code=code, **mods)["leaked"], [])
+            return request("gui")
+
+        try:
+            cursor = request("speech")["next"]
+            press(70, ctrl=True)
+            line, = request("speech", since=cursor)["lines"]
+            self.assertEqual(line["text"], "Search...")
+            for char in "HaTs":
+                view = press(ord(char.upper()), shift=char.isupper())
+            self.assertEqual(view["search"]["matches"], [5, 7])
+            self.assertEqual(view["focused"], menu["focused"])
+            self.assertEqual(press(38)["search"]["focused"], 7)
+            self.assertEqual(press(40)["search"]["focused"], 5)
+            self.assertEqual(press(35)["search"]["focused"], 7)
+            self.assertEqual(press(36)["search"]["focused"], 5)
+            self.assertEqual(press(27), menu)
+            request("input", action="search.start")
+            for char in "HATSX":
+                view = press(ord(char))
+            self.assertEqual(view["search"]["matches"], [])
+            self.assertEqual(press(8)["search"]["focused"], 5)
+            cursor = request("speech")["next"]
+            request("input", action="search.next")
+            line, = request("speech", since=cursor)["lines"]
+            self.assertEqual(line["text"], "Female Hats, 8 of 12")
+            self.assertEqual(press(13), dict(menu, focused=7))
+            press(70, ctrl=True)
+            press(ord("Z"))
+            self.assertEqual(press(13), dict(menu, focused=7))
+        finally:
+            if "search" in request("gui"):
+                request("input", action="search.cancel")
+            request("input", action="ui.back")
+
     def test_map_name(self):
         self.assertIn("overworld.mapName", wait("overworld")["actions"])
         name = request("state")["scanner"]["mapName"]

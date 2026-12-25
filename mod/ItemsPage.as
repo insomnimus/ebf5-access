@@ -132,10 +132,7 @@ package {
         }
 
         private function readItem():void {
-            var row:Object = rows[index];
-            var label:String = row.label + (row.value ? " " + row.value : "");
-            if (row.usable) label = locale.format("usableItem", label);
-            speak(result + label + ", " + locale.position(index, rows.length), true);
+            MenuDriver.announceItem(locale, speak, rows, index, result);
         }
 
         public function actions():Array {
@@ -175,7 +172,7 @@ package {
             return locale.format("cantUse", selected.name) + ". " + locale.text(reason);
         }
 
-        private function targetInput(action:String):void {
+        private function targetInput(action:String, destination:int):void {
             if (action == "ui.back") {
                 cancelTarget();
             } else if (action == "ui.activate") {
@@ -192,16 +189,16 @@ package {
                 cancelTarget();
             } else {
                 var old:int = targetIndex;
-                targetIndex = MenuDriver.move(action, targetIndex, targets.length);
+                targetIndex = MenuDriver.move(action, targetIndex, targets.length, destination);
                 if (old != targetIndex) sounds.play("selection");
                 if (old != targetIndex || MenuDriver.shouldRead(action, targets.length))
                     MenuDriver.announceItem(locale, speak, targets, targetIndex);
             }
         }
 
-        public function input(action:String):void {
+        public function input(action:String, destination:int = -1):void {
             if (targets) {
-                targetInput(action);
+                targetInput(action, destination);
             } else if (action == "ui.back") {
                 hud.closeMenus();
             } else if (Tabs.ACTIONS.indexOf(action) >= 0) {
@@ -214,14 +211,14 @@ package {
                 }
             } else if (!rows.length) {
                 speak(locale.text("noItems"), true);
-            } else if (action == "ui.read") {
+            } else if (action == "ui.read" && destination < 0) {
                 if (index < 0) announceTab();
                 else readItem();
             } else if (action == "ui.activate" && index >= 0) {
                 if (rows[index].usable) cells[index].onClick(cells[index].data);
                 else speak(unavailable(), true);
             } else {
-                var next:int = Math.max(0, MenuDriver.move(action, index, rows.length));
+                var next:int = Math.max(0, MenuDriver.move(action, index, rows.length, destination));
                 if (next == index) {
                     if (MenuDriver.shouldRead(action, rows.length)) readItem();
                     return;

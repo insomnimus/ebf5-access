@@ -170,7 +170,7 @@ package {
                     focused:rows.length ? indices[tab] : -1, actions:actions()};
         }
 
-        public function input(action:String):void {
+        public function input(action:String, destination:int = -1):void {
             var index:int = indices[tab];
             if (action == "ui.back") {
                 hud.closeMenus();
@@ -194,7 +194,7 @@ package {
                     hud.forgeMenu2.p0.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_DOWN, true));
                 } else MenuDriver.announceItem(locale, speak, rows, index);
             } else {
-                indices[tab] = MenuDriver.move(action, index, rows.length);
+                indices[tab] = MenuDriver.move(action, index, rows.length, destination);
                 if (indices[tab] != index) {
                     sounds.play("selection");
                     focus();

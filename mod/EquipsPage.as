@@ -137,7 +137,7 @@ package {
                     items:rows, focused:rows.length ? index : -1, actions:actions()};
         }
 
-        public function input(action:String):void {
+        public function input(action:String, destination:int = -1):void {
             if (action == "ui.back") {
                 if (choices) hud.cancelEquipSelection();
                 else hud.closeMenus();
@@ -155,7 +155,7 @@ package {
                 else focus();
             } else if (rows.length) {
                 var previous:int = index;
-                index = MenuDriver.move(action, index, rows.length);
+                index = MenuDriver.move(action, index, rows.length, destination);
                 if (index != previous) {
                     if (player && !choices) slot = index;
                     sounds.play("selection");

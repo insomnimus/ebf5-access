@@ -119,7 +119,7 @@ package {
             return null;
         }
 
-        public function input(action:String):void {
+        public function input(action:String, destination:int = -1):void {
             if (action == KeyBindings.OPEN) {
                 if (!active) push("mod");
                 else {
@@ -130,7 +130,7 @@ package {
                 return;
             }
             if (actions().indexOf(action) < 0) throw new Error("Unavailable action: " + action);
-            if (action == "ui.read") refresh();
+            if (action == "ui.read" && destination < 0) refresh();
             else if (target) {
                 var ok:Boolean = action == "ui.back" || bindings.assign(target, candidate);
                 target = null;
@@ -157,7 +157,7 @@ package {
                 } else push(item.id);
             } else {
                 var old:int = page.index;
-                page.index = MenuDriver.move(action, old, items.length);
+                page.index = MenuDriver.move(action, old, items.length, destination);
                 if (old != page.index || MenuDriver.shouldRead(action, items.length))
                     MenuDriver.announceItem(locale, speak, items, page.index);
             }

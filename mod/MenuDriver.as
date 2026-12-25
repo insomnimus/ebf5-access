@@ -12,6 +12,7 @@ package {
         private var locale:Localization;
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
+        private var search:MenuSearch;
         public var sounds:InterfaceSounds;
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
@@ -48,6 +49,7 @@ package {
         // on transitions and on demand, including after a mouse interaction.
         public function update(refresh:Boolean = false, restore:Boolean = false):void {
             var languageChanged:Boolean = locale.selectLanguage(options.language);
+            if (languageChanged) search = null;
             if (overlay.active) {
                 world.release();
                 if (languageChanged) overlay.refresh();
@@ -83,6 +85,9 @@ package {
             world.update(hud, restore || languageChanged);
             sounds.updateMap(screen == "overworld.options" ? current : hud);
             var changed:Boolean = current != panel || screen != page;
+            // A mouse interaction can replace the active panel or its rows.
+            if (search && (changed || dialogue.active || (world.active ? world.inspect().items : list.items) != search.items))
+                search = null;
             var openingOptions:Boolean = changed && screen == "overworld.options";
             if (!languageChanged && !changed && !refresh && (index >= 0 || !current) &&
                 (!list.dialog || list.dialog.visible == (list.screen == "delete"))) return;
@@ -113,6 +118,7 @@ package {
                     sounds.play(screen == "title" && panel == current ? "menuClose" : "menuOpen");
                 }
             }
+            if (changed) search = null;
             panel = current;
             page = screen;
             list = next;
@@ -130,19 +136,23 @@ package {
             announceItem(locale, speak, list.items, index);
         }
 
-        public static function announceItem(locale:Localization, speak:Function, items:Array, index:int, prefix:String = ""):void {
-            var item:Object = items[index];
-            if (item.role == "binding") {
-                speak(prefix + locale.format("binding", item.label, item.value) + ", " + locale.position(index, items.length), true);
-                return;
-            }
+        private static function hasRole(item:Object):Boolean {
+            return item.role != "text" && item.role != "choice" && item.role != "binding";
+        }
+
+        public static function itemText(locale:Localization, item:Object, includeRole:Boolean = false):String {
+            if (item.role == "binding") return locale.format("binding", item.label, item.value);
             var text:String = item.label;
-            var hasRole:Boolean = item.role != "text" && item.role != "choice";
-            if (hasRole) text += " " + locale.text(item.role);
+            if (includeRole && hasRole(item)) text += " " + locale.text(item.role);
             if (item.disabled) text += " " + locale.text("disabled");
             if (item.value) text += " " + item.value;
-            var separator:String = hasRole && !item.value ? " " : ", ";
-            speak(prefix + text + separator + locale.position(index, items.length), true);
+            return item.usable ? locale.format("usableItem", text) : text;
+        }
+
+        public static function announceItem(locale:Localization, speak:Function, items:Array, index:int, prefix:String = ""):void {
+            var item:Object = items[index];
+            var separator:String = hasRole(item) && !item.value ? " " : ", ";
+            speak(prefix + itemText(locale, item, true) + separator + locale.position(index, items.length), true);
         }
 
         private function actions():Array {
@@ -158,14 +168,24 @@ package {
         }
 
         public function inspect():Object {
+            update(!search);
             var view:Object = currentView();
+            if (search) {
+                view.actions = MenuSearch.ACTIONS;
+                view.search = search.inspect();
+                return view;
+            }
+            if (searchable(view)) view.actions = view.actions.concat("search.start");
             if (view.screen != "mod.capture" && view.screen != "mod.confirm")
                 view.actions = view.actions.concat(Buffers.ACTIONS);
             return view;
         }
 
+        private function searchable(view:Object):Boolean {
+            return view.actions.indexOf("ui.first") >= 0;
+        }
+
         private function currentView():Object {
-            update(true);
             if (overlay.active) return overlay.inspect();
             if (world.active) return world.inspect();
             if (dialogue.active) return {screen:"dialogue", focused:0, actions:actions(),
@@ -188,7 +208,8 @@ package {
             return action == "ui.read" || (count <= 1 && (action == "ui.up" || action == "ui.down"));
         }
 
-        public static function move(action:String, index:int, count:int):int {
+        public static function move(action:String, index:int, count:int, destination:int = -1):int {
+            if (destination >= 0 && destination < count) return destination;
             if (action == "ui.first") return 0;
             if (action == "ui.last") return count - 1;
             if ((action == "ui.next" || action == "ui.down") && index < count - 1) return index + 1;
@@ -200,11 +221,21 @@ package {
         public function tick():void { world.tick(options.sound); }
 
         // Return true to suppress repeats until release.
-        public function handleKey(key:String, code:uint):Boolean {
+        public function handleKey(key:String, code:uint, character:uint):Boolean {
             update();
+            if (search) {
+                var command:String = bindings.lookup("search", key, overlay.recovery);
+                if (command) input(command, true, code);
+                else search.edit(character, code == 8);
+                return true;
+            }
             var modal:Boolean = overlay.active;
             var mode:String = dialogue.active ? "dialogues" : world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
+            if (action == "search.start") {
+                input(action, true, code);
+                return true;
+            }
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
             return modal || mode == "dialogues" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
@@ -212,7 +243,27 @@ package {
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
-            update(true);
+            update(!search);
+            var destination:int = -1;
+            if (search && action != KeyBindings.OPEN) {
+                if (MenuSearch.ACTIONS.indexOf(action) < 0)
+                    throw new Error("Available actions: " + MenuSearch.ACTIONS.join(", "));
+                if (action != "search.finish" && action != "search.cancel") {
+                    search.navigate(action);
+                    return keyboard ? null : inspect();
+                }
+                if (action == "search.finish") destination = search.selected;
+                search = null;
+                // Read the original focus on cancellation or when nothing matched.
+                action = "ui.read";
+            } else if (action == "search.start") {
+                var view:Object = currentView();
+                if (searchable(view)) {
+                    search = new MenuSearch(view.items, locale, speak);
+                    speak(locale.text("search.prompt"), true);
+                } else if (!keyboard) throw new Error("Search unavailable");
+                return keyboard ? null : inspect();
+            } else if (action == KeyBindings.OPEN) search = null;
             if (Buffers.ACTIONS.indexOf(action) >= 0) {
                 buffers.input(action);
                 return keyboard ? null : inspect();
@@ -221,7 +272,7 @@ package {
                 buffers.clear();
                 var depth:int = overlay.depth;
                 var focus:int = overlay.focus;
-                overlay.input(action);
+                overlay.input(action, destination);
                 if (depth != overlay.depth) sounds.play(overlay.depth > depth ? "menuOpen" : "menuClose");
                 else if (focus != overlay.focus) sounds.play("selection");
                 if (!overlay.active) update(true, true);
@@ -233,7 +284,7 @@ package {
                 throw new Error("Available actions: " + available.join(", "));
             }
             if (world.active) {
-                world.input(action, options.sound, code);
+                world.input(action, options.sound, code, destination);
                 update();
                 return keyboard ? null : inspect();
             }
@@ -269,7 +320,7 @@ package {
                 }
                 return {activated:id, screen:previous};
             } else {
-                index = move(action, index, n);
+                index = move(action, index, n, destination);
                 if (old != index) sounds.play("selection");
                 if (old != index || shouldRead(action, n)) announce();
             }

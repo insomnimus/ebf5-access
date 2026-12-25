@@ -75,7 +75,7 @@ package {
             return {screen:player ? "overworld.stats.details" : "overworld.stats", items:rows, focused:index, actions:actions()};
         }
 
-        public function input(action:String):void {
+        public function input(action:String, destination:int = -1):void {
             if (action == "ui.back") {
                 hud.closeMenus();
             } else if (action == "ui.activate") {
@@ -83,7 +83,7 @@ package {
                 else hud.selectPlayer(rows[index].number);
             } else {
                 var previous:int = index;
-                index = MenuDriver.move(action, index, rows.length);
+                index = MenuDriver.move(action, index, rows.length, destination);
                 if (index != previous) sounds.play("selection");
                 if (index != previous || MenuDriver.shouldRead(action, rows.length))
                     MenuDriver.announceItem(locale, speak, rows, index);

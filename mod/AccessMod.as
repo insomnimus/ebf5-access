@@ -77,7 +77,7 @@ package {
             e.preventDefault();
             log("key " + e.keyCode);
             // Holding Enter must never capture or confirm the same press.
-            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e), e.keyCode)) {
+            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e), e.keyCode, e.charCode)) {
                 held[e.keyCode] = true;
             }
         }
@@ -159,6 +159,9 @@ package {
                 case "key":
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
+                    var character:uint = req.character ? String(req.character).charCodeAt(0) : 0;
+                    if (!character && !req.ctrl && !req.alt && (code == 32 || (code >= 48 && code <= 57) || (code >= 65 && code <= 90)))
+                        character = code >= 65 && !req.shift ? code + 32 : code;
                     var receiver:InteractiveObject = game.stage.focus || game.stage;
                     // Probe just ahead of the game's default-priority stage listeners.
                     var leaked:Array = [];
@@ -167,8 +170,8 @@ package {
                     keyStage.addEventListener(KeyboardEvent.KEY_DOWN, probe, false, 1);
                     keyStage.addEventListener(KeyboardEvent.KEY_UP, probe, false, 1);
                     try {
-                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
-                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, character, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, character, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
                     } finally {
                         keyStage.removeEventListener(KeyboardEvent.KEY_DOWN, probe);
                         keyStage.removeEventListener(KeyboardEvent.KEY_UP, probe);

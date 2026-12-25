@@ -37,6 +37,14 @@ Menus use vertical lists, including inventory tabs. The mod announces focus on o
 
 In Options, Enter opens a picker for anti-aliasing, difficulty, GUI skin or language. Browse with Up and Down, then press Enter to confirm or Escape to cancel. Enter toggles checkboxes and mutes or restores audio sliders. Adjustments speak only the new state or value.
 
+### Search
+
+Press **Ctrl+F** in a menu or picker and type part of a label or value. Search ignores case, control roles and position numbers. Each edit previews the first match using its original menu position. Backspace deletes the last character.
+
+**Down** and **Up** cycle through matches in either direction, wrapping at the ends. **Home** and **End** jump to the first and last matches. **Enter** moves focus to the result without activating it. **Escape** or finishing with no matches leaves focus unchanged.
+
+Rebind these controls under **Alt+F10 → Key Bindings → Menus and menu-like screens → Search**. Result controls apply only during a search.
+
 ## Dialogues
 
 The mod reads each page of the opening story and conversations that use the same map dialogue box. It announces the speaker when the game identifies them, then the full page without waiting for the typing animation.
@@ -140,7 +148,7 @@ Press **Ctrl+C**, choose a character with Up or Down and press Enter. Use Up and
 
 ## Mod menu
 
-Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize menu controls. Menu navigation, Sliders and Tabs each open a group of related actions.
+Press Alt+F10 anywhere to open the spoken menu. Choose **Key Bindings** and then **Menus and menu-like screens** to customize menu controls. Menu navigation, Sliders, Tabs and Search each open a group of related actions.
 
 Activate an action and press a key, optionally with Ctrl, Alt or Shift. Enter and Escape can also be assigned. After hearing the proposed binding and any conflicts, press Enter to confirm or Escape to cancel. These two confirmation keys are fixed. Alt+F10 closes the menu and discards a pending change.
 

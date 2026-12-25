@@ -28,6 +28,13 @@ package {
             {id:"tab.2", mode:"menus", group:"tabs", key:"Ctrl+50"},
             {id:"tab.3", mode:"menus", group:"tabs", key:"Ctrl+51"},
             {id:"tab.4", mode:"menus", group:"tabs", key:"Ctrl+52"},
+            {id:"search.start", mode:"menus", group:"search", key:"Ctrl+70"},
+            {id:"search.finish", mode:"menus", group:"search", searchOnly:true, key:"13"},
+            {id:"search.cancel", mode:"menus", group:"search", searchOnly:true, key:"27"},
+            {id:"search.next", mode:"menus", group:"search", searchOnly:true, key:"40"},
+            {id:"search.previous", mode:"menus", group:"search", searchOnly:true, key:"38"},
+            {id:"search.first", mode:"menus", group:"search", searchOnly:true, key:"36"},
+            {id:"search.last", mode:"menus", group:"search", searchOnly:true, key:"35"},
             {id:"ui.remove", mode:"menus", key:"46"},
             {id:"dialogue.advance", mode:"dialogues", key:"13"},
             {id:"dialogue.repeat", mode:"dialogues", key:"82"},
@@ -108,10 +115,20 @@ package {
 
         public function binding(id:String):String { return keys[id]; }
 
+        // The Search folder lives under Menus, but its result controls are modal.
+        private static function scope(action:Object):String {
+            return action.searchOnly ? "search" : action.mode;
+        }
+
+        private static function overlaps(a:String, b:String):Boolean {
+            if (a == "search" || b == "search") return a == b;
+            return a == b || a == "global" || b == "global";
+        }
+
         public function lookup(mode:String, key:String, defaults:Boolean = false):String {
             if (key == OPEN_KEY) return OPEN;
             if (key) for each (var action:Object in actions) {
-                if ((action.mode == mode || action.mode == "global") &&
+                if ((scope(action) == mode || (mode != "search" && action.mode == "global")) &&
                     (defaults ? action.key : keys[action.id]) == key) return action.id;
             }
             return null;
@@ -120,8 +137,7 @@ package {
         public function conflicts(target:Object, key:String):Array {
             var result:Array = [];
             for each (var other:Object in actions) {
-                if (other.id != target.id && keys[other.id] == key &&
-                    (target.mode == "global" || other.mode == "global" || target.mode == other.mode))
+                if (other.id != target.id && keys[other.id] == key && overlaps(scope(target), scope(other)))
                     result.push(other.id);
             }
             return result;

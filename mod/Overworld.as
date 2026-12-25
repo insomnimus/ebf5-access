@@ -101,9 +101,9 @@ package {
             perform(repeating, volume);
         }
 
-        public function input(action:String, volume:int, code:uint = 0):void {
+        public function input(action:String, volume:int, code:uint = 0, destination:int = -1):void {
             if (detail) {
-                detail.input(action);
+                detail.input(action, destination);
                 return;
             }
             if (action == "ui.back") {

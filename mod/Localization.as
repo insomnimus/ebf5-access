@@ -4,6 +4,11 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "search":"Search", "search.start":"Search by text",
+                "search.finish":"Conclude search", "search.cancel":"Cancel search",
+                "search.next":"Next search result", "search.previous":"Previous search result",
+                "search.first":"First search result", "search.last":"Last search result",
+                "search.prompt":"Search...", "search.empty":"No results",
                 "ui.remove":"Remove / unequip item", "weapon":"Weapon", "hat":"Hat", "armor":"Armor",
                 "categories":"Categories", "equipmentList":"Equipment list", "upgrading":"Upgrading",
                 "upgradeCost":"Upgrade cost", "disabled":"disabled",
@@ -89,6 +94,11 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "search":"Búsqueda", "search.start":"Buscar por texto",
+                "search.finish":"Finalizar búsqueda", "search.cancel":"Cancelar búsqueda",
+                "search.next":"Resultado siguiente", "search.previous":"Resultado anterior",
+                "search.first":"Primer resultado", "search.last":"Último resultado",
+                "search.prompt":"Buscar...", "search.empty":"Sin resultados",
                 "ui.remove":"Quitar / desequipar objeto", "weapon":"Arma", "hat":"Sombrero", "armor":"Armadura",
                 "categories":"Categorías", "equipmentList":"Lista de equipo", "upgrading":"Mejora",
                 "upgradeCost":"Coste de mejora", "disabled":"desactivado",
@@ -181,6 +191,11 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "search":"Pesquisa", "search.start":"Pesquisar por texto",
+                "search.finish":"Concluir pesquisa", "search.cancel":"Cancelar pesquisa",
+                "search.next":"Próximo resultado", "search.previous":"Resultado anterior",
+                "search.first":"Primeiro resultado", "search.last":"Último resultado",
+                "search.prompt":"Pesquisar...", "search.empty":"Nenhum resultado",
                 "ui.remove":"Remover / desequipar item", "weapon":"Arma", "hat":"Chapéu", "armor":"Armadura",
                 "categories":"Categorias", "equipmentList":"Lista de equipamentos", "upgrading":"Melhoria",
                 "upgradeCost":"Custo da melhoria", "disabled":"desativado",
@@ -273,6 +288,11 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "search":"Recherche", "search.start":"Rechercher par texte",
+                "search.finish":"Terminer la recherche", "search.cancel":"Annuler la recherche",
+                "search.next":"Résultat suivant", "search.previous":"Résultat précédent",
+                "search.first":"Premier résultat", "search.last":"Dernier résultat",
+                "search.prompt":"Rechercher...", "search.empty":"Aucun résultat",
                 "ui.remove":"Retirer / déséquiper un objet", "weapon":"Arme", "hat":"Chapeau", "armor":"Armure",
                 "categories":"Catégories", "equipmentList":"Liste des équipements", "upgrading":"Amélioration",
                 "upgradeCost":"Coût de l’amélioration", "disabled":"désactivé",
@@ -365,6 +385,11 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "search":"Suche", "search.start":"Nach Text suchen",
+                "search.finish":"Suche abschließen", "search.cancel":"Suche abbrechen",
+                "search.next":"Nächster Treffer", "search.previous":"Vorheriger Treffer",
+                "search.first":"Erster Treffer", "search.last":"Letzter Treffer",
+                "search.prompt":"Suche...", "search.empty":"Keine Treffer",
                 "ui.remove":"Gegenstand entfernen / ablegen", "weapon":"Waffe", "hat":"Hut", "armor":"Rüstung",
                 "categories":"Kategorien", "equipmentList":"Ausrüstungsliste", "upgrading":"Verbesserung",
                 "upgradeCost":"Verbesserungskosten", "disabled":"deaktiviert",
@@ -456,6 +481,11 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "search":"Wyszukiwanie", "search.start":"Szukaj według tekstu",
+                "search.finish":"Zakończ wyszukiwanie", "search.cancel":"Anuluj wyszukiwanie",
+                "search.next":"Następny wynik", "search.previous":"Poprzedni wynik",
+                "search.first":"Pierwszy wynik", "search.last":"Ostatni wynik",
+                "search.prompt":"Szukaj...", "search.empty":"Brak wyników",
                 "ui.remove":"Usuń / zdejmij przedmiot", "weapon":"Broń", "hat":"Kapelusz", "armor":"Zbroja",
                 "categories":"Kategorie", "equipmentList":"Lista wyposażenia", "upgrading":"Ulepszanie",
                 "upgradeCost":"Koszt ulepszenia", "disabled":"wyłączony",
@@ -547,6 +577,11 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "search":"Поиск", "search.start":"Поиск по тексту",
+                "search.finish":"Завершить поиск", "search.cancel":"Отменить поиск",
+                "search.next":"Следующий результат", "search.previous":"Предыдущий результат",
+                "search.first":"Первый результат", "search.last":"Последний результат",
+                "search.prompt":"Поиск...", "search.empty":"Ничего не найдено",
                 "ui.remove":"Убрать / снять предмет", "weapon":"Оружие", "hat":"Головной убор", "armor":"Броня",
                 "categories":"Категории", "equipmentList":"Список снаряжения", "upgrading":"Улучшение",
                 "upgradeCost":"Стоимость улучшения", "disabled":"недоступна",
@@ -638,6 +673,11 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "search":"搜索", "search.start":"按文本搜索",
+                "search.finish":"结束搜索", "search.cancel":"取消搜索",
+                "search.next":"下一个搜索结果", "search.previous":"上一个搜索结果",
+                "search.first":"第一个搜索结果", "search.last":"最后一个搜索结果",
+                "search.prompt":"搜索...", "search.empty":"没有结果",
                 "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"护甲",
                 "categories":"类别", "equipmentList":"装备列表", "upgrading":"升级",
                 "upgradeCost":"升级消耗", "disabled":"已禁用",
@@ -710,6 +750,11 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "search":"搜尋", "search.start":"依文字搜尋",
+                "search.finish":"結束搜尋", "search.cancel":"取消搜尋",
+                "search.next":"下一個搜尋結果", "search.previous":"上一個搜尋結果",
+                "search.first":"第一個搜尋結果", "search.last":"最後一個搜尋結果",
+                "search.prompt":"搜尋...", "search.empty":"沒有結果",
                 "ui.remove":"移除或卸下物品", "weapon":"武器", "hat":"帽子", "armor":"護甲",
                 "categories":"類別", "equipmentList":"裝備清單", "upgrading":"強化",
                 "upgradeCost":"強化所需材料", "disabled":"已停用",
@@ -782,6 +827,11 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "search":"Tìm kiếm", "search.start":"Tìm theo văn bản",
+                "search.finish":"Kết thúc tìm kiếm", "search.cancel":"Hủy tìm kiếm",
+                "search.next":"Kết quả tiếp theo", "search.previous":"Kết quả trước",
+                "search.first":"Kết quả đầu tiên", "search.last":"Kết quả cuối cùng",
+                "search.prompt":"Tìm kiếm...", "search.empty":"Không có kết quả",
                 "ui.remove":"Gỡ / tháo trang bị", "weapon":"Vũ khí", "hat":"Mũ", "armor":"Áo giáp",
                 "categories":"Danh mục", "equipmentList":"Danh sách trang bị", "upgrading":"Nâng cấp",
                 "upgradeCost":"Chi phí nâng cấp", "disabled":"đã vô hiệu hóa",
@@ -869,6 +919,11 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "search":"검색", "search.start":"텍스트로 검색",
+                "search.finish":"검색 완료", "search.cancel":"검색 취소",
+                "search.next":"다음 검색 결과", "search.previous":"이전 검색 결과",
+                "search.first":"첫 번째 검색 결과", "search.last":"마지막 검색 결과",
+                "search.prompt":"검색...", "search.empty":"검색 결과 없음",
                 "ui.remove":"아이템 제거 / 장착 해제", "weapon":"무기", "hat":"모자", "armor":"갑옷",
                 "categories":"분류", "equipmentList":"장비 목록", "upgrading":"강화",
                 "upgradeCost":"강화 비용", "disabled":"비활성화됨",
@@ -944,6 +999,11 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "search":"検索", "search.start":"テキストで検索",
+                "search.finish":"検索を終了", "search.cancel":"検索をキャンセル",
+                "search.next":"次の検索結果", "search.previous":"前の検索結果",
+                "search.first":"最初の検索結果", "search.last":"最後の検索結果",
+                "search.prompt":"検索...", "search.empty":"検索結果なし",
                 "ui.remove":"アイテムを削除・装備解除", "weapon":"武器", "hat":"帽子", "armor":"鎧",
                 "categories":"カテゴリー", "equipmentList":"装備一覧", "upgrading":"強化",
                 "upgradeCost":"強化費用", "disabled":"無効",
