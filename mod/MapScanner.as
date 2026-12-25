@@ -315,6 +315,11 @@ package {
                 if (group) {
                     ref = refs[i];
                     if (value == 5 && ref && ref.state != 0) continue;
+                    // Pickup-only pedestals become walls when emptied. Puzzle pedestals stay interactive.
+                    if (value == 23 && types[i] == maps.PED && !ref.type) {
+                        if (ref.state == 1) add(1, ref, x, y, ref.item.name, true, value, false);
+                        continue;
+                    }
                     var name:String = labels.tileName(value, ref, types[i]);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
                     add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
