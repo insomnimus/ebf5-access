@@ -259,6 +259,16 @@ package {
             items = merged;
         }
 
+        private function enemyLabel(ref:Object):String {
+            // Mirror gridfoe's FoeIcon selection. Never infer hidden enemies from battle waves.
+            var icons:Array = options.altFoes && mapData.battleIconsAlt ? mapData.battleIconsAlt : mapData.battleIcons;
+            if (icons && ref && ref.visible && ref.i && ref.holder && ref.holder.visible && /^foe\d+$/.test(ref.name)) {
+                var icon:Class = icons[int(ref.name.substring(3))] as Class;
+                if (icon) return locale.foeName(icon);
+            }
+            return locale.text("tile.foe");
+        }
+
         private function rebuild():void {
             footprints = {};
             cursorNames = {};
@@ -320,7 +330,8 @@ package {
                         if (ref.state == 1) add(1, ref, x, y, ref.item.name, true, value, false);
                         continue;
                     }
-                    var name:String = labels.tileName(value, ref, types[i]);
+                    var name:String = group == 3 && types[i] == maps.FOE
+                        ? enemyLabel(ref) : labels.tileName(value, ref, types[i]);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
                     add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
                 } else if (x == 0 || y == 0 || x == width-1 || y == height-1) {

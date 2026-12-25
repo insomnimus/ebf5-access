@@ -1,4 +1,6 @@
 package {
+    import flash.utils.getQualifiedClassName;
+
     // Keys match Options constants. The order of the language buttons differs
     // from the numeric IDs, especially for the East Asian languages.
     public class Localization {
@@ -1341,6 +1343,13 @@ package {
         public function mapName(key:String):String {
             var names:Object = strings.getNamesFile();
             return key && key in names ? names[key] : "";
+        }
+
+        public function foeName(icon:Class):String {
+            // Match Foe.setStrings without constructing a combatant.
+            var key:String = getQualifiedClassName(icon).replace(/^foes::/, "").toLowerCase();
+            var names:Object = strings.getFoesFile();
+            return key in names && names[key] && names[key].name ? names[key].name : text("tile.foe");
         }
 
         public function pageName(id:String):String {
