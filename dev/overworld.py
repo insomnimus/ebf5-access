@@ -303,6 +303,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         visited = []
         groups = []
         labels = {}
+        label_keys = {}
         for _ in categories:
             speech = press(34, ctrl=True)
             scanner = request("state")["scanner"]
@@ -314,6 +315,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.assertEqual(len(ids), len(items))
             for item in items:
                 self.assertEqual(labels.setdefault(item["id"], item["name"]), item["name"])
+                self.assertTrue(item["labelKey"].startswith(f"map:{initial['map']}:"))
+                self.assertEqual(label_keys.setdefault(item["id"], item["labelKey"]), item["labelKey"])
             if title == "All":
                 everything = ids
             else:
@@ -358,6 +361,10 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             computers = {key.split("#")[0]: name for key, name in labels.items()
                          if key.startswith("sign") and name.startswith("Computer")}
             self.assertEqual(computers, {"sign1": "Computer 1", "sign2": "Computer 2"})
+            for item_id, key in label_keys.items():
+                name = item_id.split("#")[0]
+                if name in computers:
+                    self.assertEqual(key, f"map:152:{name}")
         if initial["map"] == 23:
             self.assertEqual(scanner["mapName"], "Hope Harbor")
             # Three separate openings on the west edge, each multiple tiles wide.

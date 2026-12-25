@@ -4,6 +4,8 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "gap.requires":"{0}, requires {1}", "gap.use":"{0}, use {1}",
+                "map.outside":"Outside {0}", "map.basement":"{0}, basement",
                 "currentLevel":"Current level", "nextLevel":"Next level", "unlearned":"Not learned",
                 "physical":"Physical", "magical":"Magical", "support":"Support",
                 "target.one enemy":"1 enemy", "target.all enemies":"All enemies", "target.one ally":"1 ally",
@@ -75,7 +77,7 @@ package {
                 "tile.chest":"Chest", "tile.animal":"Animal", "tile.block":"Block", "tile.locked":"Locked block",
                 "tile.lily":"Lily pad", "tile.lava":"Lava", "tile.cloud":"Cloud", "tile.switch":"Switch",
                 "tile.torch":"Torch", "tile.rock":"Rock", "tile.tree":"Tree", "tile.pedestal":"Pedestal",
-                "tile.iceBlock":"Ice block", "tile.ladder":"Ladder", "tile.shop":"Shop", "tile.npc":"NPC",
+                "tile.iceBlock":"Ice block", "tile.gap":"Gap", "tile.shop":"Shop", "tile.npc":"NPC",
                 "tile.foe":"Enemy", "tile.ice":"Ice", "tile.teleporter":"Teleporter", "tile.glow":"Glowing tile",
                 "tile.door":"Door", "tile.hazard":"Hazard", "tile.crystal":"Crystal", "tile.snow":"Snow",
                 "tile.dirt":"Dirt", "tile.painting":"Painting", "tile.water":"Water", "tile.pier":"Pier",
@@ -111,6 +113,8 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "gap.requires":"{0}, se necesita {1}", "gap.use":"{0}, usa {1}",
+                "map.outside":"Exterior de {0}", "map.basement":"{0}, sótano",
                 "currentLevel":"Nivel actual", "nextLevel":"Siguiente nivel", "unlearned":"Sin aprender",
                 "physical":"Físico", "magical":"Mágico", "support":"Apoyo",
                 "target.one enemy":"1 enemigo", "target.all enemies":"Todos los enemigos", "target.one ally":"1 aliado",
@@ -185,7 +189,7 @@ package {
                 "tile.animal":"Animal", "tile.block":"Bloque", "tile.locked":"Bloque cerrado", "tile.lily":"Nenúfar",
                 "tile.lava":"Lava", "tile.cloud":"Nube", "tile.switch":"Interruptor", "tile.torch":"Antorcha",
                 "tile.rock":"Roca", "tile.tree":"Árbol", "tile.pedestal":"Pedestal",
-                "tile.iceBlock":"Bloque de hielo", "tile.ladder":"Escalera", "tile.shop":"Tienda",
+                "tile.iceBlock":"Bloque de hielo", "tile.gap":"Hueco", "tile.shop":"Tienda",
                 "tile.npc":"Personaje", "tile.foe":"Enemigo", "tile.ice":"Hielo",
                 "tile.teleporter":"Teletransportador", "tile.glow":"Casilla luminosa", "tile.door":"Puerta",
                 "tile.hazard":"Peligro", "tile.crystal":"Cristal", "tile.snow":"Nieve", "tile.dirt":"Tierra",
@@ -225,6 +229,8 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "gap.requires":"{0}, requer {1}", "gap.use":"{0}, use {1}",
+                "map.outside":"Exterior de {0}", "map.basement":"{0}, porão",
                 "currentLevel":"Nível atual", "nextLevel":"Próximo nível", "unlearned":"Não aprendido",
                 "physical":"Físico", "magical":"Mágico", "support":"Suporte",
                 "target.one enemy":"1 inimigo", "target.all enemies":"Todos os inimigos", "target.one ally":"1 aliado",
@@ -300,7 +306,7 @@ package {
                 "tile.animal":"Animal", "tile.block":"Bloco", "tile.locked":"Bloco trancado",
                 "tile.lily":"Vitória-régia", "tile.lava":"Lava", "tile.cloud":"Nuvem", "tile.switch":"Interruptor",
                 "tile.torch":"Tocha", "tile.rock":"Rocha", "tile.tree":"Árvore", "tile.pedestal":"Pedestal",
-                "tile.iceBlock":"Bloco de gelo", "tile.ladder":"Escada", "tile.shop":"Loja", "tile.npc":"Personagem",
+                "tile.iceBlock":"Bloco de gelo", "tile.gap":"Vão", "tile.shop":"Loja", "tile.npc":"Personagem",
                 "tile.foe":"Inimigo", "tile.ice":"Gelo", "tile.teleporter":"Teletransportador",
                 "tile.glow":"Casa brilhante", "tile.door":"Porta", "tile.hazard":"Perigo", "tile.crystal":"Cristal",
                 "tile.snow":"Neve", "tile.dirt":"Terra", "tile.painting":"Pintura", "tile.water":"Água",
@@ -339,6 +345,8 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "gap.requires":"{0}, objet requis : {1}", "gap.use":"{0}, utilisez {1}",
+                "map.outside":"Extérieur de {0}", "map.basement":"{0}, sous-sol",
                 "currentLevel":"Niveau actuel", "nextLevel":"Niveau suivant", "unlearned":"Non appris",
                 "physical":"Physique", "magical":"Magique", "support":"Soutien",
                 "target.one enemy":"1 ennemi", "target.all enemies":"Tous les ennemis", "target.one ally":"1 allié",
@@ -413,7 +421,7 @@ package {
                 "tile.animal":"Animal", "tile.block":"Bloc", "tile.locked":"Bloc verrouillé", "tile.lily":"Nénuphar",
                 "tile.lava":"Lave", "tile.cloud":"Nuage", "tile.switch":"Interrupteur", "tile.torch":"Torche",
                 "tile.rock":"Rocher", "tile.tree":"Arbre", "tile.pedestal":"Piédestal",
-                "tile.iceBlock":"Bloc de glace", "tile.ladder":"Échelle", "tile.shop":"Boutique",
+                "tile.iceBlock":"Bloc de glace", "tile.gap":"Passage interrompu", "tile.shop":"Boutique",
                 "tile.npc":"Personnage", "tile.foe":"Ennemi", "tile.ice":"Glace", "tile.teleporter":"Téléporteur",
                 "tile.glow":"Case lumineuse", "tile.door":"Porte", "tile.hazard":"Danger", "tile.crystal":"Cristal",
                 "tile.snow":"Neige", "tile.dirt":"Terre", "tile.painting":"Tableau", "tile.water":"Eau",
@@ -453,6 +461,8 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "gap.requires":"{0}, benötigt {1}", "gap.use":"{0}, {1} benutzen",
+                "map.outside":"{0}, draußen", "map.basement":"{0}, Keller",
                 "currentLevel":"Aktuelle Stufe", "nextLevel":"Nächste Stufe", "unlearned":"Nicht erlernt",
                 "physical":"Physisch", "magical":"Magisch", "support":"Unterstützung",
                 "target.one enemy":"1 Gegner", "target.all enemies":"Alle Gegner", "target.one ally":"1 Verbündeter",
@@ -527,7 +537,7 @@ package {
                 "tile.chest":"Truhe", "tile.animal":"Tier", "tile.block":"Block",
                 "tile.locked":"Verschlossener Block", "tile.lily":"Seerose", "tile.lava":"Lava", "tile.cloud":"Wolke",
                 "tile.switch":"Schalter", "tile.torch":"Fackel", "tile.rock":"Fels", "tile.tree":"Baum",
-                "tile.pedestal":"Sockel", "tile.iceBlock":"Eisblock", "tile.ladder":"Leiter", "tile.shop":"Laden",
+                "tile.pedestal":"Sockel", "tile.iceBlock":"Eisblock", "tile.gap":"Lücke", "tile.shop":"Laden",
                 "tile.npc":"Figur", "tile.foe":"Gegner", "tile.ice":"Eis", "tile.teleporter":"Teleporter",
                 "tile.glow":"Leuchtfeld", "tile.door":"Tür", "tile.hazard":"Gefahr", "tile.crystal":"Kristall",
                 "tile.snow":"Schnee", "tile.dirt":"Erde", "tile.painting":"Gemälde", "tile.water":"Wasser",
@@ -566,6 +576,8 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "gap.requires":"{0}, wymagany przedmiot: {1}", "gap.use":"{0}, użyj przedmiotu: {1}",
+                "map.outside":"{0}, na zewnątrz", "map.basement":"{0}, piwnica",
                 "currentLevel":"Obecny poziom", "nextLevel":"Następny poziom", "unlearned":"Nieopanowana",
                 "physical":"Fizyczna", "magical":"Magiczna", "support":"Wsparcie",
                 "target.one enemy":"1 wróg", "target.all enemies":"Wszyscy wrogowie", "target.one ally":"1 sojusznik",
@@ -640,7 +652,7 @@ package {
                 "tile.chest":"Skrzynia", "tile.animal":"Zwierzę", "tile.block":"Blok", "tile.locked":"Zamknięty blok",
                 "tile.lily":"Lilia wodna", "tile.lava":"Lawa", "tile.cloud":"Chmura", "tile.switch":"Przełącznik",
                 "tile.torch":"Pochodnia", "tile.rock":"Skała", "tile.tree":"Drzewo", "tile.pedestal":"Postument",
-                "tile.iceBlock":"Blok lodu", "tile.ladder":"Drabina", "tile.shop":"Sklep", "tile.npc":"Postać",
+                "tile.iceBlock":"Blok lodu", "tile.gap":"Przerwa", "tile.shop":"Sklep", "tile.npc":"Postać",
                 "tile.foe":"Wróg", "tile.ice":"Lód", "tile.teleporter":"Teleporter", "tile.glow":"Świecące pole",
                 "tile.door":"Drzwi", "tile.hazard":"Zagrożenie", "tile.crystal":"Kryształ", "tile.snow":"Śnieg",
                 "tile.dirt":"Ziemia", "tile.painting":"Obraz", "tile.water":"Woda", "tile.pier":"Pomost",
@@ -679,6 +691,8 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "gap.requires":"{0}, требуется предмет «{1}»", "gap.use":"{0}, используйте предмет «{1}»",
+                "map.outside":"{0}, снаружи", "map.basement":"{0}, подвал",
                 "currentLevel":"Текущий уровень", "nextLevel":"Следующий уровень", "unlearned":"Не изучено",
                 "physical":"Физический", "magical":"Магический", "support":"Поддержка",
                 "target.one enemy":"1 враг", "target.all enemies":"Все враги", "target.one ally":"1 союзник",
@@ -753,7 +767,7 @@ package {
                 "tile.animal":"Животное", "tile.block":"Блок", "tile.locked":"Запертый блок", "tile.lily":"Кувшинка",
                 "tile.lava":"Лава", "tile.cloud":"Облако", "tile.switch":"Переключатель", "tile.torch":"Факел",
                 "tile.rock":"Камень", "tile.tree":"Дерево", "tile.pedestal":"Пьедестал",
-                "tile.iceBlock":"Ледяной блок", "tile.ladder":"Лестница", "tile.shop":"Магазин",
+                "tile.iceBlock":"Ледяной блок", "tile.gap":"Разрыв", "tile.shop":"Магазин",
                 "tile.npc":"Персонаж", "tile.foe":"Враг", "tile.ice":"Лёд", "tile.teleporter":"Телепорт",
                 "tile.glow":"Светящаяся плитка", "tile.door":"Дверь", "tile.hazard":"Опасность",
                 "tile.crystal":"Кристалл", "tile.snow":"Снег", "tile.dirt":"Грунт", "tile.painting":"Картина",
@@ -792,6 +806,8 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
+                "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "currentLevel":"当前等级", "nextLevel":"下一等级", "unlearned":"未学习",
                 "physical":"物理", "magical":"魔法", "support":"辅助",
                 "target.one enemy":"单个敌人", "target.all enemies":"全体敌人", "target.one ally":"单个队友",
@@ -856,7 +872,7 @@ package {
                 "tile.ledge":"边缘", "tile.sign":"告示牌", "tile.goal":"方块目标", "tile.chest":"宝箱", "tile.animal":"动物",
                 "tile.block":"方块", "tile.locked":"上锁的方块", "tile.lily":"睡莲", "tile.lava":"熔岩", "tile.cloud":"云",
                 "tile.switch":"开关", "tile.torch":"火把", "tile.rock":"岩石", "tile.tree":"树", "tile.pedestal":"底座",
-                "tile.iceBlock":"冰块", "tile.ladder":"梯子", "tile.shop":"商店", "tile.npc":"角色", "tile.foe":"敌人",
+                "tile.iceBlock":"冰块", "tile.gap":"缺口", "tile.shop":"商店", "tile.npc":"角色", "tile.foe":"敌人",
                 "tile.ice":"冰面", "tile.teleporter":"传送器", "tile.glow":"发光地砖", "tile.door":"门", "tile.hazard":"危险区域",
                 "tile.crystal":"水晶", "tile.snow":"雪", "tile.dirt":"泥土", "tile.painting":"画", "tile.water":"水",
                 "tile.pier":"码头", "tile.rapids":"急流",
@@ -886,6 +902,8 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
+                "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "currentLevel":"目前等級", "nextLevel":"下一等級", "unlearned":"未學習",
                 "physical":"物理", "magical":"魔法", "support":"輔助",
                 "target.one enemy":"單個敵人", "target.all enemies":"全體敵人", "target.one ally":"單個隊友",
@@ -950,7 +968,7 @@ package {
                 "tile.ledge":"邊緣", "tile.sign":"告示牌", "tile.goal":"方塊目標", "tile.chest":"寶箱", "tile.animal":"動物",
                 "tile.block":"方塊", "tile.locked":"上鎖的方塊", "tile.lily":"睡蓮", "tile.lava":"熔岩", "tile.cloud":"雲",
                 "tile.switch":"開關", "tile.torch":"火把", "tile.rock":"岩石", "tile.tree":"樹", "tile.pedestal":"底座",
-                "tile.iceBlock":"冰塊", "tile.ladder":"梯子", "tile.shop":"商店", "tile.npc":"角色", "tile.foe":"敵人",
+                "tile.iceBlock":"冰塊", "tile.gap":"缺口", "tile.shop":"商店", "tile.npc":"角色", "tile.foe":"敵人",
                 "tile.ice":"冰面", "tile.teleporter":"傳送器", "tile.glow":"發光地磚", "tile.door":"門", "tile.hazard":"危險區域",
                 "tile.crystal":"水晶", "tile.snow":"雪", "tile.dirt":"泥土", "tile.painting":"畫", "tile.water":"水",
                 "tile.pier":"碼頭", "tile.rapids":"急流",
@@ -980,6 +998,8 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "gap.requires":"{0}, cần {1}", "gap.use":"{0}, dùng {1}",
+                "map.outside":"Bên ngoài {0}", "map.basement":"{0}, tầng hầm",
                 "currentLevel":"Cấp hiện tại", "nextLevel":"Cấp tiếp theo", "unlearned":"Chưa học",
                 "physical":"Vật lý", "magical":"Phép thuật", "support":"Hỗ trợ",
                 "target.one enemy":"1 kẻ địch", "target.all enemies":"Tất cả kẻ địch", "target.one ally":"1 đồng minh",
@@ -1054,7 +1074,7 @@ package {
                 "tile.animal":"Động vật", "tile.block":"Khối", "tile.locked":"Khối bị khóa", "tile.lily":"Lá súng",
                 "tile.lava":"Dung nham", "tile.cloud":"Mây", "tile.switch":"Công tắc", "tile.torch":"Đuốc",
                 "tile.rock":"Đá", "tile.tree":"Cây", "tile.pedestal":"Bệ", "tile.iceBlock":"Khối băng",
-                "tile.ladder":"Thang", "tile.shop":"Cửa hàng", "tile.npc":"Nhân vật", "tile.foe":"Kẻ địch",
+                "tile.gap":"Khoảng trống", "tile.shop":"Cửa hàng", "tile.npc":"Nhân vật", "tile.foe":"Kẻ địch",
                 "tile.ice":"Băng", "tile.teleporter":"Cổng dịch chuyển", "tile.glow":"Ô phát sáng", "tile.door":"Cửa",
                 "tile.hazard":"Nguy hiểm", "tile.crystal":"Pha lê", "tile.snow":"Tuyết", "tile.dirt":"Đất",
                 "tile.painting":"Tranh", "tile.water":"Nước", "tile.pier":"Bến tàu", "tile.rapids":"Ghềnh",
@@ -1089,6 +1109,8 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "gap.requires":"{0}, 필요 아이템 {1}", "gap.use":"{0}, {1} 사용",
+                "map.outside":"{0} 밖", "map.basement":"{0} 지하실",
                 "currentLevel":"현재 레벨", "nextLevel":"다음 레벨", "unlearned":"미습득",
                 "physical":"물리", "magical":"마법", "support":"지원",
                 "target.one enemy":"적 1명", "target.all enemies":"모든 적", "target.one ally":"아군 1명",
@@ -1154,7 +1176,7 @@ package {
                 "tile.ledge":"턱", "tile.sign":"표지판", "tile.goal":"블록 목표 지점", "tile.chest":"상자", "tile.animal":"동물",
                 "tile.block":"블록", "tile.locked":"잠긴 블록", "tile.lily":"수련 잎", "tile.lava":"용암", "tile.cloud":"구름",
                 "tile.switch":"스위치", "tile.torch":"횃불", "tile.rock":"바위", "tile.tree":"나무", "tile.pedestal":"받침대",
-                "tile.iceBlock":"얼음 블록", "tile.ladder":"사다리", "tile.shop":"상점", "tile.npc":"인물", "tile.foe":"적",
+                "tile.iceBlock":"얼음 블록", "tile.gap":"틈", "tile.shop":"상점", "tile.npc":"인물", "tile.foe":"적",
                 "tile.ice":"얼음", "tile.teleporter":"순간이동 장치", "tile.glow":"빛나는 타일", "tile.door":"문",
                 "tile.hazard":"위험 지대", "tile.crystal":"수정", "tile.snow":"눈", "tile.dirt":"흙", "tile.painting":"그림",
                 "tile.water":"물", "tile.pier":"부두", "tile.rapids":"급류",
@@ -1186,6 +1208,8 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "gap.requires":"{0}、{1}が必要", "gap.use":"{0}、{1}を使う",
+                "map.outside":"{0}の外", "map.basement":"{0}の地下室",
                 "currentLevel":"現在のレベル", "nextLevel":"次のレベル", "unlearned":"未習得",
                 "physical":"物理", "magical":"魔法", "support":"補助",
                 "target.one enemy":"敵単体", "target.all enemies":"敵全体", "target.one ally":"味方単体",
@@ -1252,7 +1276,7 @@ package {
                 "tile.ledge":"段差", "tile.sign":"看板", "tile.goal":"ブロックの目標地点", "tile.chest":"宝箱", "tile.animal":"動物",
                 "tile.block":"ブロック", "tile.locked":"鍵付きブロック", "tile.lily":"スイレンの葉", "tile.lava":"溶岩",
                 "tile.cloud":"雲", "tile.switch":"スイッチ", "tile.torch":"たいまつ", "tile.rock":"岩", "tile.tree":"木",
-                "tile.pedestal":"台座", "tile.iceBlock":"氷のブロック", "tile.ladder":"はしご", "tile.shop":"店", "tile.npc":"人物",
+                "tile.pedestal":"台座", "tile.iceBlock":"氷のブロック", "tile.gap":"隙間", "tile.shop":"店", "tile.npc":"人物",
                 "tile.foe":"敵", "tile.ice":"氷", "tile.teleporter":"転送装置", "tile.glow":"光る床", "tile.door":"扉",
                 "tile.hazard":"危険地帯", "tile.crystal":"水晶", "tile.snow":"雪", "tile.dirt":"土", "tile.painting":"絵画",
                 "tile.water":"水", "tile.pier":"桟橋", "tile.rapids":"急流",

@@ -14,6 +14,8 @@ package {
         private var width:int;
         private var height:int;
         private var locale:Localization;
+        private var labels:WorldLabels;
+        private var cursorNames:Object = {};
         private var speak:Function;
         private var config:ModConfig;
         private var cursor:MapCursor;
@@ -24,7 +26,7 @@ package {
         private var identities:Dictionary;
         private var mapData:Object;
         private var area:String;
-        private var exits:Object;
+        private var footprints:Object;
         private var tracked:Array = [];
         private var items:Array = [];
         private var category:int;
@@ -48,6 +50,7 @@ package {
             width = domain.getDefinition("Constants").gridWidth;
             height = domain.getDefinition("Constants").gridHeight;
             locale = language;
+            labels = new WorldLabels(domain, language);
             speak = announce;
             config = settings;
             cursor = pointer;
@@ -101,10 +104,10 @@ package {
             }
             for each (var item:Object in items) {
                 item.distance = Math.abs(item.x - px) + Math.abs(item.y - py);
-                // Keep one identity for a wide exit but target its closest tile.
-                if (exits[item.id]) {
+                // Keep one identity for a wide exit or block but target its closest tile.
+                if (footprints[item.id]) {
                     item.distance = int.MAX_VALUE;
-                    for each (var tile:Object in exits[item.id]) {
+                    for each (var tile:Object in footprints[item.id]) {
                         var distance:int = Math.abs(tile.x - px) + Math.abs(tile.y - py);
                         if (distance >= item.distance) continue;
                         item.distance = distance;
@@ -132,7 +135,8 @@ package {
 
         private function currentName():String {
             var coords:Array = maps.minimapCoords;
-            return nameAt(coords[0], coords[1]) || locale.mapName(mapData.area);
+            var name:String = nameAt(coords[0], coords[1]) || locale.mapName(mapData.area);
+            return labels.resolve(WorldLabels.mapKey(mapData.mapNo), name);
         }
 
         private function exitName(edge:String):String {
@@ -159,9 +163,15 @@ package {
             return identities[ref];
         }
 
-        private function add(group:int, id:String, x:int, y:int, name:String, usable:Boolean,
-                             edge:String = "", generic:Boolean = true):void {
-            items.push({id:id, x:x, y:y, name:name, usable:usable, edge:edge, group:group, generic:generic});
+        private function add(group:int, ref:Object, x:int, y:int, name:String, usable:Boolean,
+                             value:int = 0, generic:Boolean = true, edge:String = ""):void {
+            var tile:int = y * width + x;
+            var id:String = ref ? identity(ref, tile) : (edge ? "edge" + tile : "tile" + value + "#" + tile);
+            var key:String = WorldLabels.keyAt(mapData.mapNo, x, y, ref);
+            name = labels.describe(value, labels.resolve(key, name));
+            // Keep unnumbered cursor labels even when the scanner filters this category.
+            if (value) cursorNames[tile] = name;
+            items.push({id:id, labelKey:key, x:x, y:y, name:name, usable:usable, edge:edge, group:group, generic:generic});
         }
 
         private static function compareIds(a:Object, b:Object):Number {
@@ -184,8 +194,8 @@ package {
                     if (!groups[key]) groups[key] = [];
                     groups[key].push(item);
                 }
-                // Every tile of a wide exit shares its final numbered name.
-                for each (var point:Object in (exits[item.id] || [item])) {
+                // Every tile of a wide exit or block shares its final numbered name.
+                for each (var point:Object in (footprints[item.id] || [item])) {
                     var pos:int = point.y * width + point.x;
                     if (item.group == 4) exitTargets[pos] = item;
                     if (item.usable && !item.edge) targets[pos] = item;
@@ -209,7 +219,6 @@ package {
         // An edge direction selects a single destination on a given map.
         // Doors use the game's destination map and landing coordinates.
         private function mergeExits():void {
-            exits = {};
             var tiles:Object = {};
             for each (var item:Object in items) {
                 if (item.edge) item.route = item.edge;
@@ -242,7 +251,7 @@ package {
                 if (run.length > 1) {
                     // The representative moves as the player moves. Keep the original tile.
                     run[0] = {x:item.x, y:item.y};
-                    exits[item.id] = run;
+                    footprints[item.id] = run;
                 }
                 delete item.route;
                 merged.push(item);
@@ -251,11 +260,14 @@ package {
         }
 
         private function rebuild():void {
+            footprints = {};
+            cursorNames = {};
+            var covered:Object = {};
             items = [];
             objectCount = objects.length;
             tracked.length = 0;
             var refs:Object = {};
-            var signs:Object = {};
+            var types:Object = {};
             for each (var entry:Object in objects) {
                 if (entry.type == maps.SCENE) continue;
                 var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
@@ -263,14 +275,27 @@ package {
                 if (entry.type == maps.CHEST && ref.state == -1) {
                     var cx:int = ref.x / 50;
                     var cy:int = (ref.y - 15) / 40;
-                    if (!maps.outOfGrid(cx, cy)) add(1, identity(ref, cy * width + cx), cx, cy, locale.text("hiddenChest"), false);
+                    if (!maps.outOfGrid(cx, cy)) add(1, ref, cx, cy, locale.text("hiddenChest"), false);
                     continue;
                 }
                 if (ref.X == null || ref.Y == null || maps.outOfGrid(ref.X, ref.Y)) continue;
                 var tile:int = ref.Y * width + ref.X;
                 refs[tile] = ref;
-                if (entry.type == maps.SIGN2 && (entry.data == "mattConsole" || entry.data == "mattPC"))
-                    signs[tile] = locale.text(entry.data);
+                types[tile] = entry.type;
+                // The game's shape is a mask anchored at the block's origin.
+                if (entry.type == maps.PUSH_BLOCK && ref.shape && cells[tile] == 8) {
+                    var parts:Array = [];
+                    for (var dy:int = 0; dy < ref.shape.length; dy++) {
+                        for (var dx:int = 0; dx < ref.shape[dy].length; dx++) {
+                            if (!ref.shape[dy][dx]) continue;
+                            var pos:int = tile + dy * width + dx;
+                            if (cells[pos] != 8) continue;
+                            if (pos != tile) covered[pos] = true;
+                            parts.push({x:ref.X + dx, y:ref.Y + dy});
+                        }
+                    }
+                    if (parts.length > 1) footprints[identity(ref, tile)] = parts;
+                }
                 if (entry.type == maps.NPCMC || entry.type == maps.FOE || entry.type == maps.ANIMAL)
                     tracked.push({ref:ref, x:ref.X, y:ref.Y});
             }
@@ -279,9 +304,10 @@ package {
                 if (!maps.foeJumps[n]) continue;
                 ref = map.getChildByName("foe" + n);
                 if (ref && ref.i && !maps.outOfGrid(ref.X, ref.Y) && cells[ref.Y * width + ref.X] != 33)
-                    add(3, identity(ref, ref.Y * width + ref.X), ref.X, ref.Y, locale.text("tile.foe"), false);
+                    add(3, ref, ref.X, ref.Y, locale.text("tile.foe"), false);
             }
             for (var i:int = 0; i < cells.length; i++) {
+                if (covered[i]) continue;
                 var value:int = cells[i];
                 var group:int = GROUP[value];
                 var x:int = i % width;
@@ -289,18 +315,24 @@ package {
                 if (group) {
                     ref = refs[i];
                     if (value == 5 && ref && ref.state != 0) continue;
-                    var name:String = signs[i] || cursor.label(value, x, y);
-                    if (value == 5 && ref && ref.secret) name = locale.text("secretChest");
-                    var id:String = ref ? identity(ref, i) : "tile" + value + "#" + i;
+                    var name:String = labels.tileName(value, ref, types[i]);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
-                    add(group, id, x, y, name, value != 4 && value != 42, "", !named);
+                    add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
                 } else if (x == 0 || y == 0 || x == width-1 || y == height-1) {
                     var edge:String = x == 0 ? "left" : x == width-1 ? "right" : y == 0 ? "up" : "down";
-                    if (map.isEdge(x, y, edge)) add(4, "edge" + i, x, y, exitName(edge), true, edge);
+                    if (map.isEdge(x, y, edge)) add(4, null, x, y, exitName(edge), true, 0, true, edge);
                 }
             }
             mergeExits();
             numberItems();
+        }
+
+        public function cursorLabel(value:int, x:int, y:int, skipGround:Boolean):String {
+            var tile:int = y * width + x;
+            if (value == 8 && targets[tile]) return targets[tile].name;
+            if (cursorNames[tile]) return cursorNames[tile];
+            var key:String = WorldLabels.keyAt(mapData.mapNo, x, y);
+            return labels.resolve(key, labels.tileName(value, null, "", skipGround));
         }
 
         public function exitAt(tile:int):Object {
@@ -318,7 +350,7 @@ package {
         public function dispose():void {
             map = objects = null;
             identities = null;
-            exits = null;
+            footprints = null;
             tracked.length = 0;
         }
 
@@ -378,7 +410,7 @@ package {
                 var interact:Boolean = action == "scanner.interact";
                 if (interact && !target.usable) speak(locale.format("cantInteract", target.name), true);
                 else cursor.travel(target.x, target.y, interact, mapPlayer.watered ? "" : target.name,
-                                   true, interact ? target.edge : "", exits[target.id]);
+                                   true, interact ? target.edge : "", footprints[target.id]);
                 return;
             }
             var previous:Boolean = action == "scanner.previous" || entry.previous;

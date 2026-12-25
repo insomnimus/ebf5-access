@@ -26,6 +26,8 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.
 
+Use the scanner item's `labelKey` for world label overrides in `mod/WorldLabels.as`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Built-in values are localization keys and may include `{0}` for the default name. Optional in-memory overrides take literal text and win over built-ins. Interaction requirements are added after resolving the name.
+
 The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–2 for open tiles, 1–3 for occupied tiles).
 
 The `state` fields `footsteps` and `wallBumps` count successful sound starts since the last mod reload. With sound enabled, expect one footstep per player tile moved or one bump for each blocked WASD step. Shift+Arrow cursor steps bump at map boundaries and when entering walls (1, 14, 68, 69). Movement inputs while busy produce no bump. `state.wallGains` reports the last bump's left and right channel gains. `state.cues` counts successful menu open, close, selection and dialogue begin and end sound starts since reload.
