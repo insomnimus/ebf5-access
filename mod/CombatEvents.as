@@ -9,6 +9,7 @@ package {
         private var game:Object;
         private var skills:Object;
         private var spells:Object;
+        private var damageNumber:Object;
         private var details:CombatDetails;
         private var locale:Localization;
         private var speak:Function;
@@ -33,6 +34,7 @@ package {
             game = domain.getDefinition("Game");
             skills = domain.getDefinition("Skills");
             spells = domain.getDefinition("Spells");
+            damageNumber = domain.getDefinition("DamageNumber");
             globals = domain.getDefinition("Global");
             strings = domain.getDefinition("text.SetStrings");
             details = reader;
@@ -275,6 +277,11 @@ package {
                     }
                     return;
                 case "display":
+                    // Foes.scan emits SCAN once per newly recorded type, before the bars refresh.
+                    if (row.style == damageNumber.SCAN) {
+                        if (!details.revealedName(unit)) result(unit).scanned = true;
+                        return;
+                    }
                     // Status and buff displays also call displayDamage. Handle them only once.
                     if ([1,2,4,7,8,9].indexOf(row.style) < 0) return;
                     item = result(unit);
@@ -331,6 +338,10 @@ package {
             }
             var lines:Array = [];
             for each (var item:Object in results) {
+                if (item.scanned) {
+                    var revealed:String = details.revealedName(item.unit);
+                    if (revealed) lines.push(locale.format("combat.scanned", revealed));
+                }
                 var parts:Array = [];
                 if (item.hits) parts.push(locale.format("combat.damage", String(item.damage)));
                 if (item.hits > 1) parts.push(locale.format("combat.hits", String(item.hits)));

@@ -6,9 +6,13 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Unknown Enemy #{0}", "combat.scanned":"Scanned {0}",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Available", "combat.unavailable":"Unavailable",
                 "combat.log":"Open combat log", "combat.logEmpty":"Combat log is empty",
+                "combat.enemyHP":"Enemy {0} HP", "combat.partyHP":"Party member {0} HP and Limit",
+                "combat.enemyConditions":"Enemy {0} conditions", "combat.partyConditions":"Party member {0} conditions",
+                "combat.noConditions":"No conditions",
                 "combat.joins":"{0} joins the battle",
                 "combat.attacks":"{0} attacks", "combat.damage":"{0} damage", "combat.healed":"{0} HP restored",
                 "combat.hits":"{0} hits", "combat.miss":"Miss", "combat.critical":"Critical hit",
@@ -128,9 +132,13 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Enemigo desconocido #{0}", "combat.scanned":"Se ha escaneado a {0}",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"No disponible",
                 "combat.log":"Abrir el registro de combate", "combat.logEmpty":"El registro de combate está vacío",
+                "combat.enemyHP":"PS del enemigo {0}", "combat.partyHP":"PS y límite del aliado {0}",
+                "combat.enemyConditions":"Estados del enemigo {0}", "combat.partyConditions":"Estados del aliado {0}",
+                "combat.noConditions":"Sin estados",
                 "combat.joins":"{0} se une al combate",
                 "combat.attacks":"{0} ataca", "combat.damage":"{0} de daño", "combat.healed":"{0} PS recuperados",
                 "combat.hits":"{0} golpes", "combat.miss":"Fallo", "combat.critical":"Golpe crítico",
@@ -257,9 +265,13 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Inimigo desconhecido #{0}", "combat.scanned":"{0} foi analisado",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Disponível", "combat.unavailable":"Indisponível",
                 "combat.log":"Abrir registro de batalha", "combat.logEmpty":"O registro de batalha está vazio",
+                "combat.enemyHP":"PV do inimigo {0}", "combat.partyHP":"PV e limite do aliado {0}",
+                "combat.enemyConditions":"Condições do inimigo {0}", "combat.partyConditions":"Condições do aliado {0}",
+                "combat.noConditions":"Sem condições",
                 "combat.joins":"{0} entra na batalha",
                 "combat.attacks":"{0} ataca", "combat.damage":"{0} de dano", "combat.healed":"{0} PV recuperados",
                 "combat.hits":"{0} golpes", "combat.miss":"Errou", "combat.critical":"Golpe crítico",
@@ -386,9 +398,13 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Ennemi inconnu n°{0}", "combat.scanned":"Analyse de {0} terminée",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"Indisponible",
                 "combat.log":"Ouvrir le journal de combat", "combat.logEmpty":"Le journal de combat est vide",
+                "combat.enemyHP":"PV de l’ennemi {0}", "combat.partyHP":"PV et limite de l’allié {0}",
+                "combat.enemyConditions":"États de l’ennemi {0}", "combat.partyConditions":"États de l’allié {0}",
+                "combat.noConditions":"Aucun état",
                 "combat.joins":"{0} rejoint le combat",
                 "combat.attacks":"{0} attaque", "combat.damage":"{0} dégâts", "combat.healed":"{0} PV récupérés",
                 "combat.hits":"{0} coups", "combat.miss":"Raté", "combat.critical":"Coup critique",
@@ -515,9 +531,13 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Unbekannter Gegner Nr. {0}", "combat.scanned":"{0} gescannt",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
                 "combat.log":"Kampfprotokoll öffnen", "combat.logEmpty":"Das Kampfprotokoll ist leer",
+                "combat.enemyHP":"LP von Gegner {0}", "combat.partyHP":"LP und Limit von Gruppenmitglied {0}",
+                "combat.enemyConditions":"Zustände von Gegner {0}", "combat.partyConditions":"Zustände von Gruppenmitglied {0}",
+                "combat.noConditions":"Keine Zustände",
                 "combat.joins":"{0} greift in den Kampf ein",
                 "combat.attacks":"{0} greift an", "combat.damage":"{0} Schaden", "combat.healed":"{0} LP geheilt",
                 "combat.hits":"{0} Treffer", "combat.miss":"Verfehlt", "combat.critical":"Kritischer Treffer",
@@ -643,9 +663,13 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Nieznany wróg nr {0}", "combat.scanned":"Zeskanowano {0}",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
                 "combat.log":"Otwórz dziennik walki", "combat.logEmpty":"Dziennik walki jest pusty",
+                "combat.enemyHP":"PŻ wroga {0}", "combat.partyHP":"PŻ i limit sojusznika {0}",
+                "combat.enemyConditions":"Efekty wroga {0}", "combat.partyConditions":"Efekty sojusznika {0}",
+                "combat.noConditions":"Brak efektów",
                 "combat.joins":"{0} dołącza do walki",
                 "combat.attacks":"{0} atakuje", "combat.damage":"Obrażenia: {0}", "combat.healed":"Odzyskane PŻ: {0}",
                 "combat.hits":"Liczba trafień: {0}", "combat.miss":"Pudło", "combat.critical":"Trafienie krytyczne",
@@ -771,9 +795,13 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Неизвестный враг №{0}", "combat.scanned":"Сканирование завершено: {0}",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Доступно", "combat.unavailable":"Недоступно",
                 "combat.log":"Открыть журнал боя", "combat.logEmpty":"Журнал боя пуст",
+                "combat.enemyHP":"ОЗ врага {0}", "combat.partyHP":"ОЗ и лимит союзника {0}",
+                "combat.enemyConditions":"Эффекты врага {0}", "combat.partyConditions":"Эффекты союзника {0}",
+                "combat.noConditions":"Нет эффектов",
                 "combat.joins":"{0} вступает в бой",
                 "combat.attacks":"{0} атакует", "combat.damage":"Урон: {0}", "combat.healed":"Восстановлено здоровья: {0}",
                 "combat.hits":"Ударов: {0}", "combat.miss":"Промах", "combat.critical":"Критический удар",
@@ -899,9 +927,13 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.enemyId":"未知敌人#{0}", "combat.scanned":"已扫描{0}",
+                "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"不可用",
                 "combat.log":"打开战斗记录", "combat.logEmpty":"暂无战斗记录",
+                "combat.enemyHP":"敌人{0}的生命值", "combat.partyHP":"队员{0}的生命值和极限槽",
+                "combat.enemyConditions":"敌人{0}的状态", "combat.partyConditions":"队员{0}的状态",
+                "combat.noConditions":"无状态效果",
                 "combat.joins":"{0}加入战斗",
                 "combat.attacks":"{0}发动攻击", "combat.damage":"造成{0}点伤害", "combat.healed":"恢复{0}点生命值",
                 "combat.hits":"命中{0}次", "combat.miss":"未命中", "combat.critical":"暴击",
@@ -1008,9 +1040,13 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.enemyId":"未知敵人#{0}", "combat.scanned":"已掃描{0}",
+                "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"無法使用",
                 "combat.log":"開啟戰鬥紀錄", "combat.logEmpty":"目前沒有戰鬥紀錄",
+                "combat.enemyHP":"敵人{0}的生命值", "combat.partyHP":"隊員{0}的生命值和極限槽",
+                "combat.enemyConditions":"敵人{0}的狀態", "combat.partyConditions":"隊員{0}的狀態",
+                "combat.noConditions":"無狀態效果",
                 "combat.joins":"{0}加入戰鬥",
                 "combat.attacks":"{0}發動攻擊", "combat.damage":"造成{0}點傷害", "combat.healed":"恢復{0}點生命值",
                 "combat.hits":"命中{0}次", "combat.miss":"未命中", "combat.critical":"暴擊",
@@ -1117,9 +1153,13 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"Kẻ địch chưa biết #{0}", "combat.scanned":"Đã quét {0}",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
                 "combat.log":"Mở nhật ký chiến đấu", "combat.logEmpty":"Nhật ký chiến đấu trống",
+                "combat.enemyHP":"HP của địch {0}", "combat.partyHP":"HP và thanh giới hạn của đồng đội {0}",
+                "combat.enemyConditions":"Trạng thái của địch {0}", "combat.partyConditions":"Trạng thái của đồng đội {0}",
+                "combat.noConditions":"Không có hiệu ứng",
                 "combat.joins":"{0} tham chiến",
                 "combat.attacks":"{0} tấn công", "combat.damage":"{0} sát thương", "combat.healed":"Hồi {0} HP",
                 "combat.hits":"Trúng {0} lần", "combat.miss":"Trượt", "combat.critical":"Chí mạng",
@@ -1241,9 +1281,13 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}: {1}",
+                "combat.enemyId":"알 수 없는 적 #{0}", "combat.scanned":"{0} 스캔 완료",
+                "combat.condition":"{0}: {1}",
                 "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
                 "combat.log":"전투 기록 열기", "combat.logEmpty":"전투 기록이 없습니다",
+                "combat.enemyHP":"적 {0}의 HP", "combat.partyHP":"아군 {0}의 HP와 리미트",
+                "combat.enemyConditions":"적 {0}의 상태", "combat.partyConditions":"아군 {0}의 상태",
+                "combat.noConditions":"상태 효과 없음",
                 "combat.joins":"{0} 전투 참가",
                 "combat.attacks":"{0}의 공격", "combat.damage":"피해 {0}", "combat.healed":"HP {0} 회복",
                 "combat.hits":"{0}회 명중", "combat.miss":"빗나감", "combat.critical":"치명타",
@@ -1353,9 +1397,13 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
-                "combat.enemyId":"{0} (#{1})", "combat.condition":"{0}：{1}",
+                "combat.enemyId":"未知の敵 #{0}", "combat.scanned":"{0}をスキャンしました",
+                "combat.condition":"{0}：{1}",
                 "combat.available":"使用可能", "combat.unavailable":"使用不可",
                 "combat.log":"戦闘ログを開く", "combat.logEmpty":"戦闘ログは空です",
+                "combat.enemyHP":"敵{0}のHP", "combat.partyHP":"味方{0}のHPとリミット",
+                "combat.enemyConditions":"敵{0}の状態", "combat.partyConditions":"味方{0}の状態",
+                "combat.noConditions":"状態変化なし",
                 "combat.joins":"{0}が戦闘に参加",
                 "combat.attacks":"{0}の攻撃", "combat.damage":"{0}ダメージ", "combat.healed":"HPが{0}回復",
                 "combat.hits":"{0}回ヒット", "combat.miss":"ミス", "combat.critical":"クリティカル",
@@ -1517,6 +1565,8 @@ package {
         }
 
         public function text(key:String):String {
+            var read:Object = KeyBindings.readById[key];
+            if (read) return format(read.label, String(read.number));
             if (key == "combat.left") return text("ui.up");
             if (key == "combat.right") return text("ui.down");
             if (key.indexOf("combat.search") == 0) return text(key.substr(7));

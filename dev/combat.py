@@ -28,6 +28,19 @@ class CombatTest(unittest.TestCase):
         self.assertEqual(len(middle["items"]), 3)
         self.assertIn("Matt,", self.focused(self.action("first"))["label"])
         start = request("speech", since=0)["next"]
+        for modifiers in ({}, {"shift": True}, {"alt": True}, {"alt": True, "shift": True}):
+            view = self.key(49, **modifiers)
+            self.assertEqual(self.focused(view)["id"], "player.1")
+        lines = request("speech", since=start)["lines"]
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(all(line["interrupt"] for line in lines))
+        name, hp, _ = middle["items"][1]["label"].rsplit(", ", 2)
+        self.assertEqual(lines[0]["text"], f"{name} {hp} HP")
+        self.assertRegex(lines[1]["text"], r"^Matt \d+/\d+ HP, LIMIT \d+%$")
+        for line, unit in zip(lines[2:], (name, "Matt")):
+            self.assertTrue(line["text"].startswith(unit + ", "))
+            self.assertNotIn(": ", line["text"])
+        start = request("speech", since=0)["next"]
         for action in ("up", "up", "down", "down"):
             request("input", action="buffer." + action)
         lines = request("speech", since=start)["lines"]
@@ -45,8 +58,8 @@ class CombatTest(unittest.TestCase):
         self.assertEqual(lines[0]["text"], enemy)
         self.assertTrue(lines[1]["text"].startswith("HP "))
         self.assertEqual(lines[2]["text"], "Stats")
-        if enemy.startswith("Enemy"):
-            self.assertRegex(enemy, r"^Enemy \(#\d+\),")
+        if enemy.startswith("Unknown Enemy"):
+            self.assertRegex(enemy, r"^Unknown Enemy #\d+,")
             self.assertEqual(lines[3]["text"], "Unavailable")
         else:
             self.assertTrue(lines[3]["text"].startswith("Level "))

@@ -93,7 +93,7 @@ package {
 
         public function actions():Array {
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
-            var result:Array = ["mod.open","combat.log"];
+            var result:Array = ["mod.open","combat.log"].concat(KeyBindings.combatReads);
             if (aiming) return result.concat("combat.left","combat.right","combat.back","combat.activate");
             result.push("combat.up","combat.down","combat.first","combat.last");
             if (!picker) result.push("combat.left","combat.right");
@@ -114,11 +114,16 @@ package {
             objects.push(object);
         }
 
-        private function unitRow(unit:Object, mark:Object = null, scope:String = ""):void {
-            var group:Array = unit.isPlayer ? battle.players : battle.foes;
+        private function roster(group:Array):Array {
             var members:Array = [];
             for each (var member:Object in group)
                 if (member && (member.isPlayer || !member.dead)) members.push(member);
+            return members;
+        }
+
+        private function unitRow(unit:Object, mark:Object = null, scope:String = ""):void {
+            var group:Array = unit.isPlayer ? battle.players : battle.foes;
+            var members:Array = roster(group);
             var position:int = members.indexOf(unit);
             var label:String = details.name(unit) + ", " + details.hp(unit);
             if (position >= 0) label += ", " + locale.position(position, members.length);
@@ -294,6 +299,13 @@ package {
         }
 
         public function input(action:String, destination:int = -1):void {
+            var read:Object = KeyBindings.readById[action];
+            if (read) {
+                var units:Array = read.party ? battle.players.concat(battle.standbyPlayers) : roster(battle.foes);
+                var unit:Object = units[read.number - 1];
+                speak(unit ? details.summary(unit, read.conditions) : locale.text("combat.unavailable"), true);
+                return;
+            }
             if (action == "combat.log") {
                 buffers.clear();
                 sounds.play("menuOpen");

@@ -11,7 +11,7 @@ package {
         private var equip:Object;
 
         // StatusIcon indexes STATUS_INFO in a different order from Status.LIST.
-        private static const STATUS_ORDER:Array = [
+        internal static const STATUS_ORDER:Array = [
             "defend","charge","regenerate","autorevive","bless","berserk","morale","brave",
             "doom","stagger","poison","virus","burn","scorched","chill","freeze","wet","dry",
             "light","heavy","shrouded","curse","weak","tired","stun","syphon","dispel","haste",

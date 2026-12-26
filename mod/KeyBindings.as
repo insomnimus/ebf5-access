@@ -7,6 +7,8 @@ package {
         public static const OPEN_KEY:String = "Alt+121"; // Alt+F10
 
         // Registration order defines the menu order. IDs are stable config keys.
+        public static const combatReads:Array = [];
+        public static const readById:Object = {};
         public static const actions:Array = [
             {id:"buffer.previous", mode:"global", key:"Ctrl+37"},
             {id:"buffer.next", mode:"global", key:"Ctrl+39"},
@@ -22,8 +24,8 @@ package {
             {id:"ui.left", mode:"menus", group:"sliders", key:"37"},
             {id:"ui.fineRight", mode:"menus", group:"sliders", key:"Shift+39"},
             {id:"ui.fineLeft", mode:"menus", group:"sliders", key:"Shift+37"},
-            {id:"tab.next", mode:"menus", group:"tabs", key:"Ctrl+9"},
-            {id:"tab.previous", mode:"menus", group:"tabs", key:"Ctrl+Shift+9"},
+            {id:"tab.next", mode:"menus", group:"tabs", key:"9"},
+            {id:"tab.previous", mode:"menus", group:"tabs", key:"Shift+9"},
             {id:"tab.1", mode:"menus", group:"tabs", key:"Ctrl+49"},
             {id:"tab.2", mode:"menus", group:"tabs", key:"Ctrl+50"},
             {id:"tab.3", mode:"menus", group:"tabs", key:"Ctrl+51"},
@@ -47,6 +49,10 @@ package {
             {id:"combat.activate", mode:"combat", key:"13"},
             {id:"combat.back", mode:"combat", key:"27"},
             {id:"combat.log", mode:"combat", key:"76"},
+        ].concat(readKeys("enemyHP", "", false, false),
+                 readKeys("partyHP", "Shift+", true, false),
+                 readKeys("enemyConditions", "Alt+", false, true),
+                 readKeys("partyConditions", "Alt+Shift+", true, true), [
             {id:"combat.search.start", mode:"combat", group:"combat.search", key:"Ctrl+70"},
             {id:"combat.search.finish", mode:"combat", group:"combat.search", searchOnly:true, key:"13"},
             {id:"combat.search.cancel", mode:"combat", group:"combat.search", searchOnly:true, key:"27"},
@@ -113,7 +119,7 @@ package {
              menu:"minimap", open:"openMapMenu", label:"hud7"},
             {id:"overworld.info", mode:"overworld", group:"pages", key:"Ctrl+78",
              menu:"goals", open:"openGoalsMenu", label:"hud8"},
-            {id:"overworld.options", mode:"overworld", group:"pages", key:"8",
+            {id:"overworld.options", mode:"overworld", group:"pages", key:"27",
              menu:"options", open:"openOptionsMenu", label:"hud9"},
             {id:"overworld.save", mode:"overworld", group:"pages", key:"Ctrl+86",
              menu:"save", open:"openSaveMenu", label:"hud10"},
@@ -124,7 +130,18 @@ package {
             {id:"overworld.mapName", mode:"overworld", key:"90"},
             {id:"overworld.stop", mode:"overworld", key:"71"},
             {id:"overworld.interact", mode:"overworld", key:"32", gameKey:13}
-        ];
+        ]);
+
+        private static function readKeys(kind:String, prefix:String, party:Boolean, conditions:Boolean):Array {
+            var list:Array = [];
+            for (var n:int = 1; n <= 5; n++) {
+                var id:String = "combat." + kind + "." + n;
+                combatReads.push(id);
+                readById[id] = {label:"combat." + kind, number:n, party:party, conditions:conditions};
+                list.push({id:id, mode:"combat", key:prefix + (48 + n)});
+            }
+            return list;
+        }
 
         private var config:ModConfig;
         private var keys:Object;

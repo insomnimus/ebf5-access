@@ -36,16 +36,21 @@ package {
             buffers.add(strings.getMenusFile().weather, [current.desc]);
         }
 
-        public function name(unit:Object):String {
-            if (unit.isPlayer) return strings.getPlayerName(unit.playerNo - 1);
+        public function revealedName(unit:Object):String {
             var slot:int = battle.foes.indexOf(unit);
             var label:String = slot >= 0 && battle.menu && battle.menu.foeBars ?
                 battle.menu.foeBars["nameBox" + slot].text : "";
-            if (label && label != strings.getMenusFile().unknown) return label;
+            return label == strings.getMenusFile().unknown ? "" : label;
+        }
+
+        public function name(unit:Object):String {
+            if (unit.isPlayer) return strings.getPlayerName(unit.playerNo - 1);
+            var label:String = revealedName(unit);
+            if (label) return label;
             var type:String = getQualifiedClassName(unit);
             for (var i:int = 0; i < foes.FOES.length; i++) {
                 if (getQualifiedClassName(foes.FOES[i]) == type)
-                    return locale.format("combat.enemyId", locale.text("tile.foe"), String(i));
+                    return locale.format("combat.enemyId", String(i));
             }
             return locale.text("tile.foe");
         }
@@ -71,17 +76,47 @@ package {
             return false;
         }
 
+        public function summary(unit:Object, conditions:Boolean):String {
+            var menu:Object = strings.getMenusFile();
+            var hidden:Boolean = Boolean(unit.status[status.SHROUD]) || weather.isGlitchy();
+            var backup:Boolean = unit.isPlayer && battle.standbyPlayers.indexOf(unit) >= 0;
+            var label:String = name(unit);
+            if (!conditions) {
+                var health:String = backup ? (hidden ? menu.unknown : unit.realHP + "/" + unit.maxHP) : hp(unit);
+                label += " " + health + " " + menu.HP;
+                if (unit.isPlayer && !hidden) label += ", " + limit(unit);
+                return label;
+            }
+            var lines:Array = [label];
+            if (!hidden) addModifiers(lines, unit);
+            if (backup) {
+                // Standby members have no StatusDisplay.
+                for each (var key:String in EquipmentDetails.STATUS_ORDER) {
+                    if (hidden && key != status.SHROUD) continue;
+                    if (unit.status[key] > 0) lines.push(effect(key, false) + " " + unit.status[key]);
+                }
+            } else addConditions(lines, unit.statusDisplay, false);
+            if (lines.length == 1) lines.push(locale.text(hidden ? "combat.unavailable" : "combat.noConditions"));
+            return lines.join(", ");
+        }
+
+        private function limit(unit:Object):String {
+            return strings.getMenusFile().limit + " " + (unit.getLimitPercent() - 1) + "%";
+        }
+
+        private function addModifiers(lines:Array, unit:Object):void {
+            for each (var stat:String in stats.STATS) {
+                var delta:int = unit.buffs[stat] - 100;
+                if (delta) lines.push(effect(stat, true) + " " + (delta > 0 ? "+" : "") + delta + "%");
+            }
+        }
+
         public function combatant(unit:Object):void {
             var menu:Object = strings.getMenusFile();
             var lines:Array = [menu.HP + " " + hp(unit)];
             var hidden:Boolean = Boolean(unit.status[status.SHROUD]) || weather.isGlitchy();
-            if (unit.isPlayer && !hidden) lines.push(menu.limit + " " + (unit.getLimitPercent() - 1) + "%");
-            if (!hidden) {
-                for each (var stat:String in stats.STATS) {
-                    var delta:int = unit.buffs[stat] - 100;
-                    if (delta) lines.push(buffers.equipment.statName(stat) + " " + (delta > 0 ? "+" : "") + delta + "%");
-                }
-            }
+            if (unit.isPlayer && !hidden) lines.push(limit(unit));
+            if (!hidden) addModifiers(lines, unit);
             addConditions(lines, unit.statusDisplay);
             // Ctrl+Up starts at the end, then reads Limit, modifiers and conditions.
             buffers.add(locale.text("combat"), lines.reverse());
@@ -92,7 +127,7 @@ package {
             }
             lines = [menu.level + " " + unit.level];
             if (!unit.isPlayer) lines.push(unit.description);
-            for each (stat in (unit.isPlayer ? stats.STATS : stats.STATS_SHORT)) {
+            for each (var stat:String in (unit.isPlayer ? stats.STATS : stats.STATS_SHORT)) {
                 if (stat == "HP") continue;
                 var value:Number = unit.getStat(stat);
                 lines.push(buffers.equipment.statName(stat) + " " + (unit.isPlayer ? Math.floor(value) : Math.round(value)));
@@ -108,7 +143,7 @@ package {
 
         // StatusIcon.data is the localized tooltip. Use the game's fixed tooltip
         // order even when icons are added in different orders by successive hits.
-        private function addConditions(lines:Array, display:Object):void {
+        private function addConditions(lines:Array, display:Object, describe:Boolean = true):void {
             if (!display || !display.visible) return;
             var ordered:Array = [];
             for (var i:int = 0; i < display.numChildren; i++) {
@@ -118,7 +153,7 @@ package {
                 if (position < 0) continue; // Stat modifiers have separate tooltips.
                 var count:String = icon.box ? icon.box.text : "";
                 var label:String = icon.data[0] + (count && count != "0" ? " " + count : "");
-                ordered[position] = icon.data[1] ? locale.format("combat.condition", label, icon.data[1]) : label;
+                ordered[position] = describe && icon.data[1] ? locale.format("combat.condition", label, icon.data[1]) : label;
             }
             for (i = 0; i < ordered.length; i++) if (ordered[i]) lines.push(ordered[i]);
         }

@@ -452,7 +452,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         initial = wait("overworld")
         start = request("state")
         cursor = request("speech")["next"]
-        self.assertEqual(request("key", code=8)["leaked"], [])
+        self.assertEqual(request("key", code=27)["leaked"], [])
         view = wait(self.options_screen)
         line, = request("speech", since=cursor)["lines"]
         self.assertEqual(view["focused"], 0)
@@ -468,7 +468,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         request("key", code=35)
         request("key", code=13)
         self.assertEqual(request("gui"), initial)
-        request("key", code=8)
+        request("key", code=27)
         self.assertEqual(wait(self.options_screen)["focused"], 0)
         request("key", code=27)
         self.assertEqual(request("gui"), initial)
@@ -494,7 +494,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         for code, shift, tab in [(9, True, 4), (9, False, 1), (50, False, 2), (51, False, 3),
                                  (52, False, 4), (49, False, 1)]:
             label = ["Food", "Steroids", "Crafting", "Key"][tab - 1]
-            self.assertTrue(key(code, True, shift).startswith(f"{label}, tab {tab} of 4"))
+            self.assertTrue(key(code, ctrl=code != 9, shift=shift).startswith(f"{label}, tab {tab} of 4"))
             view = wait("overworld.items")
             self.assertEqual((view["tab"], view["focused"]), (tab, -1))
             self.assertEqual(key(37, True), "No buffer")
@@ -615,7 +615,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             return request("input", action=action)
 
         def cycle(tab, count, reverse=False):
-            self.assertEqual(request("key", code=9, ctrl=True, shift=reverse)["leaked"], [])
+            self.assertEqual(request("key", code=9, shift=reverse)["leaked"], [])
             view = request("gui")
             self.assertEqual((view["tab"], view["tabCount"]), (tab, count))
             self.assertEqual([a for a in view["actions"] if a.startswith("tab.") and a[-1].isdigit()],
@@ -825,7 +825,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertEqual(details["items"][1]["id"], "max")
                 self.assertNotIn("tab.2", details["actions"])
             else:
-                preview = key(9, ctrl=True)
+                preview = key(9)
                 self.assertEqual(preview["items"][0]["label"], lines[3])
                 self.assertEqual(preview["items"][1]["id"], "upgrade")
                 if lines[1].endswith("Level 1"):

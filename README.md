@@ -56,12 +56,21 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustr
 
 ## Combat
 
+During your turn, use the number row from any lane, move list or target without moving focus.
+
+- **1–5** reads a living enemy’s name and visible HP in middle-lane order.
+- **Shift+1–5** reads a party member’s name, HP and Limit percentage. Slots 4 and 5 are backups.
+- **Alt+1–5** reads an enemy’s stat changes and conditions with counts, without descriptions.
+- **Shift+Alt+1–5** does the same for party members.
+
+Empty slots say “Unavailable”. The game only offers Options and Save outside battle.
+
 Press **L** during your turn to open the read-only combat log from any lane, move list, or target. It records action and result announcements for the current battle, oldest first. Each time you open it, focus starts on the newest entry. Use **Up/Down**, **Home/End**, and **Ctrl+F** to review entries. **Escape** returns to the same combat selection. Rebind **Open combat log** under **Combat**. Navigation and search use your **Menus and menu-like screens** bindings.
 
 Each player turn starts on **Recent** in the bottom lane. **Up** and **Down** change lanes. **Left** and **Right** move within a lane. **Home** and **End** jump to its first and last entries.
 
 - **Top** — Wave, weather and shared SP. Weather has a description buffer.
-- **Middle** — Active party members, then living enemies. Positions count separately on each side. Press **Ctrl+Up** to read the Combat buffer from the bottom, starting with HP, then the party member's Limit gauge, stat changes and conditions with their descriptions. The Stats buffer respects scanning. Unscanned enemies use a type number such as Enemy (#5) and the visible HP number.
+- **Middle** — Active party members, then living enemies. Positions count separately on each side. Press **Ctrl+Up** to read the Combat buffer from the bottom, starting with HP, then the party member's Limit gauge, stat changes and conditions with their descriptions. The Stats buffer respects scanning. Unscanned enemies use a type number such as Unknown Enemy #5 and the visible HP number. Scan Foes announces each newly revealed type once, for example “Scanned Water Slime”.
 - **Bottom** — Recent, Attack, Tactics, Skill, Summon, Equip and Item. Equip and Item are placeholders.
 
 Use **Ctrl+Down** and **Ctrl+Up** to read buffer lines and **Ctrl+Right** and **Ctrl+Left** to change buffers. Line navigation wraps in both directions in all buffers. Press **Ctrl+F** to search the bottom lane or an open move list. Rebind combat controls, including search, under **Alt+F10 → Key Bindings → Combat**.
@@ -136,7 +145,7 @@ In overworld Options, open **Cheats & Challenges** just below Difficulty. The fi
 | Ctrl+R | Forge |
 | Ctrl+M | Map |
 | Ctrl+N | Info |
-| Backspace | Options |
+| Escape | Options |
 | Ctrl+V | Save |
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
@@ -151,7 +160,7 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movemen
 
 ### Items and buffers
 
-**Ctrl+I** opens the Food tab. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle through Food, Steroids, Crafting and Key. **Ctrl+1** through **Ctrl+4** focus a tab directly.
+**Ctrl+I** opens the Food tab. **Tab** and **Shift+Tab** cycle through Food, Steroids, Crafting and Key. **Ctrl+1** through **Ctrl+4** focus a tab directly.
 
 Use Up and Down to move one item at a time in each tab. Food, Steroids and Crafting list only items you have. Key lists owned items first, then one entry for each missing item. Home and End jump to the first and last items. Press Enter on a usable item, choose a target with Up or Down, then press Enter again to use it or Escape to cancel.
 
@@ -161,11 +170,11 @@ Treasure popups use the same buffers as Items and Equips. Browse rewards with **
 
 ### Skills
 
-Press **Ctrl+S**, choose a character and press **Enter**. Switch between Base skills, Extra skills, Limit breaks and Extra limit breaks with **Ctrl+1** through **Ctrl+4** or cycle with **Ctrl+Tab** and **Ctrl+Shift+Tab**. Each tab remembers its focused slot.
+Press **Ctrl+S**, choose a character and press **Enter**. Switch between Base skills, Extra skills, Limit breaks and Extra limit breaks with **Ctrl+1** through **Ctrl+4** or cycle with **Tab** and **Shift+Tab**. Each tab remembers its focused slot.
 
 Use **Up/Down** to move one item at a time. Learned skills come first. Within each group, skills follow the original layout from top to bottom and left to right within each row. **Home** and **End** jump to the first and last slots. **Ctrl+Left/Right** selects the current or next level buffer. Read its lines with **Ctrl+Up/Down**. Unlearned skills preview their starting stats. Limit breaks include the character's limit gauge.
 
-Press **Enter** on a skill to inspect it. Use **Up/Down** to review details and **Ctrl+Tab** to compare levels. The next level shows signed changes in parentheses. Unlearned skills only show the next level. Maxed skills only show the current level. The second row offers Learn or Upgrade when available and announces the AP cost and balance. Press **Enter** on that button to spend AP.
+Press **Enter** on a skill to inspect it. Use **Up/Down** to review details and **Tab** to compare levels. The next level shows signed changes in parentheses. Unlearned skills only show the next level. Maxed skills only show the current level. The second row offers Learn or Upgrade when available and announces the AP cost and balance. Press **Enter** on that button to spend AP.
 
 On either level tab, use **Ctrl+Down** on a status or buff to hear its explanation. For example, Temper grants Brave and increases Attack. Each effect has its own help. Type, element and limit gauge rows also offer help where available.
 
@@ -185,7 +194,7 @@ Press **Enter** on equipment to open Upgrading. Use **Up/Down** to review the cu
 
 On an upgrade stat, resistance or effect, use **Ctrl+Down** and **Ctrl+Up** to read the game’s explanations. Accuracy and Evade share a battle tip about hit chance. Paired resistances list available status descriptions separately. Special effects include related skill or status descriptions when available.
 
-Forge starts with Categories alone. Choosing a different category replaces the equipment list and closes Upgrading. Choosing a different item resets Upgrading to the first line. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle through the currently open tabs and remember your position in each. **Ctrl+1** through **Ctrl+3** jump directly to them. **Escape** closes Forge from any tab.
+Forge starts with Categories alone. Choosing a different category replaces the equipment list and closes Upgrading. Choosing a different item resets Upgrading to the first line. **Tab** and **Shift+Tab** cycle through the currently open tabs and remember your position in each. **Ctrl+1** through **Ctrl+3** jump directly to them. **Escape** closes Forge from any tab.
 
 ### Stats
 
