@@ -236,7 +236,7 @@ package {
         }
 
         private function searchable(view:Object):Boolean {
-            return view.actions.indexOf("ui.first") >= 0;
+            return !view.dragging && view.actions.indexOf("ui.first") >= 0;
         }
 
         private function currentView():Object {

@@ -15,6 +15,7 @@ package {
             {id:"buffer.up", mode:"global", key:"Ctrl+38"},
             {id:"buffer.down", mode:"global", key:"Ctrl+40"},
             {id:"ui.activate", mode:"menus", key:"13"},
+            {id:"ui.drag", mode:"menus", key:"32"},
             {id:"ui.back", mode:"menus", key:"27"},
             {id:"ui.down", mode:"menus", group:"navigation", key:"40"},
             {id:"ui.up", mode:"menus", group:"navigation", key:"38"},

@@ -161,6 +161,22 @@ package {
             return result;
         }
 
+        public function summonLines(skill:Object, title:String):Array {
+            var menu:Object = strings.getMenusFile();
+            var type:String = skill.type == "attack" ? "physical" : skill.type == "magicAttack" ? "magical" : "support";
+            var result:Array = [title, skill.description, menu.type + " " + locale.text(type)];
+            for each (var spell:Object in [skill, skill.alternative]) {
+                if (!spell) continue;
+                var stats:Object = spell.getStats();
+                if (stats.element && stats.element != "none")
+                    result.push(menu.element + " " + strings.getElementString(stats.element) + " " + stats.elementDegree + "%");
+                result.push(menu.target + " " + locale.text("target." + (spell.target == "any ally" ? "one ally" : spell.target)));
+                if (stats.damage) result.push(menu.power + " " + stats.damage);
+                effects(result, stats, null, null);
+            }
+            return result;
+        }
+
         public function addBuffers(buffers:Buffers, skill:Object, player:Object):void {
             var next:Object = preview(skill, player, true);
             buffers.add(locale.text("currentLevel"), lines(preview(skill, player)));

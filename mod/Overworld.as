@@ -20,6 +20,7 @@ package {
         private var inventory:ItemsPage;
         private var stats:StatsPage;
         private var skills:SkillsPage;
+        private var summons:SummonsPage;
         private var equips:EquipsPage;
         private var saves:SavePage;
         private var forge:ForgePage;
@@ -36,6 +37,7 @@ package {
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues, buffers);
             skills = new SkillsPage(domain, language, announce, cues, buffers);
+            summons = new SummonsPage(domain, language, announce, cues, buffers);
             equips = new EquipsPage(domain, language, announce, cues, buffers);
             saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
@@ -68,8 +70,10 @@ package {
             page = hud ? pages[state.mapRoot] : null;
             detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "stats" ? stats : page.menu == "equips" ? equips :
+                     state.mapPath == "summons" ? summons :
                      page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
             skills.update(detail == skills ? state : null, restore);
+            summons.update(detail == summons ? state : null, restore);
             saves.update(detail == saves ? state : null, restore);
             equips.update(detail == equips ? state : null, restore);
             inventory.update(detail == inventory ? state : null, restore);
