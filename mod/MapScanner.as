@@ -29,6 +29,7 @@ package {
         private var area:String;
         private var footprints:Object;
         private var tracked:Array = [];
+        private var pedestals:Array = [];
         private var items:Array = [];
         private var category:int;
         private var available:Array = [];
@@ -80,6 +81,13 @@ package {
             // Actors can exchange tiles without changing either tile type.
             for each (var actor:Object in tracked) {
                 if (actor.ref.X != actor.x || actor.ref.Y != actor.y) {
+                    changed = true;
+                    break;
+                }
+            }
+            // Refilling or emptying a reusable pedestal leaves its grid tile unchanged.
+            for each (var pedestal:Object in pedestals) {
+                if (pedestal.ref.state != pedestal.state) {
                     changed = true;
                     break;
                 }
@@ -314,6 +322,7 @@ package {
             items = [];
             objectCount = objects.length;
             tracked.length = 0;
+            pedestals.length = 0;
             var refs:Object = {};
             var types:Object = {};
             for each (var entry:Object in objects) {
@@ -363,9 +372,11 @@ package {
                 if (group) {
                     ref = refs[i];
                     if (value == 5 && ref && ref.state != 0) continue;
-                    // Pickup-only pedestals become walls when emptied. Puzzle pedestals stay interactive.
-                    if (value == 23 && types[i] == maps.PED && !ref.type) {
-                        if (ref.state == 1) add(1, ref, x, y, ref.item.name, true, value, false);
+                    if (value == 23 && types[i] == maps.PED) {
+                        pedestals.push({ref:ref, state:ref.state});
+                        // Only reusable pedestals remain interactive when empty.
+                        if (ref.state == 1) add(1, ref, x, y, locale.text("tile.pedestal"), true, value);
+                        else if (ref.type) add(group, ref, x, y, locale.text("tile.emptyPedestal"), true, value);
                         continue;
                     }
                     var name:String = group == 3 && types[i] == maps.FOE
@@ -433,6 +444,7 @@ package {
             identities = null;
             footprints = null;
             tracked.length = 0;
+            pedestals.length = 0;
         }
 
         public function inspect():Object {
