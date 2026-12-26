@@ -405,10 +405,13 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 size = len(current["items"])
                 index = size - 1 if reverse else 0
                 self.assertEqual(current["index"], index)
-                self.assertTrue(speech.startswith(f"{title}, {size}, "))
+                self.assertTrue(speech.startswith(current["items"][index]["name"] + ", "))
+                self.assertTrue(speech.endswith(f", {index + 1} of {size}"))
                 for shift in (True, False, False, True):
                     index = (index + (-1 if shift else 1)) % size
-                    self.assertTrue(press(code, shift=shift).endswith(f", {index + 1} of {size}"))
+                    speech = press(code, shift=shift)
+                    self.assertTrue(speech.startswith(current["items"][index]["name"] + ", "))
+                    self.assertTrue(speech.endswith(f", {index + 1} of {size}"))
                     self.assertEqual(request("state")["scanner"]["index"], index)
         for _ in visited:
             if request("state")["scanner"]["category"] == start:

@@ -467,7 +467,7 @@ package {
             update(map);
             if (entry.category) {
                 var requested:int = CATEGORIES.indexOf(entry.category);
-                if (requested != category && !available[requested]) {
+                if (!available[requested]) {
                     speak(locale.text("scan." + entry.category) + ", " + locale.text("noItems"), true);
                     return;
                 }
@@ -487,7 +487,6 @@ package {
                 speak(locale.format("scan.empty", locale.text("scan." + CATEGORIES[category])), true);
                 return;
             }
-            var prefix:String = change ? locale.text("scan." + CATEGORIES[category]) + ", " + items.length + ", " : "";
             if (action == "scanner.walk" || action == "scanner.interact" || action == "cursor.toScanner") {
                 if (index < 0) {
                     speak(locale.text("noSelection"), true);
@@ -509,8 +508,10 @@ package {
             else index = (index + (previous ? -1 : 1) + items.length) % items.length;
             var item:Object = items[index];
             selected = item.id;
-            speak(prefix + item.name + ", " + cursor.bearing(item.x, item.y, true) + ", " +
-                  locale.position(index, items.length), true);
+            var message:String = item.name + ", " + cursor.bearing(item.x, item.y, true);
+            if (change && !entry.category)
+                message = locale.text("scan." + CATEGORIES[category]) + ", " + items.length + ", " + message;
+            speak(message + ", " + locale.position(index, items.length), true);
         }
     }
 }

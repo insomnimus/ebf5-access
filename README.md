@@ -125,7 +125,7 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 
 When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.
 
-When a shortcut switches categories, it selects the first item, or the last with Shift. If the category is empty, you hear “No items” and keep your selection.
+The letter shortcuts announce the item's name, distance, direction and position in the list. When switching categories, they select the first item, or the last with Shift. If the category is empty, you hear its name followed by “No items” and keep your selection.
 
 Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting. If the category becomes empty, Page Down and Page Up announce its name and “empty” until you switch categories. Category cycling then skips it while it remains empty.
 
