@@ -205,7 +205,10 @@ package {
                     return;
                 case "animation":
                     if (!unit) return;
-                    if (row.move == "die" || row.move == "revive") {
+                    // All three capture boxes play evade on the escaping foe.
+                    if (row.move == "evade" && battle.selectedSkill == spells.capture && unit == battle.selectedTarget) {
+                        announce(locale.format("combat.captureFailed", label(unit)));
+                    } else if (row.move == "die" || row.move == "revive") {
                         result(unit).life = locale.text(row.move == "die" ? "combat.defeated" : "combat.revived");
                     } else if (unit == skills.user && /^(attack|special|shoot)/.test(row.move)) {
                         begin(unit);
@@ -246,6 +249,11 @@ package {
                     }
                     return;
                 case "display":
+                    // Capture scans the foe and can clear its bar before the naming prompt.
+                    if (row.style == damageNumber.CAUGHT) {
+                        announce(locale.format("combat.captured", unit.fname || label(unit)));
+                        return;
+                    }
                     // Foes.scan emits SCAN once per newly recorded type, before the bars refresh.
                     if (row.style == damageNumber.SCAN) {
                         if (!details.revealedName(unit)) result(unit).scanned = true;

@@ -7,6 +7,7 @@ package {
         private static const messages:Object = {
             ENGLISH: {
                 "combat.enemyId":"Unknown Enemy #{0}", "combat.scanned":"Scanned {0}",
+                "combat.captured":"Captured {0}", "combat.captureFailed":"Failed to capture {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Available", "combat.unavailable":"Unavailable",
                 "combat.log":"Open combat log", "combat.logEmpty":"Combat log is empty",
@@ -152,6 +153,7 @@ package {
             },
             SPANISH: {
                 "combat.enemyId":"Enemigo desconocido #{0}", "combat.scanned":"Se ha escaneado a {0}",
+                "combat.captured":"Has capturado a {0}", "combat.captureFailed":"No has podido capturar a {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"No disponible",
                 "combat.log":"Abrir el registro de combate", "combat.logEmpty":"El registro de combate está vacío",
@@ -304,6 +306,7 @@ package {
             },
             PORTUGUESE: {
                 "combat.enemyId":"Inimigo desconhecido #{0}", "combat.scanned":"{0} foi analisado",
+                "combat.captured":"Você capturou {0}", "combat.captureFailed":"Não foi possível capturar {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponível", "combat.unavailable":"Indisponível",
                 "combat.log":"Abrir registro de batalha", "combat.logEmpty":"O registro de batalha está vazio",
@@ -456,6 +459,7 @@ package {
             },
             FRENCH: {
                 "combat.enemyId":"Ennemi inconnu n°{0}", "combat.scanned":"Analyse de {0} terminée",
+                "combat.captured":"Vous avez capturé {0}", "combat.captureFailed":"Impossible de capturer {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"Indisponible",
                 "combat.log":"Ouvrir le journal de combat", "combat.logEmpty":"Le journal de combat est vide",
@@ -608,6 +612,7 @@ package {
             },
             GERMAN: {
                 "combat.enemyId":"Unbekannter Gegner Nr. {0}", "combat.scanned":"{0} gescannt",
+                "combat.captured":"{0} gefangen", "combat.captureFailed":"{0} konnte nicht gefangen werden",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
                 "combat.log":"Kampfprotokoll öffnen", "combat.logEmpty":"Das Kampfprotokoll ist leer",
@@ -759,6 +764,7 @@ package {
             },
             POLISH: {
                 "combat.enemyId":"Nieznany wróg nr {0}", "combat.scanned":"Zeskanowano {0}",
+                "combat.captured":"Schwytano {0}", "combat.captureFailed":"Nie udało się schwytać {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
                 "combat.log":"Otwórz dziennik walki", "combat.logEmpty":"Dziennik walki jest pusty",
@@ -910,6 +916,7 @@ package {
             },
             RUSSIAN: {
                 "combat.enemyId":"Неизвестный враг №{0}", "combat.scanned":"Сканирование завершено: {0}",
+                "combat.captured":"Поймано: {0}", "combat.captureFailed":"Не удалось поймать {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Доступно", "combat.unavailable":"Недоступно",
                 "combat.log":"Открыть журнал боя", "combat.logEmpty":"Журнал боя пуст",
@@ -1061,6 +1068,7 @@ package {
             },
             CHIN_SIMP: {
                 "combat.enemyId":"未知敌人#{0}", "combat.scanned":"已扫描{0}",
+                "combat.captured":"已捕获{0}", "combat.captureFailed":"未能捕获{0}",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"不可用",
                 "combat.log":"打开战斗记录", "combat.logEmpty":"暂无战斗记录",
@@ -1193,6 +1201,7 @@ package {
             },
             CHIN_TRAD: {
                 "combat.enemyId":"未知敵人#{0}", "combat.scanned":"已掃描{0}",
+                "combat.captured":"已捕獲{0}", "combat.captureFailed":"未能捕獲{0}",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"無法使用",
                 "combat.log":"開啟戰鬥紀錄", "combat.logEmpty":"目前沒有戰鬥紀錄",
@@ -1325,6 +1334,7 @@ package {
             },
             VIETNAMESE: {
                 "combat.enemyId":"Kẻ địch chưa biết #{0}", "combat.scanned":"Đã quét {0}",
+                "combat.captured":"Đã bắt được {0}", "combat.captureFailed":"Không bắt được {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
                 "combat.log":"Mở nhật ký chiến đấu", "combat.logEmpty":"Nhật ký chiến đấu trống",
@@ -1472,6 +1482,7 @@ package {
             },
             KOREAN: {
                 "combat.enemyId":"알 수 없는 적 #{0}", "combat.scanned":"{0} 스캔 완료",
+                "combat.captured":"{0} 포획 성공", "combat.captureFailed":"{0} 포획 실패",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
                 "combat.log":"전투 기록 열기", "combat.logEmpty":"전투 기록이 없습니다",
@@ -1607,6 +1618,7 @@ package {
             },
             JAPANESE: {
                 "combat.enemyId":"未知の敵 #{0}", "combat.scanned":"{0}をスキャンしました",
+                "combat.captured":"{0}を捕獲しました", "combat.captureFailed":"{0}の捕獲に失敗しました",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"使用可能", "combat.unavailable":"使用不可",
                 "combat.log":"戦闘ログを開く", "combat.logEmpty":"戦闘ログは空です",
