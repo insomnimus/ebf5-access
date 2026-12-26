@@ -81,7 +81,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
 
         request("input", action="cursor.center")
         self.assertEqual(press(89), [f"{x}, {y}"])
-        self.assertEqual(press(82, shift=True), ["At character"])
+        self.assertEqual(press(89, shift=True), ["At character"])
         # Pick an inward diagonal on the 20 by 12 map, even at a corner.
         dx, dy = (1 if x < 10 else -1), (1 if y < 6 else -1)
         horizontal = "east" if dx > 0 else "west"
@@ -97,7 +97,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 if cursor["sounds"] > before["sounds"]:
                     samples[cursor["occupied"]].append(cursor["sample"])
             self.assertEqual(press(89), [f"{x + dx*2}, {y + dy*2}"])
-            self.assertEqual(press(82, shift=True), [f"4 tiles {vertical}{horizontal}"])
+            self.assertEqual(press(89, shift=True), [f"4 tiles {vertical}{horizontal}"])
             for occupied, bank in samples.items():
                 size = 3 if occupied else 2
                 for a, b in zip(bank, bank[1:]):
@@ -286,7 +286,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
 
     def test_scanner(self):
         actions = wait("overworld")["actions"]
-        shortcuts = {"Exits": 69, "Loot": 81, "Enemies": 191, "NPCs": 220, "Signs": 84, "Objects": 79}
+        shortcuts = {"Exits": 69, "Loot": 81, "Enemies": 82, "NPCs": 78, "Signs": 84, "Objects": 79}
         self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 7 + 2 * len(shortcuts))
 
         def press(code, **mods):

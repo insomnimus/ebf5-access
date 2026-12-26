@@ -103,7 +103,7 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Home | Move the cursor to the selected scanner item and hear its name. |
 | C | Return the cursor to your character and hear their name. |
 | Y | Hear column and row, starting at 0, 0 in the top left. |
-| Shift+R | Hear Manhattan distance in tiles and compass direction from your character. |
+| Shift+Y | Hear Manhattan distance in tiles and compass direction from your character. |
 | Ctrl+Shift+F | Toggle whether the cursor follows your character when they move. |
 
 Follow is off by default. Change it in **Alt+F10 → Mod Settings**. The setting persists across sessions.
@@ -117,7 +117,7 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 | Key | Action |
 |---|---|
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
-| E, Q, `/`, `\`, T, O | Find the next exit (E), loot (Q), enemy (`/`), NPC (`\`), sign (T) or object (O). Hold Shift for the previous item. |
+| E, Q, R, N, T, O | Find the next exit (E), loot (Q), enemy (R), NPC (N), sign (T) or object (O). Hold Shift for the previous item. |
 | Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
 | Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
