@@ -74,7 +74,7 @@ package {
                 return;
             }
             var next:int = MenuDriver.move(action, index, rows.length, destination);
-            if (next == index && action != "ui.read") return;
+            if (next == index && !MenuDriver.shouldRead(action, rows.length)) return;
             if (next != index) {
                 sounds.play("selection");
                 index = next;

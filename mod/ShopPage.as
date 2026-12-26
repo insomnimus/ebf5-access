@@ -203,7 +203,7 @@ package {
                 var old:int = index;
                 index = MenuDriver.move(action, index, rows.length, destination);
                 if (old != index) sounds.play("selection");
-                if (old != index || action == "ui.read") focus();
+                if (old != index || MenuDriver.shouldRead(action, rows.length)) focus();
             }
         }
     }

@@ -110,7 +110,7 @@ package {
         public function input(action:String, destination:int):void {
             if (action != "ui.activate" && action != "ui.back") {
                 var next:int = MenuDriver.move(action, index, rows.length, destination);
-                if (next == index && action != "ui.read") return;
+                if (next == index && !MenuDriver.shouldRead(action, rows.length)) return;
                 if (next != index) sounds.play("selection");
                 index = next;
                 if (screen == "overworld.save") selected = index;

@@ -260,7 +260,10 @@ package {
         }
 
         public static function shouldRead(action:String, count:int):Boolean {
-            return action == "ui.read" || (count <= 1 && (action == "ui.up" || action == "ui.down"));
+            if (action == "ui.read") return true;
+            if (action == "ui.up" || action == "ui.down") return count <= 1;
+            return count == 1 && (action == "ui.first" || action == "ui.last" ||
+                                  action == "ui.previous" || action == "ui.next");
         }
 
         public static function move(action:String, index:int, count:int, destination:int = -1):int {

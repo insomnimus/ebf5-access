@@ -225,6 +225,10 @@ package {
                 if (object) details.moveBuffer(object.data);
             } else if (lane == 1) details.combatant(object);
             else if (rows[index].id == "weather") details.weatherBuffer();
+            readRow(prefix);
+        }
+
+        private function readRow(prefix:String = ""):void {
             if (!aiming && lane == 2 && rows[index].id != "empty")
                 MenuDriver.announceItem(locale, speak, rows, index, prefix);
             else speak(prefix + rows[index].label, true);
@@ -322,7 +326,7 @@ package {
                 }
                 var at:int = MenuDriver.move(action, logIndex, logRows.length, destination);
                 if (at != logIndex) sounds.play("selection");
-                else if (action != "ui.read") return;
+                else if (!MenuDriver.shouldRead(action, logRows.length)) return;
                 logIndex = at;
                 readLog();
                 return;
@@ -341,17 +345,20 @@ package {
                 }
                 return;
             }
-            if (aiming && rows.length == 1 && (action == "combat.left" || action == "combat.right")) {
-                speak(rows[index].label, true);
-                return;
-            }
             var up:Boolean = action == "combat.up";
             if (!picker && !aiming && (up || action == "combat.down")) {
                 var nextLane:int = lane + (up ? -1 : 1);
-                if (nextLane < 0 || nextLane > 2) return;
+                if (nextLane < 0 || nextLane > 2) {
+                    if (rows.length == 1) readRow();
+                    return;
+                }
                 lane = nextLane;
                 sounds.play("selection");
                 rebuild(positions[lane]);
+                return;
+            }
+            if (rows.length == 1) {
+                readRow();
                 return;
             }
             var next:int = index;

@@ -117,12 +117,17 @@ package {
             var row:Object = rows[index];
             if (row.tip) {
                 buffers.add(locale.text("details"), [label(row.tip)]);
-                if (announce) MenuDriver.announceItem(locale, speak, rows, index, prefix);
             } else {
                 var item:Object = members[index];
                 buffers.add(locale.text("details"), details.summonLines(item, row.label + ", " + item.SP + "SP"));
-                if (announce) speak(prefix + row.label + ", " + row.value, true);
             }
+            if (announce) readRow(prefix);
+        }
+
+        private function readRow(prefix:String = ""):void {
+            var row:Object = rows[index];
+            if (row.tip) MenuDriver.announceItem(locale, speak, rows, index, prefix);
+            else speak(prefix + row.label + ", " + row.value, true);
         }
 
         public function actions():Array {
@@ -178,7 +183,7 @@ package {
                     indices[picker ? 0 : tab] = to;
                     sounds.play("selection");
                     focus();
-                } else if (action == "ui.read") focus();
+                } else if (MenuDriver.shouldRead(action, rows.length)) readRow();
             }
         }
 
