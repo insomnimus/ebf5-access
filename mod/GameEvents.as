@@ -1,6 +1,7 @@
 package {
     import flash.system.ApplicationDomain;
     import flash.utils.getTimer;
+    import flash.utils.getQualifiedClassName;
 
     public class GameEvents {
         public function GameEvents() {}
@@ -36,6 +37,15 @@ package {
         }
 
         private function receive(kind:String, source:Object, args:Array):void {
+            if (kind == "itemObtained") {
+                var row:Object = {kind:kind, ms:getTimer(), source:args[0], amount:args[1],
+                    type:getQualifiedClassName(source), id:source.SID, name:source.name};
+                append(row);
+                // ShopPage and TreasurePage already announce their own rewards.
+                if (row.source == "steal" || row.source == "drop")
+                    menu.combat.events.obtained(row);
+                return;
+            }
             if (kind == "medalUnlocked") {
                 var medal:Object = args[0];
                 append({kind:kind, ms:getTimer(), id:medal.SID, name:medal.name});

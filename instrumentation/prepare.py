@@ -62,11 +62,16 @@ def prepare(source):
         addition = tag(b"\x01\0\0\0AccessBridge\0" + helper[code:limit])
         libraries = ".tools/ffdec/lib/*"
         subprocess.run(["javac", "-cp", libraries, "-d", tmp, ROOT / "CombatHooks.java"], check=True)
-        [(start, pos, abc, end)] = [b for b in blocks(swf) if b"DamageNumber" in swf[b[2]:b[3]]]
-        path = Path(tmp) / "game.abc"
-        path.write_bytes(swf[abc:end])
-        subprocess.run(["java", "-cp", tmp + ";" + libraries, "CombatHooks", path], check=True)
-        swf[start:end] = addition + tag(swf[pos:abc] + path.read_bytes())
+        # shopMenu lives in a separate ABC. Patch backwards to preserve offsets.
+        targets = []
+        for name, marker in (("game", b"DamageNumber"), ("shop", b"buyItem")):
+            [block] = [b for b in blocks(swf) if marker in swf[b[2]:b[3]]]
+            targets.append((*block, name))
+        for start, pos, abc, end, name in sorted(targets, reverse=True):
+            path = Path(tmp) / (name + ".abc")
+            path.write_bytes(swf[abc:end])
+            subprocess.run(["java", "-cp", tmp + ";" + libraries, "CombatHooks", path, name], check=True)
+            swf[start:end] = (addition if name == "game" else b"") + tag(swf[pos:abc] + path.read_bytes())
         struct.pack_into("<I", swf, 4, len(swf))
         candidate = Path(tmp) / "Game.swf"
         candidate.write_bytes(swf)

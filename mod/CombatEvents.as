@@ -292,6 +292,13 @@ package {
             }
         }
 
+        public function obtained(row:Object):void {
+            idle = false;
+            results.push({reward:locale.format(row.source == "steal" ? "itemStolen" : "itemObtained",
+                                               row.name, String(row.amount))});
+            session.pending = {actor:actor, move:move, results:results};
+        }
+
         public function announce(message:String):void {
             // Only plain data crosses reloads. Preserve the names visible at the time.
             entries.push({id:"event." + entries.length, role:"text", label:message, value:""});
@@ -307,6 +314,10 @@ package {
             }
             var lines:Array = [];
             for each (var item:Object in results) {
+                if (item.reward) {
+                    lines.push(item.reward);
+                    continue;
+                }
                 if (item.scanned) {
                     var revealed:String = details.revealedName(item.unit);
                     if (revealed) lines.push(locale.format("combat.scanned", revealed));

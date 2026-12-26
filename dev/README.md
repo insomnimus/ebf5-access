@@ -14,6 +14,10 @@ The launcher copies the installed runtime and launcher to ignored `.tools/dev`, 
 
 ## Game instrumentation
 
+`itemObtained` records a positive inventory change with `source` (steal, drop, treasure or shop), `type`, `id`, localized `name` and `amount`. The patch observes quantity and ownership writes in the four grant methods, excluding initialization, save loading and forge previews. Shop and treasure menus keep their own announcements. Steals and drops are spoken with the combat results and included in the battle log.
+
+To check Steal Item, take separate speech and event cursors before committing the skill. On success expect one steal event before display style 75, then one matching item announcement with the damage when the action advances. If dialogue opens, advance it before checking speech. A miss should produce neither a steal event nor an item announcement. For treasure, verify that an already-owned equip or spell produces no new event.
+
 `mod/GameEvents.as` owns the bridge listener and routes combat and medal events. The hook in `Medals.unlock` emits `medalUnlocked` after the successful unlock flag write. Compare its `id` and `name` with speech on the next frame. Save loading and repeated unlock attempts should emit nothing.
 
 On start, `instrumentation/prepare.py` checks the installed SWF against the original SHA-256 in RESEARCH.md. It compiles the bridge, uses FFDec to insert calls into the game ABC, then replaces only the development copy. The cache checks the patch sources and output hash. Restart after changing instrumentation. If the original hash changes, review the new methods before updating the fingerprint.

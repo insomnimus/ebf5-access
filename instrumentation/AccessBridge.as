@@ -8,6 +8,11 @@ package {
         // Plain event data only. Never retain a mod instance or its callbacks here.
         public static var session:Object = {};
 
+        public static function granted(item:Object, source:String, field:String, before:int):void {
+            var amount:int = int(item[field]) - before;
+            if (amount > 0) emit("itemObtained", item, source, amount);
+        }
+
         public static function emit(kind:String, receiver:Object, ...args):void {
             if (listener == null) return;
             try {

@@ -65,10 +65,44 @@ public class CombatHooks {
         body.setModified();
     }
 
-    public static void main(String[] args) throws Exception {
-        Path path = Paths.get(args[0]);
-        ABC abc = new ABC(new ABCInputStream(new MemoryInputStream(Files.readAllBytes(path))), null, null);
+    // Inventory has no common add method. Observe only gameplay grants, never
+    // initialization, save restoration or temporary forge preview writes.
+    private static void hookGrants(ABC abc, String owner, String method, String source,
+                                   int quantities, int ownership) {
+        MethodBody body = abc.findBodyByClassAndName(owner, method);
+        if (body == null) throw new IllegalStateException("Missing " + owner + "." + method);
+        List<AVM2Instruction> code = body.getCode().code;
+        int value = body.max_regs++, before = body.max_regs++;
+        for (int i = code.size() - 1; i >= 0; --i) {
+            AVM2Instruction write = code.get(i);
+            if (!write.definition.instructionName.equals("setproperty")) continue;
+            int property = write.operands[0];
+            String field = abc.constants.getString(abc.constants.getMultiname(property).name_index);
+            if ("quantity".equals(field)) quantities--;
+            else if ("owned".equals(field)) ownership--;
+            else continue;
+
+            // End the sequence at the original write. Branches which skip an
+            // already-owned reward must also skip the notification.
+            body.replaceInstruction(i, op(0x4f, abc.constants.getPublicQnameId("granted", true), 4));
+            body.insertAll(i, Arrays.asList(
+                op(0x63, value), op(0x2a), op(0x66, property), op(0x63, before),
+                op(0x2a), op(0x62, value), op(0x61, property), // keep recipient below setproperty
+                op(0x60, abc.constants.getPublicQnameId("AccessBridge", true)), op(0x2b), // swap
+                op(0x2c, abc.constants.getStringId(source, true)),
+                op(0x2c, abc.constants.getStringId(field, true)), op(0x62, before)));
+        }
+        if (quantities != 0 || ownership != 0)
+            throw new IllegalStateException("Unexpected inventory writes in " + owner + "." + method);
+        body.max_stack += 5;
+        body.setModified();
+    }
+
+    private static void hookGame(ABC abc) {
         hookMedalUnlock(abc);
+        hookGrants(abc, "Player1", "stealItem", "steal", 1, 0);
+        hookGrants(abc, "Battle", "addDrops", "drop", 1, 0);
+        hookGrants(abc, "MapMenu", "showTreasure", "treasure", 2, 2);
         hook(abc, "Battle", "runBattle", 0, "advance");
         hook(abc, "Battle", "nextWave", 0, "wave");
         hook(abc, "Battle", "winBattle", 0, "victory");
@@ -88,6 +122,13 @@ public class CombatHooks {
         hook(abc, "DamageNumber", "displayDamage", 3, "display");
         hook(abc, "DamageNumber", "displayStatus", 2, "status");
         hook(abc, "DamageNumber", "displayBuff", 3, "buff");
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path path = Paths.get(args[0]);
+        ABC abc = new ABC(new ABCInputStream(new MemoryInputStream(Files.readAllBytes(path))), null, null);
+        if ("shop".equals(args[1])) hookGrants(abc, "shopMenu", "buyItem", "shop", 1, 1);
+        else hookGame(abc);
         try (OutputStream out = Files.newOutputStream(path)) {
             abc.saveToStream(out);
         }
