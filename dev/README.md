@@ -12,7 +12,9 @@ python dev/client.py log
 
 The launcher copies the installed runtime and launcher to ignored `.tools/dev`, prepares an instrumented Game.swf there and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
 
-## Combat instrumentation
+## Game instrumentation
+
+`mod/GameEvents.as` owns the bridge listener and routes combat and medal events. The hook in `Medals.unlock` emits `medalUnlocked` after the successful unlock flag write. Compare its `id` and `name` with speech on the next frame. Save loading and repeated unlock attempts should emit nothing.
 
 On start, `instrumentation/prepare.py` checks the installed SWF against the original SHA-256 in RESEARCH.md. It compiles the bridge, uses FFDec to insert calls into the game ABC, then replaces only the development copy. The cache checks the patch sources and output hash. Restart after changing instrumentation. If the original hash changes, review the new methods before updating the fingerprint.
 
@@ -83,7 +85,7 @@ Prefix commands with `python dev/client.py`. Python automation can import `reque
 | input ui.next | Invoke a named action on the current screen |
 | wait title --timeout 10 | Wait for controls on a screen, or use ready to wait for the module |
 | speech --since 0 | Read indexed speech requests and the next cursor |
-| events --since 0 | Read the last 500 combat events, bridge status and next cursor |
+| events --since 0 | Read the last 500 combat and medal events, bridge status and next cursor |
 | say "Test" --queue | Probe the speech path. Omit --queue to interrupt |
 | screenshot | Save the 1000 by 560 game display to screenshot.png in AIR app storage, replacing the last capture, and return its path |
 | state | Game mode, frame, root name, map, battle, focus, game error count and native dialogue state. In map mode, map comes from MapData. Dialogue is null when closed, otherwise it reports the textbox frame, page counter and more flag independently of mod focus. |

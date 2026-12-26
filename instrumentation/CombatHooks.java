@@ -43,9 +43,32 @@ public class CombatHooks {
         body.insertAll(index, code);
     }
 
+    private static void hookMedalUnlock(ABC abc) {
+        MethodBody body = abc.findBodyByClassAndName("Medals", "unlock");
+        if (body == null || abc.method_info.get(body.method_info).param_types.length != 1)
+            throw new IllegalStateException("Unexpected Medals.unlock signature");
+        // Only the successful path writes medal.unlocked = true.
+        List<AVM2Instruction> code = body.getCode().code;
+        int site = -1;
+        for (int i = 1; i < code.size(); i++) {
+            AVM2Instruction ins = code.get(i);
+            if (!ins.definition.instructionName.equals("setproperty")) continue;
+            int name = abc.constants.getMultiname(ins.operands[0]).name_index;
+            if (!"unlocked".equals(abc.constants.getString(name))) continue;
+            if (site != -1 || !code.get(i - 1).definition.instructionName.equals("pushtrue"))
+                throw new IllegalStateException("Unexpected write to medal.unlocked");
+            site = i + 1;
+        }
+        if (site == -1) throw new IllegalStateException("Missing medal unlock");
+        inject(abc, body, site, 1, "medalUnlocked");
+        body.max_stack += 4;
+        body.setModified();
+    }
+
     public static void main(String[] args) throws Exception {
         Path path = Paths.get(args[0]);
         ABC abc = new ABC(new ABCInputStream(new MemoryInputStream(Files.readAllBytes(path))), null, null);
+        hookMedalUnlock(abc);
         hook(abc, "Battle", "runBattle", 0, "advance");
         hook(abc, "Battle", "nextWave", 0, "wave");
         hook(abc, "Battle", "winBattle", 0, "victory");

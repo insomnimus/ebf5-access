@@ -4,7 +4,6 @@ package {
     import flash.utils.getTimer;
 
     public class CombatEvents {
-        private var bridge:Object;
         private var battle:Object;
         private var game:Object;
         private var skills:Object;
@@ -14,9 +13,8 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var log:Function;
-        private var listener:Function;
+        private var append:Function;
         private var session:Object = {};
-        private var history:Array;
         public var entries:Array = [];
         private var idle:Boolean;
         private var results:Array = [];
@@ -29,7 +27,6 @@ package {
         public function get hasSelection():Boolean { return Boolean(move); }
 
         public function CombatEvents(domain:ApplicationDomain, reader:CombatDetails, language:Localization, announce:Function) {
-            if (domain.hasDefinition("AccessBridge")) bridge = domain.getDefinition("AccessBridge");
             battle = domain.getDefinition("Battle");
             game = domain.getDefinition("Game");
             skills = domain.getDefinition("Skills");
@@ -42,15 +39,10 @@ package {
             speak = announce;
         }
 
-        public function start(record:Function):void {
+        public function start(record:Function, shared:Object, appendEvent:Function):void {
             log = record;
-            if (!bridge) {
-                log("Combat instrumentation unavailable");
-                return;
-            }
-            session = bridge.session;
-            history = session.history || [];
-            session.history = history;
+            session = shared;
+            append = appendEvent;
             entries = session.entries || [];
             session.entries = entries;
             if (session.pending) {
@@ -58,26 +50,6 @@ package {
                 actor = session.pending.actor;
                 move = session.pending.move;
             }
-            listener = receive;
-            bridge.listener = listener;
-        }
-
-        public function dispose():void {
-            if (bridge && listener != null && bridge.listener === listener) {
-                bridge.listener = null;
-                session.pending = null;
-            }
-            listener = null;
-        }
-
-        public function read(since:uint):Object {
-            if (!bridge) return {connected:false, events:[], next:0};
-            var next:uint = uint(session.next);
-            var first:uint = next - history.length;
-            var reset:Boolean = since > next;
-            if (reset) since = 0;
-            return {connected:bridge != null && bridge.listener === listener, failures:bridge ? bridge.failures : 0,
-                    reset:reset, dropped:Math.max(0, first - since), next:next, events:history.slice(Math.max(0, since - first))};
         }
 
         private function unitId(unit:Object):String {
@@ -85,7 +57,7 @@ package {
             return getQualifiedClassName(unit) + "#" + (unit.isPlayer ? unit.playerNo : battle.foes.indexOf(unit));
         }
 
-        private function receive(kind:String, source:Object, args:Array):void {
+        public function receive(kind:String, source:Object, args:Array):void {
             if (game.mode != "battle") return;
             // BattleStage calls runBattle on every idle frame.
             if (kind == "advance" && idle) return;
@@ -157,10 +129,7 @@ package {
                     row.hp = unit.realHP;
                     row.dead = unit.dead;
                 }
-                row.index = uint(session.next);
-                session.next = row.index + 1;
-                history.push(row);
-                if (history.length > 500) history.shift();
+                append(row);
                 process(row, unit);
                 if (actor || results.length)
                     session.pending = {actor:actor, move:move, results:results};

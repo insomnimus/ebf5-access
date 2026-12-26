@@ -9,6 +9,7 @@ package {
         private var domain:ApplicationDomain;
         private var speak:Function;
         private var options:Object;
+        private var pendingMedals:Array = [];
         private var locale:Localization;
         private var bindings:KeyBindings;
         private var overlay:ModMenu;
@@ -295,7 +296,17 @@ package {
         }
 
         public function release(code:uint = 0):void { world.release(code); }
-        public function tick():void { world.tick(options.sound); }
+        public function medalUnlocked(name:String):void {
+            pendingMedals.push(name);
+        }
+
+        public function tick():void {
+            world.tick(options.sound);
+            // Speak after automatic focus changes, in the order the game awarded them.
+            for (var i:int = 0; i < pendingMedals.length; i++)
+                automaticSpeech(locale.format("medalUnlocked", pendingMedals[i]), i == 0);
+            pendingMedals.length = 0;
+        }
 
         // Return true to suppress repeats until release.
         public function handleKey(key:String, code:uint, character:uint):Boolean {
