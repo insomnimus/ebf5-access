@@ -6,7 +6,7 @@ package {
     public class Overworld {
         private var hud:MovieClip;
         private var state:GameState;
-        private var shopLabel:String;
+        private var shop:ShopPage;
         private var locale:Localization;
         private var speak:Function;
         private var cursor:MapCursor;
@@ -31,6 +31,7 @@ package {
 
         public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner,
                                   domain:ApplicationDomain, cues:InterfaceSounds, buffers:ItemBuffers) {
+            shop = new ShopPage(domain, language, announce, cues, buffers);
             treasure = new TreasurePage(language, announce, cues, buffers);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues, buffers);
@@ -58,7 +59,6 @@ package {
 
         public function update(next:GameState, restore:Boolean, loaded:Boolean = false):void {
             var old:Object = page;
-            var previous:String = state ? state.mapPath : "";
             state = next;
             hud = state.hud;
             var map:Object = state.allowsMovement ? hud.maps : null;
@@ -66,7 +66,7 @@ package {
             cursor.update(map);
             scanner.update(map, false, !loaded);
             page = hud ? pages[state.mapRoot] : null;
-            detail = state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
+            detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "stats" ? stats : page.menu == "equips" ? equips :
                      page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
             skills.update(detail == skills ? state : null, restore);
@@ -76,12 +76,7 @@ package {
             forge.update(detail == forge ? state : null, restore);
             stats.update(detail == stats ? state : null, restore);
             treasure.update(treasureOpen ? hud.treasurebox : null, restore);
-            if (state.shop) {
-                var label:String = state.mapPath == "shop" ? state.shop.t.text : locale.shopAction(state.shop.buying);
-                if (state.mapPath.indexOf("/confirm") >= 0) label += ", " + state.shop.choice.name;
-                if (label && (restore || previous != state.mapPath || shopLabel != label)) speak(label, true);
-                shopLabel = label;
-            }
+            shop.update(detail == shop ? state : null, restore);
             if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
 
@@ -95,11 +90,6 @@ package {
         public function inspect():Object {
             if (detail) return detail.inspect();
             var items:Array = [];
-            if (state.shop) {
-                var id:String = state.screen;
-                return {screen:id, items:[{id:id, role:"text", label:shopLabel, value:""}],
-                        focused:0, actions:actions()};
-            }
             if (page) items.push({id:page.id, role:"text", label:locale.pageName(page.id), value:""});
             return {screen:page ? page.id : "overworld", items:items,
                     focused:page ? 0 : -1, actions:actions()};
@@ -132,10 +122,7 @@ package {
                 return;
             }
             if (action == "ui.back") {
-                if (!state.shop) hud.closeMenus();
-                else if (state.mapPath == "shop") state.shop.clickExit();
-                else if (state.mapPath == "shop/buy" || state.mapPath == "shop/sell") state.shop.back();
-                else state.shop.cancel();
+                hud.closeMenus();
                 return;
             }
             var entry:Object = entries[action];

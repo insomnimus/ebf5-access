@@ -25,6 +25,8 @@ package {
                 "gap.requires":"{0}, requires {1}", "gap.use":"{0}, use {1}",
                 "map.outside":"Outside {0}", "map.basement":"{0}, basement",
                 "victoryGold":"{0} gold",
+                "shop.quantity":"Quantity", "shop.total":"Total price", "shop.max":"Maximum quantity",
+                "shop.bought":"Bought {0} ×{1}", "shop.sold":"Sold {0} ×{1}",
                 "currentLevel":"Current level", "nextLevel":"Next level", "unlearned":"Not learned",
                 "physical":"Physical", "magical":"Magical", "support":"Support",
                 "target.one enemy":"1 enemy", "target.all enemies":"All enemies", "target.one ally":"1 ally",
@@ -152,6 +154,8 @@ package {
                 "gap.requires":"{0}, se necesita {1}", "gap.use":"{0}, usa {1}",
                 "map.outside":"Exterior de {0}", "map.basement":"{0}, sótano",
                 "victoryGold":"{0} de oro",
+                "shop.quantity":"Cantidad", "shop.total":"Precio total", "shop.max":"Cantidad máxima",
+                "shop.bought":"Compraste {0} ×{1}", "shop.sold":"Vendiste {0} ×{1}",
                 "currentLevel":"Nivel actual", "nextLevel":"Siguiente nivel", "unlearned":"Sin aprender",
                 "physical":"Físico", "magical":"Mágico", "support":"Apoyo",
                 "target.one enemy":"1 enemigo", "target.all enemies":"Todos los enemigos", "target.one ally":"1 aliado",
@@ -286,6 +290,8 @@ package {
                 "gap.requires":"{0}, requer {1}", "gap.use":"{0}, use {1}",
                 "map.outside":"Exterior de {0}", "map.basement":"{0}, porão",
                 "victoryGold":"{0} de ouro",
+                "shop.quantity":"Quantidade", "shop.total":"Preço total", "shop.max":"Quantidade máxima",
+                "shop.bought":"Você comprou {0} ×{1}", "shop.sold":"Você vendeu {0} ×{1}",
                 "currentLevel":"Nível atual", "nextLevel":"Próximo nível", "unlearned":"Não aprendido",
                 "physical":"Físico", "magical":"Mágico", "support":"Suporte",
                 "target.one enemy":"1 inimigo", "target.all enemies":"Todos os inimigos", "target.one ally":"1 aliado",
@@ -420,6 +426,8 @@ package {
                 "gap.requires":"{0}, objet requis : {1}", "gap.use":"{0}, utilisez {1}",
                 "map.outside":"Extérieur de {0}", "map.basement":"{0}, sous-sol",
                 "victoryGold":"{0} pièces d’or",
+                "shop.quantity":"Quantité", "shop.total":"Prix total", "shop.max":"Quantité maximale",
+                "shop.bought":"Achat de {0} ×{1}", "shop.sold":"Vente de {0} ×{1}",
                 "currentLevel":"Niveau actuel", "nextLevel":"Niveau suivant", "unlearned":"Non appris",
                 "physical":"Physique", "magical":"Magique", "support":"Soutien",
                 "target.one enemy":"1 ennemi", "target.all enemies":"Tous les ennemis", "target.one ally":"1 allié",
@@ -554,6 +562,8 @@ package {
                 "gap.requires":"{0}, benötigt {1}", "gap.use":"{0}, {1} benutzen",
                 "map.outside":"{0}, draußen", "map.basement":"{0}, Keller",
                 "victoryGold":"{0} Gold",
+                "shop.quantity":"Menge", "shop.total":"Gesamtpreis", "shop.max":"Maximale Menge",
+                "shop.bought":"{0} ×{1} gekauft", "shop.sold":"{0} ×{1} verkauft",
                 "currentLevel":"Aktuelle Stufe", "nextLevel":"Nächste Stufe", "unlearned":"Nicht erlernt",
                 "physical":"Physisch", "magical":"Magisch", "support":"Unterstützung",
                 "target.one enemy":"1 Gegner", "target.all enemies":"Alle Gegner", "target.one ally":"1 Verbündeter",
@@ -687,6 +697,8 @@ package {
                 "gap.requires":"{0}, wymagany przedmiot: {1}", "gap.use":"{0}, użyj przedmiotu: {1}",
                 "map.outside":"{0}, na zewnątrz", "map.basement":"{0}, piwnica",
                 "victoryGold":"Złoto: {0}",
+                "shop.quantity":"Ilość", "shop.total":"Łączna cena", "shop.max":"Maksymalna ilość",
+                "shop.bought":"Kupiono {0} ×{1}", "shop.sold":"Sprzedano {0} ×{1}",
                 "currentLevel":"Obecny poziom", "nextLevel":"Następny poziom", "unlearned":"Nieopanowana",
                 "physical":"Fizyczna", "magical":"Magiczna", "support":"Wsparcie",
                 "target.one enemy":"1 wróg", "target.all enemies":"Wszyscy wrogowie", "target.one ally":"1 sojusznik",
@@ -820,6 +832,8 @@ package {
                 "gap.requires":"{0}, требуется предмет «{1}»", "gap.use":"{0}, используйте предмет «{1}»",
                 "map.outside":"{0}, снаружи", "map.basement":"{0}, подвал",
                 "victoryGold":"Золото: {0}",
+                "shop.quantity":"Количество", "shop.total":"Общая стоимость", "shop.max":"Максимальное количество",
+                "shop.bought":"Куплено {0} ×{1}", "shop.sold":"Продано {0} ×{1}",
                 "currentLevel":"Текущий уровень", "nextLevel":"Следующий уровень", "unlearned":"Не изучено",
                 "physical":"Физический", "magical":"Магический", "support":"Поддержка",
                 "target.one enemy":"1 враг", "target.all enemies":"Все враги", "target.one ally":"1 союзник",
@@ -953,6 +967,8 @@ package {
                 "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
                 "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "victoryGold":"{0} 金币",
+                "shop.quantity":"数量", "shop.total":"总价", "shop.max":"最大数量",
+                "shop.bought":"已购买{0} ×{1}", "shop.sold":"已出售{0} ×{1}",
                 "currentLevel":"当前等级", "nextLevel":"下一等级", "unlearned":"未学习",
                 "physical":"物理", "magical":"魔法", "support":"辅助",
                 "target.one enemy":"单个敌人", "target.all enemies":"全体敌人", "target.one ally":"单个队友",
@@ -1067,6 +1083,8 @@ package {
                 "gap.requires":"{0}，需要{1}", "gap.use":"{0}，使用{1}",
                 "map.outside":"{0}外", "map.basement":"{0}地下室",
                 "victoryGold":"{0} 金幣",
+                "shop.quantity":"數量", "shop.total":"總價", "shop.max":"最大數量",
+                "shop.bought":"已購買{0} ×{1}", "shop.sold":"已出售{0} ×{1}",
                 "currentLevel":"目前等級", "nextLevel":"下一等級", "unlearned":"未學習",
                 "physical":"物理", "magical":"魔法", "support":"輔助",
                 "target.one enemy":"單個敵人", "target.all enemies":"全體敵人", "target.one ally":"單個隊友",
@@ -1181,6 +1199,8 @@ package {
                 "gap.requires":"{0}, cần {1}", "gap.use":"{0}, dùng {1}",
                 "map.outside":"Bên ngoài {0}", "map.basement":"{0}, tầng hầm",
                 "victoryGold":"{0} vàng",
+                "shop.quantity":"Số lượng", "shop.total":"Tổng giá", "shop.max":"Số lượng tối đa",
+                "shop.bought":"Đã mua {0} ×{1}", "shop.sold":"Đã bán {0} ×{1}",
                 "currentLevel":"Cấp hiện tại", "nextLevel":"Cấp tiếp theo", "unlearned":"Chưa học",
                 "physical":"Vật lý", "magical":"Phép thuật", "support":"Hỗ trợ",
                 "target.one enemy":"1 kẻ địch", "target.all enemies":"Tất cả kẻ địch", "target.one ally":"1 đồng minh",
@@ -1310,6 +1330,8 @@ package {
                 "gap.requires":"{0}, 필요 아이템 {1}", "gap.use":"{0}, {1} 사용",
                 "map.outside":"{0} 밖", "map.basement":"{0} 지하실",
                 "victoryGold":"{0} 골드",
+                "shop.quantity":"수량", "shop.total":"총 가격", "shop.max":"최대 수량",
+                "shop.bought":"{0} ×{1} 구매 완료", "shop.sold":"{0} ×{1} 판매 완료",
                 "currentLevel":"현재 레벨", "nextLevel":"다음 레벨", "unlearned":"미습득",
                 "physical":"물리", "magical":"마법", "support":"지원",
                 "target.one enemy":"적 1명", "target.all enemies":"모든 적", "target.one ally":"아군 1명",
@@ -1427,6 +1449,8 @@ package {
                 "gap.requires":"{0}、{1}が必要", "gap.use":"{0}、{1}を使う",
                 "map.outside":"{0}の外", "map.basement":"{0}の地下室",
                 "victoryGold":"{0} ゴールド",
+                "shop.quantity":"数量", "shop.total":"合計金額", "shop.max":"最大数量",
+                "shop.bought":"{0}を{1}個購入しました", "shop.sold":"{0}を{1}個売却しました",
                 "currentLevel":"現在のレベル", "nextLevel":"次のレベル", "unlearned":"未習得",
                 "physical":"物理", "magical":"魔法", "support":"補助",
                 "target.one enemy":"敵単体", "target.all enemies":"敵全体", "target.one ally":"味方単体",
@@ -1566,10 +1590,6 @@ package {
             var key:String = getQualifiedClassName(icon).replace(/^foes::/, "").toLowerCase();
             var names:Object = strings.getFoesFile();
             return key in names && names[key] && names[key].name ? names[key].name : text("tile.foe");
-        }
-
-        public function shopAction(buying:Boolean):String {
-            return strings.getMenusFile()[buying ? "shop1" : "shop2"];
         }
 
         public function pageName(id:String):String {
