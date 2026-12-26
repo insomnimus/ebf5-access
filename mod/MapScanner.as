@@ -255,10 +255,9 @@ package {
                 group.sort(compareIds);
                 for (var n:int = 0; n < group.length; n++) group[n].name += " " + (n + 1);
             }
-            if (!available[category]) {
-                category = 0;
-                selected = null;
-            } else items = filtered;
+            // Availability controls category cycling, not the current filter.
+            items = filtered;
+            if (!items.length) selected = null;
         }
 
         // An edge direction selects a single destination on a given map.
@@ -468,7 +467,7 @@ package {
             update(map);
             if (entry.category) {
                 var requested:int = CATEGORIES.indexOf(entry.category);
-                if (!available[requested]) {
+                if (requested != category && !available[requested]) {
                     speak(locale.text("scan." + entry.category) + ", " + locale.text("noItems"), true);
                     return;
                 }
@@ -484,12 +483,11 @@ package {
                 selected = null;
                 update(map, true);
             }
-            var prefix:String = change ? locale.text("scan." + CATEGORIES[category]) + ", " : "";
             if (!items.length) {
-                speak(prefix + locale.text("noItems"), true);
+                speak(locale.format("scan.empty", locale.text("scan." + CATEGORIES[category])), true);
                 return;
             }
-            if (change) prefix += items.length + ", ";
+            var prefix:String = change ? locale.text("scan." + CATEGORIES[category]) + ", " + items.length + ", " : "";
             if (action == "scanner.walk" || action == "scanner.interact" || action == "cursor.toScanner") {
                 if (index < 0) {
                     speak(locale.text("noSelection"), true);

@@ -127,7 +127,7 @@ When you enter a map, you hear its name if available. The scanner names known ex
 
 When a shortcut switches categories, it selects the first item, or the last with Shift. If the category is empty, you hear “No items” and keep your selection.
 
-Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting.
+Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting. If the category becomes empty, Page Down and Page Up announce its name and “empty” until you switch categories. Category cycling then skips it while it remains empty.
 
 ### Custom labels
 
