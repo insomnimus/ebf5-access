@@ -15,11 +15,13 @@ package {
             speak = announce;
         }
 
-        public function start():void {
+        public function start(context:String = ""):void {
             // Avoid native text entry duplicating the mod's keyboard input.
-            if (field.stage.focus == field) field.stage.focus = null;
-            speak(locale.text("edit.start") + " " + field.text, true);
+            if (field.stage && field.stage.focus == field) field.stage.focus = null;
+            speak(context + locale.text("edit.start") + " " + field.text, true);
         }
+
+        public function get text():String { return field.text; }
 
         // Return true when the parent should resume menu navigation.
         public function handleKey(code:uint, character:uint):Boolean {

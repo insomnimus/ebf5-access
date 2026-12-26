@@ -46,7 +46,7 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.
 
-Use the scanner item's `labelKey` for world label overrides in `mod/WorldLabels.as`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Built-in values are localization keys and may include `{0}` for the default name. Optional in-memory overrides take literal text and win over built-ins. Interaction requirements are added after resolving the name.
+Use the scanner item's `labelKey` for world label overrides in `mod/WorldLabels.as`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Built-in values are localization keys and may include `{0}` for the default name. The mod seeds `overworld-name-overrides/mod.json` with localization keys on first run. The adjacent `user.json` holds literal names and takes precedence. Both files reload with the mod. Known exits resolve the destination map before applying any label specific to the exit. Interaction requirements are added after resolving the name.
 
 The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–2 for open tiles, 1–3 for occupied tiles).
 
@@ -58,7 +58,7 @@ From the title screen with default bindings, run `python -B dev/dialogue.py` to 
 
 Use `input mod.open` or `key 121 --alt` to toggle the mod menu. The inspector reports `mod.capture` while waiting for a key and `mod.confirm` while waiting for Enter or Escape. For example, `key 75 --ctrl --alt --shift` sends Ctrl+Alt+Shift+K.
 
-The development profile stores overrides in `%APPDATA%\org.ebf5access.dev\Local Store\ebf5-access.json`. The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
+The config root is `ebf5-access/` beside the launcher, so the development host uses `.tools/dev/ebf5-access/`. On first run, `config.json` imports the previous AIR profile’s `ebf5-access.json` if present. The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
 
 Both the smoke and overworld tests use the same Options checks. They exercise pickers, checkboxes and volume steps, cycle through all 12 languages, verify localized speech and focus restoration, and return to English.
 

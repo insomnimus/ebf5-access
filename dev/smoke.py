@@ -1,7 +1,6 @@
 """Run against a fresh development session, before selecting a language."""
 from pathlib import Path
 import json
-import os
 import unittest
 
 from client import request, wait
@@ -82,7 +81,7 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
         self.check_bindings()
 
     def check_bindings(self):
-        config = Path(os.environ["APPDATA"], "org.ebf5access.dev", "Local Store", "ebf5-access.json")
+        config = Path(".tools/dev/ebf5-access/config.json")
         if config.exists() and json.loads(config.read_text(encoding="utf-8")).get("bindings"):
             self.fail("Binding tests require a dev profile with default bindings")
 

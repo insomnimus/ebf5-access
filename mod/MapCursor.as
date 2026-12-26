@@ -66,6 +66,10 @@ package {
             return (value == 68 || value == 69) && !maps.outOfGrid(x, y + 1) ? y + 1 : y;
         }
 
+        public function labelPoint():Object {
+            return {x:x, y:targetY()};
+        }
+
         public function inspect():Object {
             if (!map || !map.stage) return null;
             var value:int = tile(x, y);

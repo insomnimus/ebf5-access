@@ -1,6 +1,7 @@
 package {
     import flash.display.*;
     import flash.events.MouseEvent;
+    import flash.text.TextField;
     import flash.system.ApplicationDomain;
 
     public class MenuDriver {
@@ -14,6 +15,7 @@ package {
         private var overlay:ModMenu;
         private var search:MenuSearch;
         private var editor:TextEditor;
+        private var labelTarget:Object;
         public var sounds:InterfaceSounds;
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
@@ -102,7 +104,10 @@ package {
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
             sounds.updateMap(state.mapPath);
             var changed:Boolean = current != panel || screen != page;
-            if (changed) editor = null;
+            if (changed || (labelTarget && (dialogue.active || !state.allowsMovement))) {
+                editor = null;
+                labelTarget = null;
+            }
             // A mouse interaction can replace the active panel or its rows.
             if (search && (changed || dialogue.active || currentView().items != search.items))
                 search = null;
@@ -285,7 +290,15 @@ package {
             update();
             if (editor) {
                 if (editor.handleKey(code, character)) {
+                    var value:String = editor.text.replace(/^\s+|\s+$/g, "");
                     editor = null;
+                    if (labelTarget) {
+                        var target:Object = labelTarget;
+                        labelTarget = null;
+                        if (code == 13 && value) scanner.saveLabel(target, value);
+                        else speak(locale.text("labelCanceled") + ". " + target.base, true);
+                        return true;
+                    }
                     update(true);
                     announce();
                 }
@@ -366,7 +379,18 @@ package {
                 throw new Error("Available actions: " + available.join(", "));
             }
             if (world.active) {
-                world.input(action, options.sound, code, destination);
+                if (action.indexOf("labels.") == 0) {
+                    world.release();
+                    var target:Object = scanner.labelTarget(action);
+                    if (target) {
+                        if (action.indexOf("labels.reset") == 0) scanner.saveLabel(target, null);
+                        else {
+                            labelTarget = target;
+                            editor = new TextEditor(new TextField(), locale, speak);
+                            editor.start(target.base + ". ");
+                        }
+                    }
+                } else world.input(action, options.sound, code, destination);
                 update();
                 return keyboard ? null : inspect();
             }

@@ -129,6 +129,14 @@ When a shortcut switches categories, it selects the first item, or the last with
 
 Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting.
 
+### Custom labels
+
+Press **Shift+K** to rename the selected scanner item or **Shift+M** to rename the current map. After you hear the current name, type a replacement. **Backspace** deletes the last character. **Enter** saves and **Escape** cancels. An empty name also cancels.
+
+Press **Ctrl+Shift+K** or **Ctrl+Shift+M** to reset the item or map. Reset removes only your label. Exits to a renamed map use its new name unless the exit has a label of its own.
+
+Under **Overworld → Custom Labels** in the hotkey menu, you can also assign keys to rename and reset the item at the cursor. The cursor and scanner share labels. Names persist across saves and languages in `ebf5-access/overworld-name-overrides/user.json` beside the game launcher.
+
 ### Overworld pages
 
 Items, Stats, Equips, Forge and Options support keyboard navigation. The other shortcuts open and announce their pages. **Escape** goes back one level or closes the page.

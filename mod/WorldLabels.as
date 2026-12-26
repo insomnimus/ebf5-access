@@ -3,7 +3,7 @@ package {
 
     public class WorldLabels {
         // Values are localization keys. Templates can wrap the game's own name.
-        private static const BUILT_INS:Object = {
+        public static const BUILT_INS:Object = {
             "map:21":"map.outside",
             "map:151":"map.basement",
             "map:152:sign0":"mattConsole",
@@ -24,14 +24,13 @@ package {
         private var locale:Localization;
         private var items:Object;
         private var maps:Object;
-        private var custom:Object;
+        private var config:ModConfig;
 
-        // Optional plain-text overrides. Ownership and persistence stay with the caller.
-        public function WorldLabels(domain:ApplicationDomain, language:Localization, overrides:Object = null) {
+        public function WorldLabels(domain:ApplicationDomain, language:Localization, settings:ModConfig) {
             locale = language;
             items = domain.getDefinition("Items");
             maps = domain.getDefinition("Maps");
-            custom = overrides || {};
+            config = settings;
         }
 
         public static function mapKey(mapNo:int):String {
@@ -51,8 +50,9 @@ package {
         }
 
         public function resolve(key:String, fallback:String):String {
-            if (custom[key]) return custom[key];
-            return BUILT_INS[key] ? locale.format(BUILT_INS[key], fallback) : fallback;
+            var custom:String = config.userLabels.data[key];
+            var builtIn:String = config.modLabels[key];
+            return custom || (builtIn ? locale.format(builtIn, fallback) : fallback);
         }
 
         public function tileName(value:int, ref:Object = null, type:String = "", skipGround:Boolean = false):String {

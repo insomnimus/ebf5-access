@@ -3,35 +3,23 @@ package {
 
     // Keep unknown settings intact when updating one section.
     public class ModConfig {
-        private var file:File;
-        private var data:Object = {};
-        private var log:Function;
-        private var readable:Boolean = true;
+        private var file:JsonSettings;
+        private var data:Object;
+        public var userLabels:JsonSettings;
+        public var modLabels:Object;
 
         public function ModConfig() {}
 
         public function load(record:Function):void {
-            log = record;
-            file = File.applicationStorageDirectory.resolvePath("ebf5-access.json");
-            if (!file.exists) return;
-            var stream:FileStream = new FileStream();
-            try {
-                stream.open(file, FileMode.READ);
-                var parsed:*;
-                try { parsed = JSON.parse(stream.readUTFBytes(stream.bytesAvailable)); }
-                finally { stream.close(); }
-                if (!isMap(parsed) || ("bindings" in parsed && !isMap(parsed.bindings)))
-                    throw new Error("Invalid config");
-                data = parsed;
-            } catch (error:Error) {
-                // Don't overwrite a damaged file with defaults.
-                readable = false;
-                log("Reading mod config: " + error);
-            }
-        }
-
-        private static function isMap(value:*):Boolean {
-            return value != null && typeof value == "object" && !(value is Array);
+            // Use a file: path so AIR permits writes beside the launcher.
+            var root:File = new File(File.applicationDirectory.nativePath).resolvePath("ebf5-access");
+            file = new JsonSettings(root.resolvePath("config.json"), record);
+            data = file.load({}, File.applicationStorageDirectory.resolvePath("ebf5-access.json"));
+            var folder:File = root.resolvePath("overworld-name-overrides");
+            var builtIn:JsonSettings = new JsonSettings(folder.resolvePath("mod.json"), record);
+            modLabels = builtIn.load(WorldLabels.BUILT_INS);
+            userLabels = new JsonSettings(folder.resolvePath("user.json"), record);
+            userLabels.load({});
         }
 
         public function get follows():Boolean { return data.cursorFollows === true; }
@@ -47,22 +35,8 @@ package {
         public function get bindings():Object { return data.bindings || {}; }
 
         public function save(section:String, value:Object):Boolean {
-            if (!readable) return false;
-            var next:Object = {};
-            for (var name:String in data) next[name] = data[name];
-            next[section] = value;
-            var temp:File = file.parent.resolvePath(file.name + ".tmp");
-            var stream:FileStream = new FileStream();
-            try {
-                stream.open(temp, FileMode.WRITE);
-                try { stream.writeUTFBytes(JSON.stringify(next, null, 2)); }
-                finally { stream.close(); }
-                temp.moveTo(file, true);
-            } catch (error:Error) {
-                log("Saving mod config: " + error);
-                return false;
-            }
-            data = next;
+            if (!file.setValue(section, value)) return false;
+            data = file.data;
             return true;
         }
     }

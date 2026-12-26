@@ -104,7 +104,7 @@ package {
 
         public function handlesRepeat(action:String):Boolean {
             var entry:Object = entries[action];
-            return entry && (entry.group == "movement" || entry.group == "cursor");
+            return entry && (entry.group == "movement" || entry.group == "cursor" || entry.group == "customLabels");
         }
 
         // Use the same cadence for clear steps and blocked attempts. A busy

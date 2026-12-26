@@ -15,7 +15,8 @@ package {
         private var height:int;
         private var locale:Localization;
         private var labels:WorldLabels;
-        private var cursorNames:Object = {};
+        private var cursorItems:Object = {};
+        private var itemLabels:Object = {};
         private var speak:Function;
         private var config:ModConfig;
         private var cursor:MapCursor;
@@ -50,7 +51,7 @@ package {
             width = domain.getDefinition("Constants").gridWidth;
             height = domain.getDefinition("Constants").gridHeight;
             locale = language;
-            labels = new WorldLabels(domain, language);
+            labels = new WorldLabels(domain, language, settings);
             speak = announce;
             config = settings;
             cursor = pointer;
@@ -139,6 +140,37 @@ package {
             return labels.resolve(WorldLabels.mapKey(mapData.mapNo), name);
         }
 
+        // Interior maps set their minimap location only after entry in MapData.
+        private static const INTERIORS:Object = {
+            18:[3,5], 19:[3,4], 20:[4,3], 59:[4,3], 137:[4,0],
+            150:[0,5], 151:[0,5], 152:[1,5], 153:[2,4], 154:[2,4], 155:[2,4],
+            156:[2,2], 157:[2,2], 159:[0,0], 160:[2,0], 161:[0,0], 162:[2,0],
+            163:[1,0], 164:[1,0], 165:[1,0], 166:[2,3], 167:[2,3], 168:[3,8],
+            169:[10,3], 170:[9,3], 171:[10,3], 172:[9,4], 173:[9,1], 174:[9,0],
+            175:[10,4], 177:[10,2], 178:[5,1], 179:[5,0], 180:[8,1], 181:[7,0],
+            182:[7,1], 183:[5,7], 184:[3,7], 185:[3,7], 186:[5,7], 187:[4,7],
+            189:[8,7], 197:[10,7], 198:[10,7], 322:[10,0], 323:[7,5], 324:[2,3],
+            326:[8,7], 327:[0,8], 329:[5,1], 330:[5,1], 331:[2,2], 332:[10,2],
+            335:[0,0], 336:[2,0], 337:[9,3], 338:[9,3], 339:[9,3]
+        };
+
+        private function destinationName(id:int, fallback:String):String {
+            if (id <= 0) return fallback;
+            var coords:Array = INTERIORS[id];
+            var name:String;
+            if (coords) name = nameAt(coords[0], coords[1]);
+            else {
+                for (var y:int = 0; y < maps.mapNames.length; y++) {
+                    var x:int = maps.mapMatrix[y].indexOf(id);
+                    if (x >= 0) {
+                        name = nameAt(x, y);
+                        break;
+                    }
+                }
+            }
+            return labels.resolve(WorldLabels.mapKey(id), name || fallback);
+        }
+
         private function exitName(edge:String):String {
             var x:int = maps.mapX;
             var y:int = maps.mapY;
@@ -146,8 +178,8 @@ package {
             if (!(x == 14 && y == 1) && !(y == 6 && x >= 11 && x <= 16) && y < 10) {
                 x += edge == "left" ? -1 : edge == "right" ? 1 : 0;
                 y += edge == "up" ? -1 : edge == "down" ? 1 : 0;
-                var destination:String = nameAt(x, y);
-                if (destination) return destination;
+                var row:Array = maps.mapMatrix[y];
+                if (row) return destinationName(row[x], locale.text("exitName"));
             }
             return locale.text("exitName");
         }
@@ -168,10 +200,14 @@ package {
             var tile:int = y * width + x;
             var id:String = ref ? identity(ref, tile) : (edge ? "edge" + tile : "tile" + value + "#" + tile);
             var key:String = WorldLabels.keyAt(mapData.mapNo, x, y, ref);
-            name = labels.describe(value, labels.resolve(key, name));
-            // Keep unnumbered cursor labels even when the scanner filters this category.
-            if (value) cursorNames[tile] = name;
-            items.push({id:id, labelKey:key, x:x, y:y, name:name, usable:usable, edge:edge, group:group, generic:generic});
+            if (group == 4 && ref && /^door\d+$/.test(ref.name)) {
+                var link:Array = mapData.doorLinks[int(ref.name.substr(4))];
+                if (link) name = destinationName(link[0], name);
+            }
+            var base:String = labels.resolve(key, name);
+            var description:String = labels.describe(value, base);
+            itemLabels[id] = {labelKey:key, base:base, fallback:name, cursorName:description, value:value};
+            items.push({id:id, labelKey:key, x:x, y:y, name:description, usable:usable, edge:edge, group:group, generic:generic});
         }
 
         private static function compareIds(a:Object, b:Object):Number {
@@ -198,6 +234,7 @@ package {
                 for each (var point:Object in (footprints[item.id] || [item])) {
                     var pos:int = point.y * width + point.x;
                     if (item.group == 4) exitTargets[pos] = item;
+                    if (itemLabels[item.id].value || item.edge) cursorItems[pos] = itemLabels[item.id];
                     if (item.usable && !item.edge) targets[pos] = item;
                 }
                 available[item.group] = true;
@@ -223,7 +260,7 @@ package {
             for each (var item:Object in items) {
                 if (item.edge) item.route = item.edge;
                 else if (item.group == 4 && /^door\d/.test(item.id)) {
-                    var link:Array = mapData.doorLinks[item.id.charAt(4)];
+                    var link:Array = mapData.doorLinks[int(item.id.split("#")[0].substr(4))];
                     item.route = link ? link.slice(0, 3).join(",") : item.id.split("#")[0];
                 }
                 if (item.route) tiles[item.y * width + item.x] = item;
@@ -271,7 +308,8 @@ package {
 
         private function rebuild():void {
             footprints = {};
-            cursorNames = {};
+            cursorItems = {};
+            itemLabels = {};
             var covered:Object = {};
             items = [];
             objectCount = objects.length;
@@ -346,9 +384,36 @@ package {
         public function cursorLabel(value:int, x:int, y:int, skipGround:Boolean):String {
             var tile:int = y * width + x;
             if (value == 8 && targets[tile]) return targets[tile].name;
-            if (cursorNames[tile]) return cursorNames[tile];
+            if (cursorItems[tile]) return cursorItems[tile].cursorName;
             var key:String = WorldLabels.keyAt(mapData.mapNo, x, y);
             return labels.resolve(key, labels.tileName(value, null, "", skipGround));
+        }
+
+        public function labelTarget(action:String):Object {
+            if (!map || !map.stage || !map.player || maps.outOfGrid(map.player.X, map.player.Y)) return null;
+            if (action.indexOf("Map") >= 0)
+                return {labelKey:WorldLabels.mapKey(mapData.mapNo), base:area, mapLabel:true};
+            if (action.indexOf("Cursor") >= 0) {
+                var point:Object = cursor.labelPoint();
+                var item:Object = cursorItems[point.y * width + point.x];
+                if (item) return item;
+                var key:String = WorldLabels.keyAt(mapData.mapNo, point.x, point.y);
+                var fallback:String = labels.tileName(cells[point.y * width + point.x]);
+                return {labelKey:key, fallback:fallback, base:labels.resolve(key, fallback)};
+            }
+            if (index >= 0) return itemLabels[items[index].id];
+            speak(locale.text("noSelection"), true);
+            return null;
+        }
+
+        public function saveLabel(target:Object, value:String):void {
+            if (!config.userLabels.setValue(target.labelKey, value)) {
+                speak(locale.text("settingError"), true);
+                return;
+            }
+            update(map, true);
+            var name:String = target.mapLabel ? area : labels.resolve(target.labelKey, target.fallback);
+            speak(locale.text(value == null ? "labelReset" : "labelSaved") + ". " + name, true);
         }
 
         public function exitAt(tile:int):Object {
