@@ -35,13 +35,12 @@ package {
             }
         }
 
-        public function edit(character:uint, erase:Boolean):void {
-            if (erase) {
+        public function edit(value:String):void {
+            if (!value.length) {
                 if (!query.length) return;
                 query = query.slice(0, -1);
             } else {
-                if (character < 32 || (character >= 127 && character < 160)) return;
-                query += String.fromCharCode(character);
+                query += value;
             }
             filter();
             if (query.length) navigate("search.first");

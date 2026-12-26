@@ -30,6 +30,10 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             press(70, ctrl=True)
             line, = request("speech", since=cursor)["lines"]
             self.assertEqual(line["text"], "Search...")
+            self.assertEqual(press(50, shift=True, character="'")["search"]["query"], "'")
+            self.assertEqual(press(73, character="ı")["search"]["query"], "'ı")
+            press(8)
+            self.assertEqual(press(8)["search"]["query"], "")
             for char in "HaTs":
                 view = press(ord(char.upper()), shift=char.isupper())
             self.assertEqual(view["search"]["matches"], [5, 7])

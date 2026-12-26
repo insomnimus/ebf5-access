@@ -288,11 +288,24 @@ package {
             pendingMedals.length = 0;
         }
 
+        public function get enteringText():Boolean { return editor != null || search != null; }
+        public var textKey:Boolean;
+
+        public function insertText(value:String):void {
+            value = value.replace(/[\x00-\x1f\x7f-\x9f]/g, "");
+            if (!value.length) return;
+            if (editor) editor.insert(value);
+            else if (search) search.edit(value);
+        }
+
         // Return true to suppress repeats until release.
-        public function handleKey(key:String, code:uint, character:uint):Boolean {
+        public function handleKey(key:String, code:uint):Boolean {
+            textKey = false;
             update();
             if (editor) {
-                if (editor.handleKey(code, character)) {
+                if (code == 8) editor.erase();
+                else if (code == 13 || code == 27) {
+                    if (code == 27) editor.cancel();
                     var value:String = editor.text.replace(/^\s+|\s+$/g, "");
                     editor = null;
                     if (labelTarget) {
@@ -304,13 +317,14 @@ package {
                     }
                     update(true);
                     announce();
-                }
+                } else textKey = true;
                 return true;
             }
             if (search) {
                 var command:String = bindings.lookup(combatControls ? "combat.search" : "search", key, overlay.recovery);
                 if (command) input(command, true, code);
-                else search.edit(character, code == 8);
+                else if (code == 8) search.edit("");
+                else textKey = true;
                 return true;
             }
             var modal:Boolean = overlay.active;

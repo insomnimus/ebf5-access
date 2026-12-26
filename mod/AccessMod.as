@@ -3,6 +3,7 @@ package {
     import flash.events.*;
     import flash.system.ApplicationDomain;
     import flash.text.TextField;
+    import flash.text.TextFieldType;
     import flash.utils.getQualifiedClassName;
 
     public class AccessMod extends Sprite {
@@ -18,6 +19,7 @@ package {
         private var maps:Object;
         private var options:Object;
         private var held:Object = {};
+        private var textInput:TextField;
 
         public function start(rootClip:MovieClip, gameDomain:ApplicationDomain, record:Function, speak:Function):void {
             game = rootClip;
@@ -30,6 +32,13 @@ package {
             var config:ModConfig = new ModConfig();
             config.load(log);
             menu = new MenuDriver(game, domain, speak, config, footsteps);
+            // AIR translates layout and composition for focused input fields.
+            textInput = new TextField();
+            textInput.type = TextFieldType.INPUT;
+            textInput.alpha = 0;
+            textInput.mouseEnabled = false;
+            textInput.tabEnabled = false;
+            textInput.addEventListener(TextEvent.TEXT_INPUT, onText);
             for each (var capture:Boolean in [true, false]) {
                 game.stage.addEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture, 1000);
                 game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
@@ -42,6 +51,10 @@ package {
         }
 
         public function dispose():void {
+            if (textInput) {
+                textInput.removeEventListener(TextEvent.TEXT_INPUT, onText);
+                releaseTextInput();
+            }
             if (events) events.dispose();
             if (game && game.stage) {
                 for each (var capture:Boolean in [true, false]) {
@@ -76,19 +89,43 @@ package {
             if (e.target == game.stage) handleKey(e);
         }
 
+        private function releaseTextInput():void {
+            if (textInput.stage && textInput.stage.focus == textInput) textInput.stage.focus = null;
+            if (textInput.parent) textInput.parent.removeChild(textInput);
+        }
+
+        private function syncTextInput():void {
+            if (!menu.enteringText) {
+                if (textInput.parent) releaseTextInput();
+                return;
+            }
+            if (!textInput.parent) game.stage.addChild(textInput);
+            if (game.stage.focus != textInput) game.stage.focus = textInput;
+        }
+
+        private function onText(e:TextEvent):void {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            menu.insertText(e.text);
+        }
+
         private function handleKey(e:KeyboardEvent):void {
             // The game's stage listeners must never see a press, even without a binding.
             e.stopImmediatePropagation();
-            e.preventDefault();
             log("key " + e.keyCode);
+            var allowText:Boolean = false;
             // Holding Enter must never capture or confirm the same press.
-            if (!held[e.keyCode] && menu.handleKey(KeyBindings.chord(e), e.keyCode, e.charCode)) {
-                held[e.keyCode] = true;
+            if (!held[e.keyCode]) {
+                if (menu.handleKey(KeyBindings.chord(e), e.keyCode)) held[e.keyCode] = true;
+                allowText = menu.textKey && e.target == textInput;
+                syncTextInput();
             }
+            if (!allowText) e.preventDefault();
         }
 
         private function onFrame(e:Event):void {
             menu.update();
+            syncTextInput();
             menu.tick();
             var map:Object = data.mode == "map" ? maps.instance : null;
             footsteps.update(map && map.stage ? map.player : null, mapNumber(), options.sound);
@@ -142,7 +179,10 @@ package {
             switch (req.cmd) {
                 case "gui": return menu.inspect();
                 case "events": return events.read(uint(req.since));
-                case "input": return menu.input(req.action);
+                case "input":
+                    var result:Object = menu.input(req.action);
+                    syncTextInput();
+                    return result;
                 case "state":
                     var map:Object = data.mode == "map" ? domain.getDefinition("Maps").instance : null;
                     var player:Object = map ? map.player : null;
@@ -165,9 +205,9 @@ package {
                 case "key":
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
-                    var character:uint = req.character ? String(req.character).charCodeAt(0) : 0;
+                    var character:String = req.character ? String(req.character) : "";
                     if (!character && !req.ctrl && !req.alt && (code == 32 || (code >= 48 && code <= 57) || (code >= 65 && code <= 90)))
-                        character = code >= 65 && !req.shift ? code + 32 : code;
+                        character = String.fromCharCode(code >= 65 && !req.shift ? code + 32 : code);
                     var receiver:InteractiveObject = game.stage.focus || game.stage;
                     // Probe just ahead of the game's default-priority stage listeners.
                     var leaked:Array = [];
@@ -176,8 +216,12 @@ package {
                     keyStage.addEventListener(KeyboardEvent.KEY_DOWN, probe, false, 1);
                     keyStage.addEventListener(KeyboardEvent.KEY_UP, probe, false, 1);
                     try {
-                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, character, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
-                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, character, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                        // Synthetic key events do not generate native text input.
+                        var down:KeyboardEvent = new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift));
+                        if (receiver.dispatchEvent(down) && receiver == textInput && character)
+                            receiver.dispatchEvent(new TextEvent(TextEvent.TEXT_INPUT, true, true, character));
+                        receiver = game.stage.focus || game.stage;
+                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
                     } finally {
                         keyStage.removeEventListener(KeyboardEvent.KEY_DOWN, probe);
                         keyStage.removeEventListener(KeyboardEvent.KEY_UP, probe);
