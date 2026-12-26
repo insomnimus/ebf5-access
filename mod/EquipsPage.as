@@ -37,7 +37,8 @@ package {
             equipment = reader.equipment;
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
@@ -46,8 +47,8 @@ package {
                 slot = 0;
                 return;
             }
-            var selected:Object = next.equipsMenu.visible ? next.prevPlayer : null;
-            var picking:Boolean = selected && (next.equipList.visible || next.equipList2.visible);
+            var selected:Object = state.mapPath != "equips" ? next.prevPlayer : null;
+            var picking:Boolean = selected && state.mapPath == "equips/list/equip";
             var changed:Boolean = next != hud || selected != player || picking != (choices != null) ||
                                   (selected && icons != gui.activeIcons);
             if (!changed && !restore) return;

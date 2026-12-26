@@ -2,7 +2,6 @@ package {
     import flash.display.*;
     import flash.events.MouseEvent;
     import flash.system.ApplicationDomain;
-    import flash.utils.getQualifiedClassName;
 
     public class MenuDriver {
         private var game:MovieClip;
@@ -24,6 +23,12 @@ package {
         private var buffers:ItemBuffers;
         private var panel:MovieClip;
         private var page:String;
+
+        public function nativeState():Object {
+            var state:GameState = new GameState(game);
+            return {screen:state.screen, mapPath:state.mapPath, allowsMovement:state.allowsMovement,
+                    shopType:state.shop ? state.shop.type : null};
+        }
         private var loadingSave:Boolean;
         private var picker:String;
         private var parentFocus:String;
@@ -65,46 +70,13 @@ package {
                 if (languageChanged) overlay.refresh();
                 return;
             }
-            var current:MovieClip;
-            var textbox:MovieClip;
-            var hud:MovieClip;
-            var battle:MovieClip;
-            var prompt:MovieClip;
-            var screen:String = "other";
-            for (var i:int = game.numChildren - 1; i >= 0; i--) {
-                var clip:MovieClip = game.getChildAt(i) as MovieClip;
-                if (!clip || !clip.visible || !clip.alpha) continue;
-                var type:String = getQualifiedClassName(clip);
-                if (clip.name == "preloader") screen = "language";
-                else if (type == "IntroMovie") screen = "intro";
-                else if (type == "MainMenu") screen = clip.currentMenu;
-                else if (type == "BattleMenu") {
-                    battle = clip;
-                    if (clip.speechBox && clip.speechBox.visible) textbox = clip.speechBox;
-                    else if (clip.naming && clip.naming.visible) {
-                        current = clip.naming;
-                        screen = "combat.naming";
-                    } else if (clip.awardDisplay && clip.awardDisplay.visible && clip.awardDisplay.done.visible) {
-                        current = clip.awardDisplay;
-                        screen = "combat.victory";
-                    }
-                    break;
-                } else if (type == "MapMenu") {
-                    if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
-                    else {
-                        if (clip.quitMenu && clip.quitMenu.visible) {
-                            prompt = clip.quitMenu;
-                            screen = "overworld.quit";
-                        } else if (clip.cheatsMenu && clip.cheatsMenu.visible) screen = "overworld.options.cheats";
-                        else if (clip.optionsMenu && clip.optionsMenu.visible) screen = "overworld.options";
-                        if (screen == "other") hud = clip;
-                        else current = clip;
-                    }
-                    break;
-                } else continue;
-                current = clip;
-                break;
-            }
+            var state:GameState = new GameState(game);
+            var current:MovieClip = state.current;
+            var textbox:MovieClip = state.textbox;
+            var hud:MovieClip = state.hud;
+            var battle:MovieClip = state.battle;
+            var prompt:MovieClip = state.prompt;
+            var screen:String = state.screen;
             // Returning from a map can leave keyboard focus on its detached player.
             if (screen == "title" && game.stage.focus && !game.stage.focus.stage)
                 game.stage.focus = null;
@@ -125,10 +97,10 @@ package {
             dialogue.update(textbox, restore || languageChanged, battle != null);
             if (hud && !world.active && list && index >= 0 && list.help[list.items[index].id])
                 buffers.clear();
-            world.update(hud, restore || languageChanged, loaded);
-            combat.update(battle, restore || languageChanged);
+            world.update(state, restore || languageChanged, loaded);
+            combat.update(state, restore || languageChanged);
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
-            sounds.updateMap(mapMenu ? current : hud);
+            sounds.updateMap(state.mapPath);
             var changed:Boolean = current != panel || screen != page;
             if (changed) editor = null;
             // A mouse interaction can replace the active panel or its rows.
@@ -177,7 +149,7 @@ package {
             page = screen;
             list = next;
             index = list.items.length ? 0 : -1;
-            for (i = 0; i < list.items.length; i++) {
+            for (var i:int = 0; i < list.items.length; i++) {
                 if (list.items[i].id == wanted) index = i;
             }
             if (index >= 0 && (restore || languageChanged || changed || oldId != list.items[index].id)) {

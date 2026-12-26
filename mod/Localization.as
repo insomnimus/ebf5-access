@@ -1568,6 +1568,10 @@ package {
             return key in names && names[key] && names[key].name ? names[key].name : text("tile.foe");
         }
 
+        public function shopAction(buying:Boolean):String {
+            return strings.getMenusFile()[buying ? "shop1" : "shop2"];
+        }
+
         public function pageName(id:String):String {
             return strings.getMenusFile()[pageLabels[id]];
         }

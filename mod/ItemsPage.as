@@ -38,7 +38,8 @@ package {
             allAllies = domain.getDefinition("Target").ALL_ALLY;
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
@@ -52,7 +53,7 @@ package {
             if (!hud.itemMenu.visible) hud.selectItem(1);
             // The four category buttons select different frames of the same panel.
             var number:int = [0,3,4,2,1][hud.itemMenu.currentFrame];
-            var held:Object = hud.cursor && hud.selectedItem && hud.selectedItem.quantity ? hud.selectedItem : null;
+            var held:Object = state.mapPath == "items/target" && hud.selectedItem.quantity ? hud.selectedItem : null;
             if (!restore && number == tab && icons == gui.activeIcons && selected == held) return;
             var changed:Boolean = number != tab;
             if (changed && tab) sounds.play("tabChange");

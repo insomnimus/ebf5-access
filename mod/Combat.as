@@ -47,14 +47,14 @@ package {
         public function get active():Boolean { return actor != null; }
         public function get logOpen():Boolean { return logIndex >= 0; }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state.battle;
             if (next != hud) {
                 hud = next;
                 reset();
             }
             if (!hud) return;
-            if (!hud.commandMenu || !hud.commandMenu.visible || hud.speechBox.visible ||
-                hud.stats.visible || hud.naming.visible || hud.awardDisplay.visible ||
+            if (!state.commandsVisible ||
                 COMMANDS.indexOf(hud.currentMenu) < 0 || hud.currentMenu == "equip" || hud.currentMenu == "item") {
                 if (active) reset();
                 return;

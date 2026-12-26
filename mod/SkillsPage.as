@@ -44,7 +44,8 @@ package {
             empty = domain.getDefinition("Equips").empty;
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
@@ -54,9 +55,9 @@ package {
                 character = 0;
                 return;
             }
-            var who:Object = next.skillsMenu.visible ? next.prevPlayer : null;
-            var skill:Object = who && next.skillsMenu.currentFrame != 1 ? next.skillsMenu.display1.data : null;
-            var list:Object = !who ? null : next.skillEquip1.visible ? next.skillEquip1 : next.skillEquip2.visible ? next.skillEquip2 : null;
+            var who:Object = state.mapPath != "skills" ? next.prevPlayer : null;
+            var skill:Object = who && state.skillDetail ? next.skillsMenu.display1.data : null;
+            var list:Object = state.skillPicker;
             var changed:Boolean = next != hud || who != player || skill != selected || list != picker || icons != gui.activeIcons;
             if (!changed && !restore) return;
             var opening:Boolean = !hud;
@@ -105,7 +106,7 @@ package {
                     if (!icon || icon.parent != hud.skillsMenu) continue;
                     if (icon.param2 == 0) {
                         groups.push([]);
-                        names.push(menu["skills" + (groups.length + 1)].replace(/[\s:：]+$/g, ""));
+                        names.push(menu["skills" + (groups.length + 1)].replace(/[\s:ï¼š]+$/g, ""));
                     }
                     groups[groups.length - 1].push(icon);
                 }

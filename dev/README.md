@@ -28,6 +28,10 @@ Run `python -B dev/combat_events.py` in capture-only mode on an English solo Mat
 
 ## Working loop
 
+`mod/GameState.as` reads the native interface for input routing, page updates and menu sounds. Compare `state.nativeUI` (native screen, map panel path, movement routing and shop type) with `gui` (accessible focus and actions). Native panel names can differ from shortcut names, such as `minimap` and `overworld.map`. Movement routing only indicates whether the interface allows map input. The player can still be busy.
+
+Run `python -B dev/shop.py` facing shop0 on map 153 with enough funds for the first material. It opens Buy and Sell through native controls, checks the available confirmations and backs out with Escape without trading.
+
 - Run `pwsh -NoProfile -File dev/dev.ps1 watch` in another terminal. It builds once and polls `mod/**/*.as` and MP3 and WAV files under `extra-sounds/` every 500 ms. Ctrl+C stops watching.
 - For a single rebuild and swap use `pwsh -NoProfile -File dev/dev.ps1 reload`. Use `build` for an offline compile of both SWFs.
 - Run `python dev/client.py reload` to reload the last compiled SWF without rebuilding.

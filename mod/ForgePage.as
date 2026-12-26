@@ -18,6 +18,7 @@ package {
         private var selected:Object;
         private var level:int;
         private var choices:Array;
+        private var listOpen:Boolean;
         private var rows:Array;
         private var help:Object;
         private var tab:int;
@@ -36,7 +37,8 @@ package {
             summons = domain.getDefinition("Summons");
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
@@ -48,8 +50,9 @@ package {
             }
             var opening:Boolean = next != hud;
             hud = next;
-            var item:Object = hud.forgeMenu2.visible ? hud.forgeMenu2.data : null;
-            var changed:Boolean = opening || icons != gui.activeIcons || selected != item ||
+            var item:Object = state.mapPath == "forge/list/detail" ? hud.forgeMenu2.data : null;
+            var showingList:Boolean = state.mapPath != "forge";
+            var changed:Boolean = opening || listOpen != showingList || icons != gui.activeIcons || selected != item ||
                                   (item && level != item.level);
             if (!changed) {
                 if (restore) show(tab);
@@ -60,7 +63,8 @@ package {
             selected = item;
             level = item ? item.level : 0;
             choices = [];
-            if (hud.forgeMenu.visible) {
+            listOpen = showingList;
+            if (listOpen) {
                 // Disabled icons still represent owned equipment that can be inspected.
                 for each (var icon:Object in icons)
                     if (icon && icon.parent == hud.forgeMenu) choices.push(icon.data);
@@ -68,7 +72,7 @@ package {
                 indices[2] = Math.max(0, choices.indexOf(item));
             }
             indices[3] = 0;
-            show(item ? 3 : hud.forgeMenu.visible ? 2 : 1, opening);
+            show(item ? 3 : listOpen ? 2 : 1, opening);
         }
 
         private function tabName():String {
@@ -136,7 +140,7 @@ package {
             for (i = 0; i < materials.length; i += 2) {
                 var material:Object = materials[i];
                 var owned:int = material is summon ? (summons.OWNED_SUMMONS.indexOf(material) >= 0 ? 1 : 0) : material.quantity;
-                line("material" + i, material.name + " ×" + materials[i + 1] + " (" + owned + ")");
+                line("material" + i, material.name + " Ã—" + materials[i + 1] + " (" + owned + ")");
             }
             var label:String = clean(menu.forge18);
             rows.push({id:"upgrade", role:"button", label:label.charAt(0) + label.substr(1).toLowerCase(),
@@ -157,7 +161,7 @@ package {
         }
 
         private function get populated():int {
-            return selected ? 3 : hud.forgeMenu.visible ? 2 : 1;
+            return selected ? 3 : listOpen ? 2 : 1;
         }
 
         public function actions():Array {

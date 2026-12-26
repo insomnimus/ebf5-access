@@ -39,7 +39,8 @@ package {
                 + ", " + slot.txt2.text + " " + slot.levels.text;
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (!hud) return;
                 hud = menu = null;
@@ -61,8 +62,7 @@ package {
                 index = -1;
                 return;
             }
-            var dialog:MovieClip = menu.confirmMenu && menu.confirmMenu.visible ? menu.confirmMenu :
-                menu.deleteMenu && menu.deleteMenu.visible ? menu.deleteMenu : null;
+            var dialog:MovieClip = state.saveDialog;
             var changed:Boolean = slots != menu.slots;
             if (!restore && !changed && (prompt ? prompt.dialog : null) == dialog) return;
             slots = menu.slots;

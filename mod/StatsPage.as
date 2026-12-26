@@ -30,7 +30,8 @@ package {
             status = domain.getDefinition("Status");
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(state:GameState, restore:Boolean):void {
+            var next:MovieClip = state ? state.hud : null;
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
@@ -38,7 +39,7 @@ package {
                 rows = null;
                 return;
             }
-            var selected:Object = next.statsMenu.visible ? next.prevPlayer : null;
+            var selected:Object = state.mapPath == "stats/list" ? next.prevPlayer : null;
             if (next == hud && selected == player && !restore) return;
             var opening:Boolean = next != hud;
             if (opening || selected != player) index = 0;
