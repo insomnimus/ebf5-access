@@ -29,11 +29,14 @@ package {
         private var objects:Array;
         private var nativeMenu:String;
         private var cursor:Object;
+        private var settings:Object;
+        private var quick:CombatOptions;
         private var logIndex:int = -1;
         private var emptyLog:Array;
 
         public function Combat(domain:ApplicationDomain, language:Localization, announce:Function,
                                cues:InterfaceSounds, reader:ItemBuffers) {
+            settings = domain.getDefinition("Options");
             battle = domain.getDefinition("Battle");
             strings = domain.getDefinition("text.SetStrings");
             locale = language;
@@ -45,7 +48,8 @@ package {
         }
 
         public function get active():Boolean { return actor != null; }
-        public function get logOpen():Boolean { return logIndex >= 0; }
+        public function get menuOpen():Boolean { return logOpen || quick != null; }
+        private function get logOpen():Boolean { return logIndex >= 0; }
 
         public function update(state:GameState, restore:Boolean):void {
             var next:MovieClip = state.battle;
@@ -67,6 +71,7 @@ package {
             }
             // Also follow mouse selection, cancellation and reloads during targeting.
             if (opening || nativeMenu != hud.currentMenu || cursor != hud.cursor) {
+                quick = null;
                 logIndex = -1;
                 lane = 2;
                 positions[2] = COMMANDS.indexOf(hud.currentMenu);
@@ -74,13 +79,15 @@ package {
                 picker = hud.currentMenu == "recent" && !aiming ? null : hud.currentMenu;
                 rebuild(0, opening ? details.name(actor) + ", " : "");
             } else if (restore) {
-                if (logOpen) readLog();
+                if (quick) quick.read();
+                else if (logOpen) readLog();
                 else rebuild(index);
             }
         }
 
         private function reset():void {
             if (active) buffers.clear();
+            quick = null;
             actor = cursor = null;
             logIndex = -1;
             nativeMenu = picker = null;
@@ -92,17 +99,18 @@ package {
         }
 
         public function actions():Array {
+            if (quick) return quick.actions();
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
-            var result:Array = ["mod.open","combat.log"].concat(KeyBindings.combatReads);
-            if (aiming) return result.concat("combat.left","combat.right","combat.back","combat.activate");
+            var result:Array = ["mod.open","combat.log","combat.back"].concat(KeyBindings.combatReads);
+            if (aiming) return result.concat("combat.left","combat.right","combat.activate");
             result.push("combat.up","combat.down","combat.first","combat.last");
             if (!picker) result.push("combat.left","combat.right");
-            else result.push("combat.back");
             if (lane == 2) result.push("combat.activate","combat.search.start");
             return result;
         }
 
         public function inspect():Object {
+            if (quick) return quick.inspect();
             if (logOpen) return {screen:"combat.log", items:logRows, focused:logIndex, actions:actions()};
             var screen:String = aiming ? "target" : picker ? "picker." + picker : LANES[lane];
             return {screen:"combat." + screen, items:rows, focused:index, actions:actions(),
@@ -302,7 +310,26 @@ package {
             } else MenuDriver.announceItem(locale, speak, events.entries, logIndex);
         }
 
+        private function openOptions():void {
+            quick = new CombatOptions(hud, battle, settings, strings, locale, speak, sounds, buffers);
+            if (!quick.available) {
+                quick = null;
+                speak(locale.text("combat.unavailable"), true);
+                return;
+            }
+            sounds.play("menuOpen");
+            quick.read(strings.getMenusFile().hud9 + ", ");
+        }
+
         public function input(action:String, destination:int = -1):void {
+            if (quick) {
+                if (!quick.input(action, destination)) {
+                    quick = null;
+                    sounds.play("menuClose");
+                    focus(index);
+                }
+                return;
+            }
             var read:Object = KeyBindings.readById[action];
             if (read) {
                 var units:Array = read.party ? battle.players.concat(battle.standbyPlayers) : roster(battle.foes);
@@ -336,6 +363,10 @@ package {
                 return;
             }
             if (action == "combat.back") {
+                if (!aiming && !picker) {
+                    openOptions();
+                    return;
+                }
                 sounds.play("menuClose");
                 if (aiming) cancelTarget();
                 else {

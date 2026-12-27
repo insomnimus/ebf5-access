@@ -63,7 +63,9 @@ During your turn, use the number row from any lane, move list or target without 
 - **Alt+1–5** reads an enemy’s stat changes and conditions with counts, without descriptions.
 - **Shift+Alt+1–5** does the same for party members.
 
-Empty slots say “Unavailable”. The game only offers Options and Save outside battle.
+Empty slots say “Unavailable”. The full Options menu and Save are available outside battle.
+
+Press **Escape** from any combat lane to open Options. If you’re choosing a target or browsing moves, **Escape** cancels targeting or closes the move list first. Use **Up/Down** to browse anti-aliasing, fullscreen, music volume and sound volume. **Enter** opens the anti-aliasing picker, toggles fullscreen or mutes and restores a volume. Adjust volume with **Left/Right** in 5% steps or hold **Shift** for 1%. **Escape** cancels the picker or returns to your combat selection. Rebind **Cancel / Go back / Open options** under **Combat**. The open menu uses **Menus and menu-like screens** bindings.
 
 Press **L** during your turn to open the read-only combat log from any lane, move list, or target. It records action and result announcements for the current battle, oldest first. Each time you open it, focus starts on the newest entry. Use **Up/Down**, **Home/End**, and **Ctrl+F** to review entries. **Escape** returns to the same combat selection. Rebind **Open combat log** under **Combat**. Navigation and search use your **Menus and menu-like screens** bindings.
 

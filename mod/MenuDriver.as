@@ -232,7 +232,7 @@ package {
         }
 
         private function get combatControls():Boolean {
-            return combat.active && !combat.logOpen && !overlay.active;
+            return combat.active && !combat.menuOpen && !overlay.active;
         }
 
         private function searchable(view:Object):Boolean {
@@ -247,6 +247,8 @@ package {
             if (combat.active) return combat.inspect();
             return {screen:list.screen, items:list.items, focused:index, actions:actions()};
         }
+
+        public static const VOLUME_DELTAS:Object = {"ui.left":-5, "ui.right":5, "ui.fineLeft":-1, "ui.fineRight":1, "ui.activate":0};
 
         private function volume(id:String, delta:int):void {
             // The original slider samples mouseX even for synthetic events.
@@ -328,7 +330,7 @@ package {
                 return true;
             }
             var modal:Boolean = overlay.active;
-            var mode:String = dialogue.active ? "dialogues" : combat.logOpen ? "menus" : combat.active ? "combat" :
+            var mode:String = dialogue.active ? "dialogues" : combat.menuOpen ? "menus" : combat.active ? "combat" :
                               world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
             // Advance can share the default Activate key even on read-only rewards.
@@ -428,11 +430,8 @@ package {
             var id:String = action == "ui.back" ? list.back : list.items[index].id;
             var previous:String = list.screen;
             var item:Object = list.items[index];
-            if (item.role == "slider" && action != "ui.back" &&
-                (action == "ui.activate" || action == "ui.left" || action == "ui.right" ||
-                 action == "ui.fineLeft" || action == "ui.fineRight")) {
-                var deltas:Object = {"ui.left":-5, "ui.right":5, "ui.fineLeft":-1, "ui.fineRight":1, "ui.activate":0};
-                volume(id, deltas[action]);
+            if (item.role == "slider" && action in VOLUME_DELTAS) {
+                volume(id, VOLUME_DELTAS[action]);
             } else if (action == "ui.activate" || action == "ui.back") {
                 if (action == "ui.activate" && item.role == "editable") {
                     editor = new TextEditor(list.targets[id], locale, speak);

@@ -10,6 +10,7 @@ package {
                 "combat.captured":"Captured {0}", "combat.captureFailed":"Failed to capture {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Available", "combat.unavailable":"Unavailable",
+                "combat.back":"Cancel / Go back / Open options",
                 "combat.log":"Open combat log", "combat.logEmpty":"Combat log is empty",
                 "combat.enemyHP":"Enemy {0} HP", "combat.partyHP":"Party member {0} HP and Limit",
                 "combat.enemyConditions":"Enemy {0} conditions", "combat.partyConditions":"Party member {0} conditions",
@@ -156,6 +157,7 @@ package {
                 "combat.captured":"Has capturado a {0}", "combat.captureFailed":"No has podido capturar a {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"No disponible",
+                "combat.back":"Cancelar / Volver / Abrir opciones",
                 "combat.log":"Abrir el registro de combate", "combat.logEmpty":"El registro de combate está vacío",
                 "combat.enemyHP":"PS del enemigo {0}", "combat.partyHP":"PS y límite del aliado {0}",
                 "combat.enemyConditions":"Estados del enemigo {0}", "combat.partyConditions":"Estados del aliado {0}",
@@ -309,6 +311,7 @@ package {
                 "combat.captured":"Você capturou {0}", "combat.captureFailed":"Não foi possível capturar {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponível", "combat.unavailable":"Indisponível",
+                "combat.back":"Cancelar / Voltar / Abrir opções",
                 "combat.log":"Abrir registro de batalha", "combat.logEmpty":"O registro de batalha está vazio",
                 "combat.enemyHP":"PV do inimigo {0}", "combat.partyHP":"PV e limite do aliado {0}",
                 "combat.enemyConditions":"Condições do inimigo {0}", "combat.partyConditions":"Condições do aliado {0}",
@@ -462,6 +465,7 @@ package {
                 "combat.captured":"Vous avez capturé {0}", "combat.captureFailed":"Impossible de capturer {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Disponible", "combat.unavailable":"Indisponible",
+                "combat.back":"Annuler / Retour / Ouvrir les options",
                 "combat.log":"Ouvrir le journal de combat", "combat.logEmpty":"Le journal de combat est vide",
                 "combat.enemyHP":"PV de l’ennemi {0}", "combat.partyHP":"PV et limite de l’allié {0}",
                 "combat.enemyConditions":"États de l’ennemi {0}", "combat.partyConditions":"États de l’allié {0}",
@@ -615,6 +619,7 @@ package {
                 "combat.captured":"{0} gefangen", "combat.captureFailed":"{0} konnte nicht gefangen werden",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
+                "combat.back":"Abbrechen / Zurück / Optionen öffnen",
                 "combat.log":"Kampfprotokoll öffnen", "combat.logEmpty":"Das Kampfprotokoll ist leer",
                 "combat.enemyHP":"LP von Gegner {0}", "combat.partyHP":"LP und Limit von Gruppenmitglied {0}",
                 "combat.enemyConditions":"Zustände von Gegner {0}", "combat.partyConditions":"Zustände von Gruppenmitglied {0}",
@@ -767,6 +772,7 @@ package {
                 "combat.captured":"Schwytano {0}", "combat.captureFailed":"Nie udało się schwytać {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
+                "combat.back":"Anuluj / Wróć / Otwórz opcje",
                 "combat.log":"Otwórz dziennik walki", "combat.logEmpty":"Dziennik walki jest pusty",
                 "combat.enemyHP":"PŻ wroga {0}", "combat.partyHP":"PŻ i limit sojusznika {0}",
                 "combat.enemyConditions":"Efekty wroga {0}", "combat.partyConditions":"Efekty sojusznika {0}",
@@ -919,6 +925,7 @@ package {
                 "combat.captured":"Поймано: {0}", "combat.captureFailed":"Не удалось поймать {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Доступно", "combat.unavailable":"Недоступно",
+                "combat.back":"Отменить / Назад / Открыть настройки",
                 "combat.log":"Открыть журнал боя", "combat.logEmpty":"Журнал боя пуст",
                 "combat.enemyHP":"ОЗ врага {0}", "combat.partyHP":"ОЗ и лимит союзника {0}",
                 "combat.enemyConditions":"Эффекты врага {0}", "combat.partyConditions":"Эффекты союзника {0}",
@@ -1070,6 +1077,7 @@ package {
                 "combat.captured":"已捕获{0}", "combat.captureFailed":"未能捕获{0}",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"不可用",
+                "combat.back":"取消 / 返回 / 打开选项",
                 "combat.log":"打开战斗记录", "combat.logEmpty":"暂无战斗记录",
                 "combat.enemyHP":"敌人{0}的生命值", "combat.partyHP":"队员{0}的生命值和极限槽",
                 "combat.enemyConditions":"敌人{0}的状态", "combat.partyConditions":"队员{0}的状态",
@@ -1203,6 +1211,7 @@ package {
                 "combat.captured":"已捕獲{0}", "combat.captureFailed":"未能捕獲{0}",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"可用", "combat.unavailable":"無法使用",
+                "combat.back":"取消 / 返回 / 開啟選項",
                 "combat.log":"開啟戰鬥紀錄", "combat.logEmpty":"目前沒有戰鬥紀錄",
                 "combat.enemyHP":"敵人{0}的生命值", "combat.partyHP":"隊員{0}的生命值和極限槽",
                 "combat.enemyConditions":"敵人{0}的狀態", "combat.partyConditions":"隊員{0}的狀態",
@@ -1336,6 +1345,7 @@ package {
                 "combat.captured":"Đã bắt được {0}", "combat.captureFailed":"Không bắt được {0}",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
+                "combat.back":"Hủy / Quay lại / Mở tùy chọn",
                 "combat.log":"Mở nhật ký chiến đấu", "combat.logEmpty":"Nhật ký chiến đấu trống",
                 "combat.enemyHP":"HP của địch {0}", "combat.partyHP":"HP và thanh giới hạn của đồng đội {0}",
                 "combat.enemyConditions":"Trạng thái của địch {0}", "combat.partyConditions":"Trạng thái của đồng đội {0}",
@@ -1484,6 +1494,7 @@ package {
                 "combat.captured":"{0} 포획 성공", "combat.captureFailed":"{0} 포획 실패",
                 "combat.condition":"{0}: {1}",
                 "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
+                "combat.back":"취소 / 뒤로 / 옵션 열기",
                 "combat.log":"전투 기록 열기", "combat.logEmpty":"전투 기록이 없습니다",
                 "combat.enemyHP":"적 {0}의 HP", "combat.partyHP":"아군 {0}의 HP와 리미트",
                 "combat.enemyConditions":"적 {0}의 상태", "combat.partyConditions":"아군 {0}의 상태",
@@ -1620,6 +1631,7 @@ package {
                 "combat.captured":"{0}を捕獲しました", "combat.captureFailed":"{0}の捕獲に失敗しました",
                 "combat.condition":"{0}：{1}",
                 "combat.available":"使用可能", "combat.unavailable":"使用不可",
+                "combat.back":"キャンセル / 戻る / オプションを開く",
                 "combat.log":"戦闘ログを開く", "combat.logEmpty":"戦闘ログは空です",
                 "combat.enemyHP":"敵{0}のHP", "combat.partyHP":"味方{0}のHPとリミット",
                 "combat.enemyConditions":"敵{0}の状態", "combat.partyConditions":"味方{0}の状態",
@@ -1809,7 +1821,7 @@ package {
             if (key == "combat.left") return text("ui.up");
             if (key == "combat.right") return text("ui.down");
             if (key.indexOf("combat.search") == 0) return text(key.substr(7));
-            if (/^combat\.(activate|back|first|last)$/.test(key)) return text("ui." + key.substr(7));
+            if (/^combat\.(activate|first|last)$/.test(key)) return text("ui." + key.substr(7));
             if (/^tab\.[1-4]$/.test(key)) return format("focusTab", key.substr(4));
             var move:Object = cursorMoves[key];
             if (move) return format(move.move + "Cursor", text(move.direction));
