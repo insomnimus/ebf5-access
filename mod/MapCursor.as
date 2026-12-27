@@ -59,6 +59,9 @@ package {
         }
 
         // The player occupies the tile for feedback without blocking cursor travel.
+        public function get column():int { return x; }
+        public function get row():int { return y; }
+
         private function get onPlayer():Boolean { return x == player.X && y == player.Y; }
 
         private function targetY():int {

@@ -111,14 +111,14 @@ By default the cursor announces empty ground. Enable **Do not report empty groun
 
 ### Exploring with the scanner
 
-Press **Page Down** to hear the nearest point of interest. The scanner starts in All and includes secret pickups and unrevealed chests. It counts each horizontal or vertical tile as one meter, regardless of obstacles. For example, two tiles north and one east count as three meters.
+By default, **Page Down** starts with the point of interest nearest the cursor. Moving the cursor reorders the list while keeping your selection. Spoken distances and directions are always relative to the player. The scanner starts in All and includes secret pickups and unrevealed chests. It counts each horizontal or vertical tile as one meter, regardless of obstacles. For example, two tiles north and one east count as three meters.
 
 | Key | Action |
 |---|---|
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
 | E, Q, R, N, T, O | Find the next exit (E), loot (Q), enemy (R), NPC (N), sign (T) or object (O). Hold Shift for the previous item. |
 | Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
-| Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
+| Ctrl+Shift+P | Cycle through distance to the cursor, distance to the player and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 
 When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.

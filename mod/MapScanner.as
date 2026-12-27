@@ -38,8 +38,8 @@ package {
         private var mapPlayer:Object;
         private var selected:String;
         private var index:int = -1;
-        private var px:int;
-        private var py:int;
+        private var originX:int;
+        private var originY:int;
         private var language:int;
         private var sort:String;
 
@@ -59,7 +59,7 @@ package {
         }
 
         // Compare the small, fixed-size grid without allocating on idle frames.
-        // Player movement alone only changes distances in the active list.
+        // Moving the sort origin alone only changes distances in the active list.
         public function update(next:Object, force:Boolean = false, announceEntry:Boolean = true):void {
             if (!next || !next.player || maps.outOfGrid(next.player.X, next.player.Y)) {
                 if (map && !map.stage) dispose();
@@ -100,10 +100,12 @@ package {
                     }
                 }
             }
-            var moved:Boolean = px != map.player.X || py != map.player.Y;
-            if (!changed && !moved && sort == config.scannerSort) return;
-            px = map.player.X;
-            py = map.player.Y;
+            var mode:String = config.scannerSort;
+            var x:int = mode == "nearestCursor" ? cursor.column : map.player.X;
+            var y:int = mode == "nearestCursor" ? cursor.row : map.player.Y;
+            if (!changed && sort == mode && originX == x && originY == y) return;
+            originX = x;
+            originY = y;
             language = options.language;
             if (changed) {
                 area = currentName();
@@ -112,12 +114,12 @@ package {
                 rebuild();
             }
             for each (var item:Object in items) {
-                item.distance = Math.abs(item.x - px) + Math.abs(item.y - py);
+                item.distance = Math.abs(item.x - originX) + Math.abs(item.y - originY);
                 // Keep one identity for a wide exit or block but target its closest tile.
                 if (footprints[item.id]) {
                     item.distance = int.MAX_VALUE;
                     for each (var tile:Object in footprints[item.id]) {
-                        var distance:int = Math.abs(tile.x - px) + Math.abs(tile.y - py);
+                        var distance:int = Math.abs(tile.x - originX) + Math.abs(tile.y - originY);
                         if (distance >= item.distance) continue;
                         item.distance = distance;
                         item.x = tile.x;
@@ -125,9 +127,9 @@ package {
                     }
                 }
             }
-            if (!changed && sort == "alphabetical" && sort == config.scannerSort) return;
-            sort = config.scannerSort;
-            if (sort == "nearest") items.sortOn(["distance","id"], [Array.NUMERIC,0]);
+            if (!changed && sort == "alphabetical" && sort == mode) return;
+            sort = mode;
+            if (sort != "alphabetical") items.sortOn(["distance","id"], [Array.NUMERIC,0]);
             else items.sortOn(["name","id"], [Array.CASEINSENSITIVE,0]);
             index = -1;
             for (i = 0; i < items.length; i++) if (items[i].id == selected) index = i;
@@ -455,7 +457,9 @@ package {
             var action:String = entry.id;
             if (!map || !map.stage || !map.player || maps.outOfGrid(map.player.X, map.player.Y)) return;
             if (action == "scanner.sort") {
-                if (!config.save("scannerSort", config.scannerSort == "nearest" ? "alphabetical" : "nearest")) {
+                var modes:Array = ModConfig.SCANNER_SORTS;
+                var next:int = (modes.indexOf(config.scannerSort) + 1) % modes.length;
+                if (!config.save("scannerSort", modes[next])) {
                     speak(locale.text("settingError"), true);
                     return;
                 }

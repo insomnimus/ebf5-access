@@ -48,7 +48,7 @@ Run `python -B dev/combat.py` from `combat.bottom` on an English turn with defau
 
 The persistent host owns the game Loader and TCP listener. Each rebuild gets a new child ApplicationDomain of the game domain. Get game classes via `domain.getDefinition("Game")`. Keep mod constructors free of side effects. Attach listeners in `start` and release all listeners, timers and references held by game objects in `dispose`. Handle partial startup in disposal. The host starts the candidate before retiring the previous generation. A load or startup error keeps the old module active. Changes already made to game state are not rolled back.
 
-The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances.
+The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances from the cursor in `nearestCursor` mode and from the player otherwise.
 
 Use the scanner item's `labelKey` for world label overrides in `mod/WorldLabels.as`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Built-in values are localization keys and may include `{0}` for the default name. The mod seeds `overworld-name-overrides/mod.json` with localization keys on first run. The adjacent `user.json` holds literal names and takes precedence. Both files reload with the mod. Known exits resolve the destination map before applying any label specific to the exit. Interaction requirements are added after resolving the name.
 

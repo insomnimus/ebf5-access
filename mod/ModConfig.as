@@ -3,6 +3,7 @@ package {
 
     // Keep unknown settings intact when updating one section.
     public class ModConfig {
+        public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
         private var file:JsonSettings;
         private var data:Object;
         public var userLabels:JsonSettings;
@@ -30,7 +31,9 @@ package {
 
         public function toggleGround():Boolean { return save("skipGround", !skipGround); }
 
-        public function get scannerSort():String { return data.scannerSort == "alphabetical" ? "alphabetical" : "nearest"; }
+        public function get scannerSort():String {
+            return SCANNER_SORTS.indexOf(data.scannerSort) >= 0 ? data.scannerSort : SCANNER_SORTS[0];
+        }
 
         public function get bindings():Object { return data.bindings || {}; }
 

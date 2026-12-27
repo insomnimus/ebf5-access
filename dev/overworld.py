@@ -31,7 +31,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             line, = request("speech", since=cursor)["lines"]
             self.assertEqual(line["text"], "Search...")
             self.assertEqual(press(50, shift=True, character="'")["search"]["query"], "'")
-            self.assertEqual(press(73, character="ı")["search"]["query"], "'ı")
+            self.assertEqual(press(73, character="Ä±")["search"]["query"], "'Ä±")
             press(8)
             self.assertEqual(press(8)["search"]["query"], "")
             for char in "HaTs":
@@ -291,7 +291,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
     def test_scanner(self):
         actions = wait("overworld")["actions"]
         shortcuts = {"Exits": 69, "Loot": 81, "Enemies": 82, "NPCs": 78, "Signs": 84, "Objects": 79}
-        self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 7 + 2 * len(shortcuts))
+        self.assertEqual(len([a for a in actions if a.startswith("scanner.")]), 6 + 2 * len(shortcuts))
 
         def press(code, **mods):
             start = request("speech")["next"]
@@ -331,6 +331,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertEqual(title, "All")
                 break
             self.assertEqual(scanner["index"], 0)
+            origin = request("state")["cursor"] if scanner["sort"] == "nearestCursor" else initial["player"]
             if title == "All":
                 try:
                     self.assertEqual(press(36), items[0]["name"])
@@ -344,9 +345,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             self.assertTrue(speech.startswith(f"{title}, {len(items)}, {items[0]['name']}, "))
             self.assertTrue(speech.endswith(f", 1 of {len(items)}"))
             for item in items:
-                distance = sum(abs(item[k] - initial["player"][k]) for k in ("x", "y"))
+                distance = sum(abs(item[k] - origin[k]) for k in ("x", "y"))
                 self.assertEqual(item["distance"], distance)
-            if scanner["sort"] == "nearest":
+            if scanner["sort"] != "alphabetical":
                 distances = [item["distance"] for item in items]
                 self.assertEqual(distances, sorted(distances))
             if scanner["category"] == start:
@@ -378,17 +379,36 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             size = len(scanner["items"])
             self.assertTrue(press(33).endswith(f", {size} of {size}"))
             self.assertTrue(press(34).endswith(f", 1 of {size}"))
+        modes = {"nearestCursor": "Distance to the cursor", "nearest": "Distance to the player",
+                 "alphabetical": "Alphabetical"}
+        old = scanner["sort"]
+        order = list(modes)
         try:
-            old = scanner["sort"]
-            self.assertEqual(press(80, ctrl=True, shift=True),
-                             "Alphabetical" if old == "nearest" else "Distance to the player")
-            changed = request("state")["scanner"]
-            self.assertNotEqual(changed["sort"], old)
-            if scanner["items"]:
-                self.assertGreaterEqual(changed["index"], 0)
-                self.assertEqual(changed["items"][changed["index"]]["id"], scanner["items"][0]["id"])
+            for step in range(1, len(order) + 1):
+                mode = order[(order.index(old) + step) % len(order)]
+                before = request("state")["scanner"]
+                self.assertEqual(press(80, ctrl=True, shift=True), modes[mode])
+                changed = request("state")["scanner"]
+                self.assertEqual(changed["sort"], mode)
+                if before["index"] >= 0:
+                    self.assertGreaterEqual(changed["index"], 0)
+                    self.assertEqual(changed["items"][changed["index"]]["id"],
+                                     before["items"][before["index"]]["id"])
+                if mode == "nearestCursor" and changed["items"]:
+                    press(33)
+                    current = request("state")["scanner"]
+                    target = current["items"][current["index"]]
+                    press(36)
+                    moved = request("state")["scanner"]
+                    self.assertEqual(moved["items"][moved["index"]]["id"], target["id"])
+                    distances = [item["distance"] for item in moved["items"]]
+                    self.assertEqual(distances, sorted(distances))
+                    self.assertEqual(distances[moved["index"]], 0)
         finally:
-            if request("state")["scanner"]["sort"] != old:
+            request("input", action="cursor.center")
+            for _ in range(len(order)):
+                if request("state")["scanner"]["sort"] == old:
+                    break
                 press(80, ctrl=True, shift=True)
         for title, code in shortcuts.items():
             for reverse in (False, True):
@@ -684,7 +704,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             cost = next(i for i, row in enumerate(rows) if row["id"] == "cost")
             self.assertEqual(rows[cost]["role"], "text")
             for row in rows[cost + 1:-1]:
-                self.assertRegex(row["label"], r" ×\d+ \(\d+\)$")
+                self.assertRegex(row["label"], r" Ã—\d+ \(\d+\)$")
             cursor = request("speech")["next"]
             button = act("ui.last")
             if rows[-1]["disabled"]:

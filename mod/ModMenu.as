@@ -47,8 +47,7 @@ package {
                             value:locale.text(config.skipGround ? "checked" : "unchecked")});
                 items.push({id:"scannerSort", label:locale.text("scannerSort"), role:"picker", value:locale.text(config.scannerSort)});
             } else if (id == "scannerSort") {
-                button("nearest");
-                button("alphabetical");
+                for each (var modeId:String in ModConfig.SCANNER_SORTS) button(modeId);
             } else if (id == "about") {
                 button("homepage");
                 items.push({id:"version", role:"text", label:locale.format("version", VERSION), value:""});
@@ -71,7 +70,7 @@ package {
         }
 
         private function push(id:String):void {
-            stack.push({id:id, index:id == "scannerSort" && config.scannerSort == "alphabetical" ? 1 : 0});
+            stack.push({id:id, index:id == "scannerSort" ? ModConfig.SCANNER_SORTS.indexOf(config.scannerSort) : 0});
             refresh();
         }
 
