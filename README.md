@@ -135,7 +135,7 @@ Press **Shift+K** to rename the selected scanner item or **Shift+M** to rename t
 
 Press **Ctrl+Shift+K** or **Ctrl+Shift+M** to reset the item or map. Reset removes only your label. Exits to a renamed map use its new name unless the exit has a label of its own.
 
-Under **Overworld → Custom Labels** in the hotkey menu, you can also assign keys to rename and reset the item at the cursor. The cursor and scanner share labels. Names persist across saves and languages in `ebf5-access/overworld-name-overrides/user.json` beside the game launcher.
+Under **Overworld → Custom Labels** in the hotkey menu, you can also assign keys to rename and reset the item at the cursor. The cursor and scanner share labels. Names persist across saves and languages in `ebf5-access/overworld-name-overrides/user.json` under `%APPDATA%\org.ebf5access.dev\Local Store` for dev builds and beside the launcher for release builds.
 
 ### Overworld pages
 

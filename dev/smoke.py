@@ -35,7 +35,8 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(options["focused"], 0)
         self.assertIn("Anti-aliasing", options["items"][0]["label"])
         self.assertTrue(any(row["type"] == "MainMenu" for row in request("tree", path=".", depth=1)))
-        image = Path(request("screenshot")["path"]).read_bytes()
+        screenshot = Path(request("screenshot")["path"])
+        image = screenshot.read_bytes()
         self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
 
         before = request("status")
@@ -78,10 +79,9 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
                 cues[cue] += 1
             self.assertEqual(request("state")["cues"], cues)
         self.assertEqual(request("state")["errors"], state["errors"])
-        self.check_bindings()
+        self.check_bindings(screenshot.parent / "ebf5-access" / "config.json")
 
-    def check_bindings(self):
-        config = Path(".tools/dev/ebf5-access/config.json")
+    def check_bindings(self, config):
         if config.exists() and json.loads(config.read_text(encoding="utf-8")).get("bindings"):
             self.fail("Binding tests require a dev profile with default bindings")
 

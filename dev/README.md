@@ -62,7 +62,12 @@ From the title screen with default bindings, run `python -B dev/dialogue.py` to 
 
 Use `input mod.open` or `key 121 --alt` to toggle the mod menu. The inspector reports `mod.capture` while waiting for a key and `mod.confirm` while waiting for Enter or Escape. For example, `key 75 --ctrl --alt --shift` sends Ctrl+Alt+Shift+K.
 
-The config root is `ebf5-access/` beside the launcher, so the development host uses `.tools/dev/ebf5-access/`. On first run, `config.json` imports the previous AIR profile’s `ebf5-access.json` if present. The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
+The dev host keeps player data under `%APPDATA%\org.ebf5access.dev\Local Store`. Back up this folder with the game closed. Cleaning the build directory leaves it intact.
+
+- `#SharedObjects\Game.swf` contains manual saves, autosave, options and miscellaneous game data.
+- `ebf5-access` contains `config.json` and the `overworld-name-overrides` folder. The dev mod copies missing files from `.tools/dev/ebf5-access/` on load. If neither location has a config, it imports the older `ebf5-access.json` from Local Store when available.
+
+The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
 
 Both the smoke and overworld tests use the same Options checks. They exercise pickers, checkboxes and volume steps, cycle through all 12 languages, verify localized speech and focus restoration, and return to English.
 
