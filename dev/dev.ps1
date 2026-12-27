@@ -1,79 +1,88 @@
 param(
-    [ValidateSet('start','build','reload','watch')]
-    [string]$Action = 'reload',
-    [string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
-    [switch]$CaptureOnly,
-    [switch]$SkipCompile
+	[ValidateSet('start', 'build', 'reload', 'watch')]
+	[string]$Action = 'reload',
+	[string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
+	[switch]$CaptureOnly,
+	[switch]$SkipCompile
 )
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
 $dir = '.tools/dev'
 $compiler = '.tools/package/lib/flex_sdk/lib/mxmlc.jar'
-if ($Action -eq 'start' -and (Get-Process 'AccessDev','Epic Battle Fantasy 5' -ErrorAction SilentlyContinue)) {
-    throw 'Close the existing game before starting the dev host.'
+if ($Action -eq 'start' -and (Get-Process 'AccessDev', 'Epic Battle Fantasy 5' -ErrorAction SilentlyContinue)) {
+	throw 'Close the existing game before starting the dev host.'
 }
 if ($SkipCompile) {
-    if ($Action -notin 'start','reload') { throw '-SkipCompile requires start or reload.' }
-    if (!(Test-Path "$dir/AccessMod.swf") -or ($Action -eq 'start' -and !(Test-Path "$dir/Host.swf"))) {
-        throw 'Missing compiled files. Run ./start.ps1 -Compile first.'
-    }
+	if ($Action -notin 'start', 'reload') { throw '-SkipCompile requires start or reload.' }
+	if (!(Test-Path "$dir/AccessMod.swf") -or ($Action -eq 'start' -and !(Test-Path "$dir/Host.swf"))) {
+		throw 'Missing compiled files. Run ./start.ps1 -Compile first.'
+	}
 } elseif (!(Test-Path '.tools/ffdec/flashlib/airglobal.swc')) {
-    throw 'Extract the portable FFDec archive into .tools/ffdec first. See dev/README.md.'
+	throw 'Extract the portable FFDec archive into .tools/ffdec first. See dev/README.md.'
 } elseif (!(Test-Path $compiler)) {
-    Invoke-WebRequest https://registry.npmjs.org/flex-sdk/-/flex-sdk-4.6.0-0.tgz -OutFile .tools/flex.tgz
-    $hash = (Get-FileHash .tools/flex.tgz -Algorithm SHA512).Hash
-    if ($hash -ne [Convert]::ToHexString([Convert]::FromBase64String('0/Fzv1sJrDqdCztkPmZctMwBxxQwgZ8gEKrb97srBeHJAkaffaJC/xMx1o5r57GESZNZUOig7XZ4pDulU1Tfcw=='))) { throw 'Bad SDK checksum' }
-    tar -xzf .tools/flex.tgz -C .tools package/lib/flex_sdk/lib
-    if ($LASTEXITCODE) { throw 'SDK extraction failed' }
+	Invoke-WebRequest https://registry.npmjs.org/flex-sdk/-/flex-sdk-4.6.0-0.tgz -OutFile .tools/flex.tgz
+	$hash = (Get-FileHash .tools/flex.tgz -Algorithm SHA512).Hash
+	if ($hash -ne [Convert]::ToHexString([Convert]::FromBase64String('0/Fzv1sJrDqdCztkPmZctMwBxxQwgZ8gEKrb97srBeHJAkaffaJC/xMx1o5r57GESZNZUOig7XZ4pDulU1Tfcw=='))) { throw 'Bad SDK checksum' }
+	tar -xzf .tools/flex.tgz -C .tools package/lib/flex_sdk/lib
+	if ($LASTEXITCODE) { throw 'SDK extraction failed' }
 }
+
 New-Item -ItemType Directory -Force $dir | Out-Null
+
 function Build-Swf($Source, $Name, $Library) {
-    $flags = @(
-        '-load-config=', '-theme=', '-compiler.fonts.local-fonts-snapshot=',
-        '-compiler.fonts.managers=', '-library-path=', '-target-player=11.1',
-        '-swf-version=32', '-debug=true',
-        "-compiler.external-library-path=.tools/ffdec/flashlib/$Library.swc",
-        "-output=$dir/$Name.new.swf"
-    )
-    if ($Name -eq 'AccessMod') {
-        python -B dev/prepare_sounds.py
-        if ($LASTEXITCODE) { throw 'Sound preparation failed' }
-        $flags += "-compiler.source-path+=$dir/generated"
-    }
-    java -jar $compiler @flags $Source
-    if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
-    [IO.File]::Move("$PWD/$dir/$Name.new.swf","$PWD/$dir/$Name.swf",$true)
+	$flags = @(
+		'-load-config=', '-theme=', '-compiler.fonts.local-fonts-snapshot=',
+		'-compiler.fonts.managers=', '-library-path=', '-target-player=11.1',
+		'-swf-version=32', '-debug=true',
+		"-compiler.external-library-path=.tools/ffdec/flashlib/$Library.swc",
+		"-output=$dir/$Name.new.swf"
+	)
+	if ($Name -eq 'AccessMod') {
+		python -B dev/prepare_sounds.py
+		if ($LASTEXITCODE) { throw 'Sound preparation failed' }
+		$flags += "-compiler.source-path+=$dir/generated"
+	}
+	java -jar $compiler @flags $Source
+	if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
+	[IO.File]::Move("$PWD/$dir/$Name.new.swf", "$PWD/$dir/$Name.swf", $true)
 }
+
 function Update-Mod {
-    if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
-    if ($Action -in 'reload','watch') {
-        python dev/client.py reload
-        if ($LASTEXITCODE) { throw 'Reload failed' }
-    }
+	if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
+	if ($Action -in 'reload', 'watch') {
+		python dev/client.py reload
+		if ($LASTEXITCODE) { throw 'Reload failed' }
+	}
 }
+
 if ($Action -eq 'watch') {
-    $previous = ''
-    while ($true) {
-        $stamp = (Get-ChildItem mod,extra-sounds -Recurse -File -Include *.as,*.mp3,*.wav | ForEach-Object {
-            "$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
-        }) -join ','
-        if ($stamp -ne $previous) {
-            $previous = $stamp
-            try { Update-Mod } catch { Write-Warning $_ }
-        }
-        Start-Sleep -Milliseconds 500
-    }
+	$previous = ''
+	while ($true) {
+		$stamp = (Get-ChildItem mod, extra-sounds -Recurse -File -Include *.as, *.mp3, *.wav | ForEach-Object {
+				"$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
+			}) -join ','
+
+		if ($stamp -ne $previous) {
+			$previous = $stamp
+			try { Update-Mod } catch { Write-Warning $_ }
+		}
+
+		Start-Sleep -Milliseconds 500
+	}
 }
+
 Update-Mod
 if ($Action -eq 'reload') { return }
 if (!$SkipCompile) { Build-Swf dev/host/Host.as Host airglobal }
 if ($Action -eq 'build') { return }
 if (!$CaptureOnly) {
-    if (!(Test-Path speech/target/release/ebf5-speech.exe)) {
-        throw 'Build the helper with ./speech/build.ps1 or start with -CaptureOnly.'
-    }
-    New-Item -ItemType Directory -Force "$dir/speech" | Out-Null
-    Copy-Item speech/target/release/ebf5-speech.exe,speech/target/release/*.dll "$dir/speech/"
+
+	if (!(Test-Path speech/target/release/ebf5-speech.exe)) {
+		throw 'Build the helper with ./speech/build.ps1 or start with -CaptureOnly.'
+	}
+
+	New-Item -ItemType Directory -Force "$dir/speech" | Out-Null
+	Copy-Item speech/target/release/ebf5-speech.exe, speech/target/release/*.dll "$dir/speech/"
 }
 $CaptureOnly.IsPresent.ToString() | Set-Content "$dir/capture-only" -NoNewline
 New-Item -ItemType Directory -Force "$dir/META-INF/AIR" | Out-Null
@@ -84,13 +93,12 @@ python -B instrumentation/prepare.py $Game
 if ($LASTEXITCODE) { throw 'Combat instrumentation failed' }
 $app = Start-Process -WindowStyle Hidden -FilePath "$dir/AccessDev.exe" -WorkingDirectory (Resolve-Path $dir) -PassThru
 for ($i = 0; $i -lt 60; $i++) {
-    if ($app.HasExited) { throw "Dev host exited with code $($app.ExitCode)" }
-    Start-Sleep -Milliseconds 500
-    $status = python dev/client.py status 2>$null
-    if (!$LASTEXITCODE -and ($status | ConvertFrom-Json).generation) {
-        $status
-        return
-    }
+	if ($app.HasExited) { throw "Dev host exited with code $($app.ExitCode)" }
+	Start-Sleep -Milliseconds 500
+	$status = python dev/client.py status 2>$null
+	if (!$LASTEXITCODE -and ($status | ConvertFrom-Json).generation) {
+		$status
+		return
+	}
 }
 throw 'Timed out waiting for the mod. Check python dev/client.py log and TCP port 48551.'
-
