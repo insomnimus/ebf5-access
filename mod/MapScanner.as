@@ -472,7 +472,7 @@ package {
             if (entry.category) {
                 var requested:int = CATEGORIES.indexOf(entry.category);
                 if (!available[requested]) {
-                    speak(locale.text("scan." + entry.category) + ", " + locale.text("noItems"), true);
+                    speak(locale.format("scan.empty", locale.text("scan." + entry.category)), true);
                     return;
                 }
                 change = category != requested;

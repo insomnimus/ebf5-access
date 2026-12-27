@@ -326,8 +326,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             else:
                 groups.append(ids)
             if not items:
-                self.assertEqual(speech, title + ", No items")
-                self.assertEqual(press(36), "No items")
+                self.assertEqual(speech, title + ", empty")
+                self.assertEqual(press(36), title + ", empty")
                 self.assertEqual(title, "All")
                 break
             self.assertEqual(scanner["index"], 0)
@@ -418,7 +418,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 speech = press(code, shift=reverse)
                 current = request("state")["scanner"]
                 if title not in visited:
-                    self.assertEqual(speech, title + ", No items")
+                    self.assertEqual(speech, title + ", empty")
                     self.assertEqual(current, before)
                     continue
                 self.assertEqual(current["category"], title.lower())
