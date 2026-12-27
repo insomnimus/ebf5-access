@@ -232,8 +232,7 @@ package {
         private function cardDetails(card:Object):void {
             var panel:Object = hud.cardMenu;
             if (card) {
-                buffers.add(locale.text("details"), [strings.getString("cards", card.effect + card.power),
-                    strings.getElementString(card.element), card.description]);
+                buffers.addCard(card, true);
             } else {
                 buffers.add(panel.txt2.text, [locale.text("goldDrop") + " " + panel.txt4.text,
                     locale.text("summonDamage") + " " + panel.txt5.text, locale.text("maxSP") + " " + panel.txt6.text,

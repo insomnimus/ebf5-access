@@ -7,6 +7,7 @@ package {
         private var language:Localization;
         private var itemType:Class;
         private var equipType:Class;
+        private var cardType:Class;
         private var items:Object;
         private var strings:Object;
         private var gui:Object;
@@ -18,6 +19,7 @@ package {
             equipment = new EquipmentDetails(domain, locale);
             itemType = domain.getDefinition("Item") as Class;
             equipType = domain.getDefinition("Equip") as Class;
+            cardType = domain.getDefinition("Card") as Class;
             items = domain.getDefinition("Items");
             strings = domain.getDefinition("text.SetStrings");
             gui = domain.getDefinition("GUI");
@@ -31,9 +33,18 @@ package {
             return strings.getMenusFile().itemMenu1;
         }
 
+        public function addCard(card:Object, levelInLabel:Boolean = false, title:String = null):void {
+            var lines:Array = [strings.getString("cards", card.effect + card.power),
+                strings.getElementString(card.element), card.description];
+            if (!levelInLabel) lines.unshift(strings.getString("cards", "lvl" + card.power));
+            add(title || language.text("details"), lines);
+        }
+
         public function addItem(item:Object, title:String = null):void {
             if (item is equipType) {
                 add(title || item.name, equipment.details(item));
+            } else if (item is cardType) {
+                addCard(item, false, title);
             } else if (item is itemType) {
                 var lines:Array = [item.name + ", " + category(item), item.description];
                 if (item.cost > 0 && (items.FOOD_SHOP.indexOf(item) >= 0 || items.ITEM_SHOP_3.indexOf(item) >= 0))
