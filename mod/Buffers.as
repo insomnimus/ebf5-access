@@ -4,7 +4,7 @@ package {
         private var locale:Localization;
         private var speak:Function;
         private var entries:Array = [];
-        private var selected:int = -1;
+        private var selected:int = 0;
 
         public function Buffers(language:Localization, announce:Function) {
             locale = language;
@@ -13,7 +13,7 @@ package {
 
         public function clear():void {
             entries = [];
-            selected = -1;
+            selected = 0;
         }
 
         // Each focused object owns one session. Adding another buffer doesn't
@@ -33,11 +33,10 @@ package {
             }
             if (action == "buffer.next" || action == "buffer.previous") {
                 var step:int = action == "buffer.next" ? 1 : -1;
-                selected = selected < 0 ? 0 : (selected + step + entries.length) % entries.length;
+                selected = (selected + step + entries.length) % entries.length;
                 speak(entries[selected].title, true);
                 return;
             }
-            if (selected < 0) selected = 0;
             var entry:Object = entries[selected];
             var count:int = entry.lines.length;
             var down:Boolean = action == "buffer.down";

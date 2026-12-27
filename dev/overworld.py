@@ -623,12 +623,12 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertTrue(choices["items"])
                 start = request("speech")["next"]
                 for _ in range(3):
-                    request("input", action="buffer.next")
+                    request("input", action="buffer.previous")
                     request("input", action="buffer.down")
                 lines = [line["text"] for line in request("speech", since=start)["lines"]]
-                self.assertEqual(lines[0], choices["items"][0]["label"])
+                self.assertEqual(lines[0], "Stat changes")
                 self.assertIn(parent["items"][slot]["value"], lines[2])
-                self.assertEqual(lines[4], "Stat changes")
+                self.assertEqual(lines[4], choices["items"][0]["label"])
                 self.assertEqual(request("input", action="ui.back"), parent)
             else:
                 self.assertEqual(choices, parent)
@@ -844,8 +844,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             for action in ("buffer.next", "buffer.down", "buffer.next", "buffer.down"):
                 act(action)
             lines = [entry["text"] for entry in request("speech", since=cursor)["lines"]]
-            self.assertEqual(lines[::2], ["Current level", "Next level"])
-            self.assertIn("Steal Item", lines[1])
+            self.assertEqual(lines[::2], ["Next level", "Current level"])
+            self.assertIn("Steal Item", lines[3])
             details = act("ui.activate")
             self.assertEqual(details["screen"], "overworld.skills.details")
             if lines[3] == "Max level reached":
