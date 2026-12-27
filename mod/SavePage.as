@@ -91,7 +91,9 @@ package {
             index = selected;
             if (saving) {
                 saving = false;
-                speak(locale.text(slots[index].currentFrame == 2 ? "cannotSave" : "saved"), false);
+                var success:Boolean = slots[index].currentFrame != 2;
+                if (success) hud.closeMenus();
+                speak(locale.text(success ? "saved" : "cannotSave"), false);
             } else {
                 MenuDriver.announceItem(locale, speak, rows, index, opening ? locale.pageName(screen) + ", " : "");
             }

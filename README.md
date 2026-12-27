@@ -156,7 +156,7 @@ In overworld Options, open **Cheats & Challenges** just below Difficulty. The fi
 | Ctrl+P | Party |
 | Ctrl+Q | Quit confirmation |
 
-**Ctrl+V** opens seven manual slots and a read-only autosave. Press **Enter** to save. Empty slots save immediately. Occupied slots ask for confirmation with No selected. Press **Escape** to cancel.
+**Ctrl+V** opens seven manual slots and a read-only autosave. Press **Enter** to save. Empty slots save immediately. Occupied slots ask for confirmation with No selected. Press **Escape** to cancel. A successful save returns you to the overworld.
 
 To load a manual save or the autosave, choose **Continue** on the title screen and press **Enter** on an occupied slot. Both lists announce the saved area, play time in hours and minutes, and level.
 
