@@ -65,9 +65,13 @@ class CombatTest(unittest.TestCase):
             self.assertTrue(lines[3]["text"].startswith("Level "))
         self.assertIn("2 of 2", self.focused(self.action("last"))["label"])
         self.action("first")
+        start = request("speech", since=0)["next"]
         top = self.action("up")["items"]
-        self.assertEqual([row["id"] for row in top], ["wave", "weather", "sp"])
-        self.assertEqual(top[0]["label"], "WAVE: " + initial["wave"])
+        self.assertEqual([row["id"] for row in top], ["turn", "wave", "weather", "sp"])
+        self.assertEqual(top[0]["label"], "Matt's turn")
+        self.assertEqual(self.focused(self.action("right"))["label"], "WAVE: " + initial["wave"])
+        lines = request("speech", since=start)["lines"]
+        self.assertEqual([line["text"] for line in lines], [row["label"] for row in top[:2]])
         self.assertEqual(self.focused(self.action("last"))["id"], "sp")
         self.action("first")
         self.action("down")

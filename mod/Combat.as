@@ -146,6 +146,7 @@ package {
         private function buildLane():void {
             var menu:Object = strings.getMenusFile();
             if (lane == 0) {
+                add("turn", locale.format("combat.turn", details.name(actor)));
                 add("wave", menu.wave + " " + hud.foeBars.waveBox.text);
                 add("weather", menu.weather + " " + hud.foeBars.weatherBox.text);
                 add("sp", menu.SP + " " + hud.playerBars.spBox.text);
