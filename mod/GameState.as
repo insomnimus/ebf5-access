@@ -94,7 +94,8 @@ package {
                     if (hud.forgeMenu.visible) return "forge/list";
                     break;
                 case "goals":
-                    for each (var id:String in ["questsMenu","medalsMenu","gamestatsMenu","cardMenu","cheatsMenu","bestiaryMenu"])
+                    if (hud.medalsMenu.visible && hud.medalsMenu.deleteMenu.visible) return "goals/medalsMenu/delete";
+                    for each (var id:String in ["questsMenu","medalsMenu","gamestatsMenu","cardMenu","cheatsMenu","bestiaryMenu","foestatsMenu"])
                         if (hud[id].visible) return "goals/" + id;
                     break;
                 case "skills":

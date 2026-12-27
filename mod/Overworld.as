@@ -18,6 +18,7 @@ package {
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
         private var treasure:TreasurePage;
+        private var info:InfoPage;
         private var inventory:ItemsPage;
         private var stats:StatsPage;
         private var skills:SkillsPage;
@@ -35,6 +36,7 @@ package {
                                   domain:ApplicationDomain, cues:InterfaceSounds, buffers:ItemBuffers) {
             shop = new ShopPage(domain, language, announce, cues, buffers);
             treasure = new TreasurePage(language, announce, cues, buffers);
+            info = new InfoPage(domain, language, announce, cues, buffers, reader.worldLabels);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues, buffers);
             skills = new SkillsPage(domain, language, announce, cues, buffers);
@@ -70,9 +72,10 @@ package {
             scanner.update(map, false, !loaded);
             page = hud ? pages[state.mapRoot] : null;
             detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
-                     page.menu == "stats" ? stats : page.menu == "equips" ? equips :
+                     page.menu == "goals" ? info : page.menu == "stats" ? stats : page.menu == "equips" ? equips :
                      state.mapPath == "summons" ? summons :
                      page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
+            info.update(detail == info ? state : null, restore);
             skills.update(detail == skills ? state : null, restore);
             summons.update(detail == summons ? state : null, restore);
             saves.update(detail == saves ? state : null, restore);

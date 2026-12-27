@@ -139,7 +139,7 @@ Under **Overworld → Custom Labels** in the hotkey menu, you can also assign ke
 
 ### Overworld pages
 
-Items, Stats, Equips, Forge and Options support keyboard navigation. The other shortcuts open and announce their pages. **Escape** goes back one level or closes the page.
+Items, Stats, Skills, Summons, Equips, Forge, Info, Save and Options support keyboard navigation. **Escape** goes back one level or closes the page.
 
 In overworld Options, open **Cheats & Challenges** just below Difficulty. The first entry explains how these settings affect Epic medals and individual saves. Use **Down** to browse the available cheats and challenges and **Enter** to toggle one. **Ctrl+Down** reads the focused setting’s tooltip here and on the main Options screen where available. **Escape** returns to the Cheats & Challenges button.
 
@@ -165,6 +165,20 @@ To load a manual save or the autosave, choose **Continue** on the title screen a
 **Ctrl+Q** asks whether to return to the title screen. Focus starts on **No**. Use **Up/Down** to choose, **Enter** to activate, or **Escape** to cancel. Save overwrite and delete prompts use the same controls.
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
+
+### Info
+
+**Ctrl+N** opens Quests. **Tab** and **Shift+Tab** cycle through five tabs and remember your place in each list until you close Info. Use **Up**, **Down**, **Home** and **End** to browse, or **Ctrl+F** to search. **Ctrl+Down** and **Ctrl+Up** read buffer lines. **Ctrl+Right** and **Ctrl+Left** switch buffers.
+
+| Shortcut | Tab | What you can do |
+|---|---|---|
+| Ctrl+1 | Quests | Browse discovered quests by NPC and location. Listen for quests ready to turn in. Read requirements and owned quantities with Ctrl+Down. Enter plays the NPC's sound. |
+| Ctrl+2 | Bestiary | Browse all scanned foes in one list. Enter opens the monster's details. Up and Down read stats, descriptions, resistances and drop chances, also available through buffers. Previous and Next switch monsters. Escape returns to the focused portrait. |
+| Ctrl+3 | Medals | Browse locked, unlocked and aced medals. Ctrl+Down reads the unlock condition. Enter on an unlocked medal requests achievement sync. |
+| Ctrl+4 | Records | Read 13 statistics, including play time, steps and maximum damage. |
+| Ctrl+5 | Cards | Read the total and four collection bonuses on the first row. Browse collected cards and use buffers for their perks, elements and descriptions. Enter displays a card. |
+
+**Delete** at the end of Medals resets medal progress across saves, the endless battle score and some unlockable options. The confirmation opens on **No**. Press **Escape** to cancel.
 
 ### Items and buffers
 

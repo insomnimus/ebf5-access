@@ -31,7 +31,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             line, = request("speech", since=cursor)["lines"]
             self.assertEqual(line["text"], "Search...")
             self.assertEqual(press(50, shift=True, character="'")["search"]["query"], "'")
-            self.assertEqual(press(73, character="Ä±")["search"]["query"], "'Ä±")
+            self.assertEqual(press(73, character="\u0131")["search"]["query"], "'\u0131")
             press(8)
             self.assertEqual(press(8)["search"]["query"], "")
             for char in "HaTs":
@@ -893,6 +893,59 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 act("ui.back")
         self.assertEqual(request("state")["errors"], errors)
 
+    def test_info(self):
+        wait("overworld")
+        start = request("state")
+
+        def act(action):
+            return request("input", action=action)
+
+        try:
+            quests = act("overworld.info")
+            self.assertEqual(quests["tabName"], "Quests")
+            self.assertEqual(quests["tabCount"], 5)
+            self.assertEqual(quests["focused"], 0 if quests["items"] else -1)
+            self.assertEqual(act("tab.previous")["tabName"], "Cards")
+            self.assertEqual(request("gui")["items"][0]["id"], "total")
+            self.assertEqual(act("tab.next"), quests)
+            foes = act("tab.2")
+            self.assertEqual(foes["tabName"], "Bestiary")
+            if foes["items"]:
+                last = act("ui.last")
+                details = act("ui.activate")
+                self.assertEqual(details["screen"], "overworld.info.foe")
+                self.assertIn(last["items"][-1]["label"], details["summary"])
+                self.assertEqual(details["items"][0]["id"], "stats.0")
+                self.assertEqual(act("ui.down")["items"][1]["id"], "stats.1")
+                self.assertEqual(request("gui")["focused"], 1)
+                self.assertEqual(act("ui.last")["items"][-1]["id"], "back")
+                self.assertEqual(act("ui.back"), last)
+                act("search.start")
+                self.assertEqual(act("search.first")["search"]["focused"], 0)
+                self.assertEqual(act("search.finish")["focused"], 0)
+            medals = act("tab.next")
+            self.assertEqual(medals["tabName"], "Medals")
+            self.assertEqual(medals["items"][-1]["id"], "delete")
+            delete = act("ui.last")
+            prompt = act("ui.activate")
+            self.assertEqual(prompt["screen"], "overworld.info.delete")
+            self.assertNotIn("tab.next", prompt["actions"])
+            self.assertEqual(prompt["items"][prompt["focused"]]["label"], "No")
+            self.assertEqual(act("ui.back"), delete)
+            records = act("tab.next")
+            self.assertEqual(records["tabName"], "Records")
+            self.assertEqual(len(records["items"]), 13)
+            self.assertEqual(act("tab.previous"), delete)
+            self.assertEqual(request("key", code=53, ctrl=True)["leaked"], [])
+            self.assertEqual(request("gui")["tab"], 5)
+        finally:
+            for _ in range(2):
+                if request("gui")["screen"].startswith("overworld.info"):
+                    act("ui.back")
+        self.assertEqual(request("gui")["screen"], "overworld")
+        for field in ("player", "errors"):
+            self.assertEqual(request("state")[field], start[field])
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -912,6 +965,14 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
             elif name == "Forge":
                 expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
+            elif name == "Summons":
+                expected = ("Summons, Available summons, tab 1 of 2, Filter picker "
+                            f"{view['items'][0]['value']}, 1 of {len(view['items'])}")
+            elif name == "Info":
+                expected = f"Quests, tab 1 of 5. {view['summary']}. "
+                if view["items"]:
+                    first = view["items"][0]
+                    expected += f"{first['label']} {first['value']}, 1 of {len(view['items'])}"
             elif name in ("Stats", "Equips", "Skills"):
                 expected = f"{name}, {view['items'][0]['label']}, 1 of {len(view['items'])}"
             elif name == "Save":

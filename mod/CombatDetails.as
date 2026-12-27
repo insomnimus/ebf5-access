@@ -125,20 +125,42 @@ package {
                 buffers.add(title, [locale.text("combat.unavailable")]);
                 return;
             }
-            lines = [menu.level + " " + unit.level];
+            buffers.add(title, unitDetails(unit));
+        }
+
+        public function bestiary(unit:Object):Array {
+            var menu:Object = strings.getMenusFile();
+            var groups:Array = [];
+            unitDetails(unit, groups);
+            var drops:Array = [];
+            for each (var drop:Array in unit.dropList)
+                drops.push(drop[0].name + " " + drop[1] + "%");
+            groups.push({id:"drops", title:menu.bestiary4, lines:drops});
+            for each (var group:Object in groups) buffers.add(group.title, group.lines);
+            return groups;
+        }
+
+        private function unitDetails(unit:Object, groups:Array = null):Array {
+            var menu:Object = strings.getMenusFile();
+            var lines:Array = [menu.level + " " + unit.level];
+            if (groups) lines.push(menu.HP + " " + unit.maxHP);
             if (!unit.isPlayer) lines.push(unit.description);
             for each (var stat:String in (unit.isPlayer ? stats.STATS : stats.STATS_SHORT)) {
                 if (stat == "HP") continue;
                 var value:Number = unit.getStat(stat);
                 lines.push(buffers.equipment.statName(stat) + " " + (unit.isPlayer ? Math.floor(value) : Math.round(value)));
             }
+            if (groups) { groups.push({id:"stats", title:menu.bestiary3, lines:lines}); lines = []; }
             for each (var element:String in elements)
                 resistance(lines, unit, "elemental", element, strings.getElementString(element));
+            if (groups) { groups.push({id:"element", title:menu.elementalResistance, lines:lines}); lines = []; }
             for (var i:int = 0; i < StatsPage.STATUS_KEYS.length; i++)
                 resistance(lines, unit, "status", StatsPage.STATUS_KEYS[i], status.resistanceNames[i]);
+            if (groups) { groups.push({id:"status", title:menu.statusResistance, lines:lines}); lines = []; }
             if (!unit.isPlayer) for each (stat in debuffs)
                 resistance(lines, unit, "buff", stat, buffers.equipment.statName(stat));
-            buffers.add(title, lines);
+            if (groups) groups.push({id:"debuff", title:menu.debuffResistance, lines:lines});
+            return lines;
         }
 
         // StatusIcon.data is the localized tooltip. Use the game's fixed tooltip

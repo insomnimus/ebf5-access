@@ -31,6 +31,7 @@ package {
             {id:"tab.2", mode:"menus", group:"tabs", key:"Ctrl+50"},
             {id:"tab.3", mode:"menus", group:"tabs", key:"Ctrl+51"},
             {id:"tab.4", mode:"menus", group:"tabs", key:"Ctrl+52"},
+            {id:"tab.5", mode:"menus", group:"tabs", key:"Ctrl+53"},
             {id:"search.start", mode:"menus", group:"search", key:"Ctrl+70"},
             {id:"search.finish", mode:"menus", group:"search", searchOnly:true, key:"13"},
             {id:"search.cancel", mode:"menus", group:"search", searchOnly:true, key:"27"},

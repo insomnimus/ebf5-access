@@ -102,7 +102,11 @@ package {
             world.update(state, restore || languageChanged, loaded);
             combat.update(state, restore || languageChanged);
             var mapMenu:Boolean = screen.indexOf("overworld.") == 0;
-            sounds.updateMap(state.mapPath);
+            // Info tabs play their own cue. Only the preview and dialog open a child.
+            var path:String = state.mapPath;
+            if (state.mapRoot == "goals" && path != "goals/foestatsMenu" && path != "goals/medalsMenu/delete")
+                path = "goals";
+            sounds.updateMap(path);
             var changed:Boolean = current != panel || screen != page;
             if (changed || (labelTarget && (dialogue.active || !state.allowsMovement))) {
                 editor = null;

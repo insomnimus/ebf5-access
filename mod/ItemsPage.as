@@ -128,7 +128,7 @@ package {
         public function actions():Array {
             var available:Array = ["mod.open","ui.back","ui.read","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.activate"];
             if (targets) return available;
-            return available.concat(Tabs.ACTIONS);
+            return available.concat(Tabs.ACTIONS.slice(0, 6));
         }
 
         public function inspect():Object {

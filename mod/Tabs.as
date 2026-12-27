@@ -1,6 +1,6 @@
 package {
     public class Tabs {
-        public static const ACTIONS:Array = ["tab.next", "tab.previous", "tab.1", "tab.2", "tab.3", "tab.4"];
+        public static const ACTIONS:Array = ["tab.next", "tab.previous", "tab.1", "tab.2", "tab.3", "tab.4", "tab.5"];
 
         public static function destination(action:String, current:int, count:int):int {
             if (action == "tab.next") return current % count + 1;

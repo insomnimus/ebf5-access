@@ -15,6 +15,8 @@ package {
         private var height:int;
         private var locale:Localization;
         private var labels:WorldLabels;
+
+        public function get worldLabels():WorldLabels { return labels; }
         private var cursorItems:Object = {};
         private var itemLabels:Object = {};
         private var speak:Function;
