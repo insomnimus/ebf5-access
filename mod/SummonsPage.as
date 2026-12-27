@@ -11,7 +11,6 @@ package {
         private var maps:Object;
         private var empty:Object;
         private var strings:Object;
-        private var options:Object;
         private var main:Object;
         private var locale:Localization;
         private var speak:Function;
@@ -41,7 +40,6 @@ package {
             empty = domain.getDefinition("Equips").empty;
             strings = domain.getDefinition("text.SetStrings");
             main = domain.getDefinition("Main");
-            options = domain.getDefinition("Options");
             sorts = [summons.SORT_BY_SP, summons.SORT_BY_NAME, summons.SORT_BY_BESTIARY];
         }
 
@@ -99,8 +97,7 @@ package {
             for each (var item:Object in source) {
                 if (!item || item == empty || (item.premium && !main.hasPremium)) continue;
                 if (tab == 1 && filter && summons.OWNED_SUMMONS.indexOf(item) < 0) continue;
-                var info:Object = summons.info[item.fname];
-                var name:String = info && info.nickname && !options.isCJK() ? info.nickname : item.name;
+                var name:String = details.summonName(item);
                 members.push(item);
                 rows.push({id:item.fname, role:"choice", label:name, draggable:tab == 2,
                            value:item.SP + "SP. " + item.description.replace(/\s+/g, " ").replace(/^ | $/g, "")});
@@ -119,7 +116,7 @@ package {
                 buffers.add(locale.text("details"), [label(row.tip)]);
             } else {
                 var item:Object = members[index];
-                buffers.add(locale.text("details"), details.summonLines(item, row.label + ", " + item.SP + "SP"));
+                buffers.add(locale.text("details"), details.summonLines(item));
             }
             if (announce) readRow(prefix);
         }

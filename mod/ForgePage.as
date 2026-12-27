@@ -140,7 +140,7 @@ package {
             for (i = 0; i < materials.length; i += 2) {
                 var material:Object = materials[i];
                 var owned:int = material is summon ? (summons.OWNED_SUMMONS.indexOf(material) >= 0 ? 1 : 0) : material.quantity;
-                line("material" + i, material.name + " Ã—" + materials[i + 1] + " (" + owned + ")");
+                line("material" + i, material.name + " × " + materials[i + 1] + " (" + owned + ")");
             }
             var label:String = clean(menu.forge18);
             rows.push({id:"upgrade", role:"button", label:label.charAt(0) + label.substr(1).toLowerCase(),

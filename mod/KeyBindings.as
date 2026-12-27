@@ -77,7 +77,6 @@ package {
             {id:"cursor.west", direction:"west", mode:"overworld", group:"cursor", key:"Shift+37", move:"step", dx:-1, dy:0, dir:"left"},
             {id:"cursor.westUntil", direction:"west", mode:"overworld", group:"cursor", key:"Alt+37", move:"scan", dx:-1, dy:0, dir:"left"},
             {id:"cursor.westIgnore", direction:"west", mode:"overworld", group:"cursor", key:"37", move:"ignore", dx:-1, dy:0, dir:"left"},
-            {id:"cursor.interact", mode:"overworld", group:"cursor", key:"Ctrl+13"},
             {id:"cursor.walk", mode:"overworld", group:"cursor", key:"Shift+70"},
             {id:"cursor.toScanner", mode:"overworld", group:"cursor", key:"36"},
             {id:"cursor.center", mode:"overworld", group:"cursor", key:"67"},
@@ -108,7 +107,6 @@ package {
             {id:"scanner.nextObject", mode:"overworld", group:"scanner", key:"79", category:"objects"},
             {id:"scanner.previousObject", mode:"overworld", group:"scanner", key:"Shift+79", category:"objects", previous:true},
             {id:"scanner.sort", mode:"overworld", group:"scanner", key:"Ctrl+Shift+80"},
-            {id:"scanner.interact", mode:"overworld", group:"scanner", key:"Ctrl+32"},
             {id:"scanner.walk", mode:"overworld", group:"scanner", key:"Alt+70"},
             {id:"overworld.items", mode:"overworld", group:"pages", key:"Ctrl+73",
              menu:"items", open:"openItemsMenu", label:"hud1"},
@@ -136,6 +134,7 @@ package {
              menu:"quit", open:"openQuitMenu", label:"hud11"},
             {id:"overworld.mapName", mode:"overworld", key:"90"},
             {id:"overworld.stop", mode:"overworld", key:"71"},
+            {id:"overworld.interactTarget", mode:"overworld", key:"Ctrl+13"},
             {id:"overworld.interact", mode:"overworld", key:"32", gameKey:13}
         ]);
 

@@ -11,6 +11,7 @@ package {
         private var speak:Function;
         private var cursor:MapCursor;
         private var scanner:MapScanner;
+        private var targetScanner:Boolean;
         private var footsteps:Footsteps;
         private var entries:Object = {};
         private var pages:Object = {};
@@ -151,12 +152,10 @@ package {
 
         private function perform(entry:Object, volume:int):void {
             var map:Object = hud.maps;
-            if (entry.group == "scanner" || entry.id == "cursor.toScanner") {
-                scanner.input(entry);
-                return;
-            }
-            if (entry.group == "cursor") {
-                cursor.input(entry, scanner);
+            if (entry.group == "cursor" || entry.group == "scanner" || entry.id == "overworld.interactTarget") {
+                if (entry.group) targetScanner = entry.group == "scanner";
+                if (targetScanner || entry.id == "cursor.toScanner") scanner.input(entry);
+                else cursor.input(entry, scanner);
                 return;
             }
             if (entry.menu) {

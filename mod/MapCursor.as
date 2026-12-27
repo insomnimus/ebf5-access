@@ -158,7 +158,7 @@ package {
                     speak(locale.text(config.toggleFollow() ? (config.follows ? "followOn" : "followOff") : "settingError"), true);
                     break;
                 case "cursor.walk": travel(x, y, false); break;
-                case "cursor.interact":
+                case "overworld.interactTarget":
                     // Walk to the exact cursor tile, then step across the map boundary.
                     var exit:Object = scanner.exitAt(maps.getTile(x, y));
                     if (exit && exit.edge) {

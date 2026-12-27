@@ -39,8 +39,13 @@ package {
                 if (getQualifiedClassName(icon) != "Icon" || !icon.visible || !icon.data) continue;
                 // The icon displays the amount awarded, not the inventory total.
                 var value:String = icon.box ? icon.box.text : "";
-                if (/^\d+$/.test(value)) value = "×" + value;
                 var label:String = icon.data.name;
+                if (/^\d+$/.test(value)) value = "×" + value;
+                else if (value && box.currentFrame != 3) {
+                    // Rewards show a type here. Quest requirements show owned/needed instead.
+                    label += ", " + value;
+                    value = "";
+                }
                 if (exchange) label = (icon.y < 0 ? box.lost.text : box.got.text) + " " + label;
                 rewards.push(icon.data);
                 rows.push({id:"reward." + rows.length, role:"text", label:label, value:value});

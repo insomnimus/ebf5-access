@@ -487,7 +487,7 @@ package {
                 speak(locale.format("scan.empty", locale.text("scan." + CATEGORIES[category])), true);
                 return;
             }
-            if (action == "scanner.walk" || action == "scanner.interact" || action == "cursor.toScanner") {
+            if (action == "scanner.walk" || action == "overworld.interactTarget" || action == "cursor.toScanner") {
                 if (index < 0) {
                     speak(locale.text("noSelection"), true);
                     return;
@@ -497,7 +497,7 @@ package {
                     cursor.moveToItem(target);
                     return;
                 }
-                var interact:Boolean = action == "scanner.interact";
+                var interact:Boolean = action == "overworld.interactTarget";
                 if (interact && !target.usable) speak(locale.format("cantInteract", target.name), true);
                 else cursor.travel(target.x, target.y, interact, mapPlayer.watered ? "" : target.name,
                                    true, interact ? target.edge : "", footprints[target.id]);

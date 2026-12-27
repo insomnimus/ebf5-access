@@ -87,7 +87,7 @@ You hear the action when you commit an attack, skill, tactic or summon. Enemy at
 
 Press **Z** to hear the current map’s name.
 
-Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Space, Ctrl+Enter and Ctrl+Space announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
+Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Press **Ctrl+Enter** to approach an object and interact with it or take an exit. The last cursor or scanner command determines the target. The cursor is the default. Both shortcuts announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
 
 ### Exploring with the cursor
 
@@ -98,7 +98,6 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Arrow | Move one tile through any obstacle, including walls. Hold to repeat. |
 | Shift+Arrow | Move one tile across any terrain or object. Walls cause a bump unless the cursor is already inside a wall. Hold to repeat. |
 | Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
-| Ctrl+Enter | Approach and interact with the selected object, or walk through the exit under the cursor. |
 | Shift+F | Walk to the cursor. |
 | Home | Move the cursor to the selected scanner item and hear its name. |
 | C | Return the cursor to your character and hear their name. |
@@ -121,7 +120,6 @@ Press **Page Down** to hear the nearest point of interest. The scanner starts in
 | Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
 | Ctrl+Shift+P | Switch between nearest first and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
-| Ctrl+Space | Approach and interact with the item, or take the selected exit. |
 
 When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.
 

@@ -7,6 +7,8 @@ package {
         private var locale:Localization;
         private var equipment:EquipmentDetails;
         private var buffInfo:Object;
+        private var summons:Object;
+        private var options:Object;
         private static const BUFFS:Object = {
             temper:["attack"], bless2:["magicAttack"], lockon:["accuracy"], reflex:["evade"],
             barrier:["magicDefence"], protect:["defence"], guardian:["defence","magicDefence"],
@@ -18,6 +20,8 @@ package {
             locale = language;
             equipment = items;
             buffInfo = domain.getDefinition("Buff");
+            summons = domain.getDefinition("Summons");
+            options = domain.getDefinition("Options");
         }
 
         public function nextSpell(skill:Object):Object {
@@ -161,7 +165,13 @@ package {
             return result;
         }
 
-        public function summonLines(skill:Object, title:String):Array {
+        public function summonName(skill:Object):String {
+            var info:Object = summons.info[skill.fname];
+            return info && info.nickname && !options.isCJK() ? info.nickname : skill.name;
+        }
+
+        public function summonLines(skill:Object):Array {
+            var title:String = summonName(skill) + ", " + skill.SP + "SP";
             var menu:Object = strings.getMenusFile();
             var type:String = skill.type == "attack" ? "physical" : skill.type == "magicAttack" ? "magical" : "support";
             var result:Array = [title, skill.description, menu.type + " " + locale.text(type)];

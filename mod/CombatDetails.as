@@ -167,7 +167,7 @@ package {
 
         public function moveLabel(move:Object, disabled:Boolean):String {
             var menu:Object = strings.getMenusFile();
-            var parts:Array = [move.name];
+            var parts:Array = ["SP" in move ? skills.summonName(move) : move.name];
             if ("SP" in move) parts.push(menu.SP + " " + move.SP);
             if (move.cooldown) parts.push(menu.cooldown + " " + move.cooldown);
             else if (!disabled && (tactics.indexOf(move) < 0 || move.cooldownTime))
@@ -178,9 +178,10 @@ package {
 
         public function moveBuffer(move:Object):void {
             var lines:Array;
-            if (tactics.indexOf(move) >= 0 || "SP" in move) {
+            if ("SP" in move) {
+                lines = skills.summonLines(move);
+            } else if (tactics.indexOf(move) >= 0) {
                 lines = [move.name, move.description];
-                if ("SP" in move) lines.push(strings.getMenusFile().SP + " " + move.SP);
             } else {
                 lines = skills.lines(skills.preview(move, battle.currentPlayer));
             }
