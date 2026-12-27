@@ -230,12 +230,16 @@ package {
                     if (unit == skills.user) begin(unit, null, row.counter);
                     return;
                 case "hit":
+                    // Weather also visits dead foes after their name bars disappear.
+                    item = result(unit);
+                    item.aliveBeforeHit = !row.dead;
+                    if (row.dead) return;
                     if (!actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
                         begin(skills.user, null, row.counter);
-                    result(unit);
                     return;
                 case "hitResolved":
-                    if (row.dead) result(unit).life = locale.text("combat.defeated");
+                    item = result(unit);
+                    if (row.dead && item.aliveBeforeHit) item.life = locale.text("combat.defeated");
                     return;
                 case "heal":
                     result(unit).beforeHeal = row.hp;
