@@ -98,7 +98,7 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Arrow | Move one tile through any obstacle, including walls. Hold to repeat. |
 | Shift+Arrow | Move one tile across any terrain or object. Walls cause a bump unless the cursor is already inside a wall. Hold to repeat. |
 | Alt+Arrow | Move to the last clear tile before an obstacle, or from an obstacle to the first clear tile. Hear the distance and direction. |
-| Shift+F | Walk to the cursor. |
+| Shift+Enter | Walk to the cursor. |
 | Home | Move the cursor to the selected scanner item and hear its name. |
 | C | Return the cursor to your character and hear their name. |
 | Y | Hear column and row, starting at 0, 0 in the top left. |

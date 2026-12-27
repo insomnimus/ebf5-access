@@ -77,7 +77,7 @@ package {
             {id:"cursor.west", direction:"west", mode:"overworld", group:"cursor", key:"Shift+37", move:"step", dx:-1, dy:0, dir:"left"},
             {id:"cursor.westUntil", direction:"west", mode:"overworld", group:"cursor", key:"Alt+37", move:"scan", dx:-1, dy:0, dir:"left"},
             {id:"cursor.westIgnore", direction:"west", mode:"overworld", group:"cursor", key:"37", move:"ignore", dx:-1, dy:0, dir:"left"},
-            {id:"cursor.walk", mode:"overworld", group:"cursor", key:"Shift+70"},
+            {id:"cursor.walk", mode:"overworld", group:"cursor", key:"Shift+13"},
             {id:"cursor.toScanner", mode:"overworld", group:"cursor", key:"36"},
             {id:"cursor.center", mode:"overworld", group:"cursor", key:"67"},
             {id:"cursor.coordinates", mode:"overworld", group:"cursor", key:"89"},
