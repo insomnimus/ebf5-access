@@ -29,6 +29,7 @@ class CombatTest(unittest.TestCase):
         self.assertIn("Matt,", self.focused(self.action("first"))["label"])
         start = request("speech", since=0)["next"]
         for modifiers in ({}, {"shift": True}, {"alt": True}, {"alt": True, "shift": True}):
+            self.key(53, **modifiers)  # Empty fifth slot must stay silent.
             view = self.key(49, **modifiers)
             self.assertEqual(self.focused(view)["id"], "player.1")
         lines = request("speech", since=start)["lines"]

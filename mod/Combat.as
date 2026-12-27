@@ -335,7 +335,7 @@ package {
             if (read) {
                 var units:Array = read.party ? battle.players.concat(battle.standbyPlayers) : roster(battle.foes);
                 var unit:Object = units[read.number - 1];
-                speak(unit ? details.summary(unit, read.conditions) : locale.text("combat.unavailable"), true);
+                if (unit) speak(details.summary(unit, read.conditions), true);
                 return;
             }
             if (action == "combat.log") {
