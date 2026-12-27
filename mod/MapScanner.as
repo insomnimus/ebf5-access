@@ -421,7 +421,7 @@ package {
         }
 
         public function saveLabel(target:Object, value:String):void {
-            if (!config.userLabels.setValue(target.labelKey, value)) {
+            if (!config.userLabels(locale.languageCode).setValue(target.labelKey, value)) {
                 speak(locale.text("settingError"), true);
                 return;
             }

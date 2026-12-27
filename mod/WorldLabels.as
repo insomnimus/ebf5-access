@@ -71,7 +71,7 @@ package {
         }
 
         public function resolve(key:String, fallback:String):String {
-            var custom:String = config.userLabels.data[key];
+            var custom:String = config.userLabels(locale.languageCode).data[key];
             var builtIn:String = config.modLabels[key];
             return custom || (builtIn ? locale.format(builtIn, fallback) : fallback);
         }

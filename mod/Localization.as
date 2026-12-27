@@ -1850,7 +1850,14 @@ package {
             }
         };
 
+        private static const CODES:Object = {
+            ENGLISH:"en", SPANISH:"es", PORTUGUESE:"pt", FRENCH:"fr",
+            GERMAN:"de", POLISH:"pl", RUSSIAN:"ru", CHIN_SIMP:"zh-Hans",
+            CHIN_TRAD:"zh-Hant", VIETNAMESE:"vi", KOREAN:"ko", JAPANESE:"ja"
+        };
         private var byId:Object = {};
+        private var language:String;
+        public function get languageCode():String { return CODES[language]; }
         private var current:Object;
 
         private var strings:Object;
@@ -1863,14 +1870,15 @@ package {
                 if (action.move) cursorMoves[action.id] = action;
                 if (action.group == "pages") pageLabels[action.id] = action.label;
             }
-            for (var name:String in messages) byId[options[name]] = messages[name];
+            for (var name:String in messages) byId[options[name]] = name;
             selectLanguage(options.language);
         }
 
         public function selectLanguage(id:int):Boolean {
-            var next:Object = byId[id] || messages.ENGLISH;
-            if (current == next) return false;
-            current = next;
+            var next:String = byId[id] || "ENGLISH";
+            if (language == next) return false;
+            language = next;
+            current = messages[next];
             return true;
         }
 

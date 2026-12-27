@@ -7,7 +7,9 @@ package {
         public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
         private var file:JsonSettings;
         private var data:Object;
-        public var userLabels:JsonSettings;
+        private var labelFolder:File;
+        private var labelsByLanguage:Object;
+        private var log:Function;
         public var modLabels:Object;
 
         public function ModConfig() {}
@@ -30,11 +32,27 @@ package {
             }
             file = new JsonSettings(root.resolvePath("config.json"), record);
             data = file.load({}, File.applicationStorageDirectory.resolvePath("ebf5-access.json"));
-            var folder:File = root.resolvePath("overworld-name-overrides");
-            var builtIn:JsonSettings = new JsonSettings(folder.resolvePath("mod.json"), record);
+            log = record;
+            labelFolder = root.resolvePath("overworld-name-overrides");
+            var builtIn:JsonSettings = new JsonSettings(labelFolder.resolvePath("mod.json"), record);
             modLabels = builtIn.load(WorldLabels.BUILT_INS);
-            userLabels = new JsonSettings(folder.resolvePath("user.json"), record);
-            userLabels.load({});
+            labelsByLanguage = {};
+            // Keep the original as a backup. An empty English file also counts as migrated.
+            var legacy:File = labelFolder.resolvePath("user.json");
+            var english:File = labelFolder.resolvePath("user.en.json");
+            if (legacy.exists && !english.exists) {
+                try { legacy.copyTo(english); }
+                catch (error:Error) { log("Migrating " + legacy.nativePath + ": " + error); }
+            }
+        }
+
+        public function userLabels(code:String):JsonSettings {
+            if (!labelsByLanguage[code]) {
+                var labels:JsonSettings = new JsonSettings(labelFolder.resolvePath("user." + code + ".json"), log);
+                labels.load({});
+                labelsByLanguage[code] = labels;
+            }
+            return labelsByLanguage[code];
         }
 
         public function get follows():Boolean { return data.cursorFollows === true; }
