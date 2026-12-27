@@ -51,6 +51,9 @@ package {
         }
 
         public function statusName(key:String):String {
+            // These timed battle effects have icons but no normal status counter.
+            if (key == "delete1") return status.descriptions[37][0];
+            if (key == "stoned") return status.descriptions[39][0];
             var index:int = STATUS_ORDER.indexOf(key);
             return index < 0 ? locale.text(key) : status.descriptions[index][0];
         }

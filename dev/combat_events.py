@@ -22,7 +22,9 @@ class CombatEventsTest(unittest.TestCase):
         request("input", action="combat.activate")
         # Defend commits immediately. Its announcement must already be in the
         # history, even though its effect and the foes' turns are still pending.
-        self.assertEqual(request("speech", since=speech)["lines"][0]["text"], "Matt uses Defend")
+        committed = request("speech", since=speech)["lines"][0]
+        self.assertEqual(committed["text"], "Matt uses Defend")
+        self.assertTrue(committed["interrupt"])
         deadline = monotonic() + 30
         while monotonic() < deadline:
             view = request("gui")
@@ -47,7 +49,12 @@ class CombatEventsTest(unittest.TestCase):
                   if line["text"].endswith(" attacks") or " uses Bubble" in line["text"]]
         results = [i for i, line in enumerate(lines)
                    if line["text"].startswith("Matt, ") and
-                   ("damage" in line["text"] or "Miss" in line["text"])]
+                   ("damage" in line["text"] or "miss" in line["text"].lower())]
+        for i in starts + results:
+            self.assertFalse(lines[i]["interrupt"])
+            self.assertFalse(lines[i]["text"].endswith("."))
+            if "damage" in lines[i]["text"]:
+                self.assertNotIn("miss", lines[i]["text"].lower())
         self.assertTrue(starts, lines)
         self.assertEqual(len(starts), len(results), lines)
         for start, result in zip(starts, results):

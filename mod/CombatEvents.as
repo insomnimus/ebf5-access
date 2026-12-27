@@ -8,6 +8,8 @@ package {
         private var game:Object;
         private var skills:Object;
         private var spells:Object;
+        private var statusDamage:String;
+        private var status:Object;
         private var damageNumber:Object;
         private var details:CombatDetails;
         private var locale:Localization;
@@ -31,6 +33,8 @@ package {
             game = domain.getDefinition("Game");
             skills = domain.getDefinition("Skills");
             spells = domain.getDefinition("Spells");
+            statusDamage = domain.getDefinition("Spell").STATUS_DAMAGE;
+            status = domain.getDefinition("Status");
             damageNumber = domain.getDefinition("DamageNumber");
             globals = domain.getDefinition("Global");
             strings = domain.getDefinition("text.SetStrings");
@@ -105,6 +109,8 @@ package {
                         row.element = args[0].element;
                         row.counter = args[0].isCounter;
                         unit = source;
+                        if (args[0].bonus == statusDamage && !unit.dead)
+                            row.tick = tickSource(unit, args[0]);
                         break;
                     case "heal": row.amount = args[0]; unit = source; break;
                     case "hitResolved":
@@ -152,9 +158,31 @@ package {
 
         private function result(unit:Object):Object {
             for each (var item:Object in results) if (item.unit === unit) return item;
-            item = {unit:unit, name:label(unit), damage:0, healing:0, hits:0, effects:[], positions:{}};
+            item = {unit:unit, name:label(unit), damage:0, healing:0, hits:0, misses:0, effects:[], positions:{}};
             results.push(item);
             return item;
+        }
+
+        // Target.negativeEffects sends Burn before Scorched and Poison before
+        // Virus. Each pair shares an element, even when both are active.
+        private function tickSource(unit:Object, hit:Object):String {
+            var item:Object = result(unit);
+            if (hit.element == "fire") {
+                if (unit.status.burn && !item.burnSeen) {
+                    item.burnSeen = true;
+                    return "burn";
+                }
+                return "scorched";
+            }
+            if (hit.element == "bio") {
+                if (unit.status.poison && !item.poisonSeen) {
+                    item.poisonSeen = true;
+                    return "poison";
+                }
+                return "virus";
+            }
+            if (hit.statusEffect == status.DEATH) return unit.status.doom == 1 ? "doom" : "stoned";
+            return hit.element == "none" && unit.isPlayer ? "delete1" : null;
         }
 
         // Selection, animation, cast and individual hits can all describe one action.
@@ -167,7 +195,7 @@ package {
             move = name;
             var line:String = name ? locale.format("combat.uses", actor, name) : locale.format("combat.attacks", actor);
             if (counter || battle.counter || battle.foeCounter || globals.counter)
-                line = locale.text("combat.counter") + ". " + line;
+                announce(locale.text("combat.counter"));
             announce(line);
         }
 
@@ -188,10 +216,9 @@ package {
                     }
                     return;
                 case "waveResolved":
-                    var lineup:Array = [strings.getMenusFile().wave + " " + row.wave];
+                    announce(strings.getMenusFile().wave + " " + row.wave);
                     for each (var foe:Object in battle.foes)
-                        if (foe && !foe.dead) lineup.push(locale.format("combat.joins", label(foe)));
-                    announce(lineup.join(". "));
+                        if (foe && !foe.dead) announce(locale.format("combat.joins", label(foe)));
                     return;
                 case "reinforcement":
                     if (unit) announce(locale.format("combat.joins", label(unit)));
@@ -233,13 +260,23 @@ package {
                     // Weather also visits dead foes after their name bars disappear.
                     item = result(unit);
                     item.aliveBeforeHit = !row.dead;
+                    item.tick = row.tick;
                     if (row.dead) return;
                     if (!actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
                         begin(skills.user, null, row.counter);
                     return;
                 case "hitResolved":
                     item = result(unit);
-                    if (row.dead && item.aliveBeforeHit) item.life = locale.text("combat.defeated");
+                    delete item.tick;
+                    if (row.dead && item.aliveBeforeHit) {
+                        item.life = locale.text("combat.defeated");
+                        // The die animation precedes the final damage display.
+                        // Finish just this foe before a chained attack retargets.
+                        if (!unit.isPlayer) {
+                            results.splice(results.indexOf(item), 1);
+                            report(item);
+                        }
+                    }
                     return;
                 case "heal":
                     result(unit).beforeHeal = row.hp;
@@ -270,10 +307,16 @@ package {
                         if (!item.resolvedHeal) item.healing += Math.abs(row.amount);
                         item.resolvedHeal = false;
                     }
-                    else if (row.style == 4) effect = locale.text("combat.miss");
+                    else if (row.style == 4) item.misses = int(item.misses) + 1;
                     else {
-                        item.damage += row.amount;
-                        item.hits++;
+                        if (item.tick) {
+                            var name:String = details.effect(item.tick, false);
+                            if (!item.ticks) item.ticks = [];
+                            item.ticks.push(locale.format("combat.condition", name, locale.format("combat.damage", String(row.amount))));
+                        } else {
+                            item.damage += row.amount;
+                            item.hits++;
+                        }
                         if (row.style == 7 || row.style == 8)
                             effect = locale.text(row.style == 7 ? "combat.strong" : "combat.weak");
                     }
@@ -312,6 +355,7 @@ package {
         }
 
         public function announce(message:String):void {
+            message = message.replace(/[.。]+\s*$/, "");
             // Only plain data crosses reloads. Preserve the names visible at the time.
             entries.push({id:"event." + entries.length, role:"text", label:message, value:""});
             speak(message, !queued);
@@ -324,26 +368,31 @@ package {
                 session.pending = null;
                 actor = move = null;
             }
-            var lines:Array = [];
-            for each (var item:Object in results) {
-                if (item.reward) {
-                    lines.push(item.reward);
-                    continue;
-                }
-                if (item.scanned) {
-                    var revealed:String = details.revealedName(item.unit);
-                    if (revealed) lines.push(locale.format("combat.scanned", revealed));
-                }
-                var parts:Array = [];
-                if (item.hits) parts.push(locale.format("combat.damage", String(item.damage)));
-                if (item.hits > 1) parts.push(locale.format("combat.hits", String(item.hits)));
-                if (item.healing) parts.push(locale.format("combat.healed", String(item.healing)));
-                parts = parts.concat(item.effects);
-                if (item.life) parts.push(item.life);
-                if (parts.length) lines.push(item.name + ", " + parts.join(", "));
-            }
+            for each (var item:Object in results) report(item);
             results.length = 0;
-            if (lines.length) announce(lines.join(". "));
+        }
+
+        private function report(item:Object):void {
+            if (item.reward) {
+                announce(item.reward);
+                return;
+            }
+            if (item.scanned) {
+                var revealed:String = details.revealedName(item.unit);
+                if (revealed) announce(locale.format("combat.scanned", revealed));
+            }
+            var parts:Array = [];
+            if (item.hits) {
+                parts.push(locale.format("combat.damage", String(item.damage)));
+                if (item.hits > 1) parts.push(locale.format("combat.hits", String(item.hits)));
+            } else if (item.misses && !item.ticks && !item.healing) {
+                parts.push(item.misses == 1 ? locale.text("combat.miss") : locale.format("combat.misses", String(item.misses)));
+            }
+            if (item.ticks) parts = parts.concat(item.ticks);
+            if (item.healing) parts.push(locale.format("combat.healed", String(item.healing)));
+            parts = parts.concat(item.effects);
+            if (item.life) parts.push(item.life);
+            if (parts.length) announce(item.name + ", " + parts.join(", "));
         }
 
         public function clear():void {
