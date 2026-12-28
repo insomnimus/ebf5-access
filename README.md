@@ -56,6 +56,8 @@ Change these shortcuts under **Alt+F10 → Key Bindings → Dialogues**. Illustr
 
 ## Combat
 
+From any combat lane, move list or target, press **R** for Recent, **A** for Normal Attack, **S** for Skill, **T** for Tactics, **U** for Summon, **E** for Equip or **I** for Item. **A** always starts aiming a basic attack. To use a Limit Break, activate the Attack button in the bottom lane. **P** selects Switch Player and **O** selects Scan Foes from Tactics. Rebind these shortcuts under **Alt+F10 → Key Bindings → Combat → Quick Actions**.
+
 During your turn, use the number row from any lane, move list or target without moving focus.
 
 - **1–5** reads a living enemy’s name and visible HP in middle-lane order.

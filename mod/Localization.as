@@ -12,6 +12,7 @@ package {
                 "combat.available":"Available", "combat.unavailable":"Unavailable",
                 "combat.back":"Cancel / Go back / Open options",
                 "combat.log":"Open combat log", "combat.logEmpty":"Combat log is empty",
+                "combat.quick":"Quick Actions",
                 "combat.wave":"Announce wave", "combat.weather":"Announce weather",
                 "combat.enemyHP":"Enemy {0} HP", "combat.partyHP":"Party member {0} HP and Limit",
                 "combat.enemyConditions":"Enemy {0} conditions", "combat.partyConditions":"Party member {0} conditions",
@@ -194,6 +195,7 @@ package {
                 "combat.available":"Disponible", "combat.unavailable":"No disponible",
                 "combat.back":"Cancelar / Volver / Abrir opciones",
                 "combat.log":"Abrir el registro de combate", "combat.logEmpty":"El registro de combate está vacío",
+                "combat.quick":"Acciones rápidas",
                 "combat.wave":"Anunciar oleada", "combat.weather":"Anunciar clima",
                 "combat.enemyHP":"PS del enemigo {0}", "combat.partyHP":"PS y límite del aliado {0}",
                 "combat.enemyConditions":"Estados del enemigo {0}", "combat.partyConditions":"Estados del aliado {0}",
@@ -383,6 +385,7 @@ package {
                 "combat.available":"Disponível", "combat.unavailable":"Indisponível",
                 "combat.back":"Cancelar / Voltar / Abrir opções",
                 "combat.log":"Abrir registro de batalha", "combat.logEmpty":"O registro de batalha está vazio",
+                "combat.quick":"Ações rápidas",
                 "combat.wave":"Anunciar onda", "combat.weather":"Anunciar clima",
                 "combat.enemyHP":"PV do inimigo {0}", "combat.partyHP":"PV e limite do aliado {0}",
                 "combat.enemyConditions":"Condições do inimigo {0}", "combat.partyConditions":"Condições do aliado {0}",
@@ -572,6 +575,7 @@ package {
                 "combat.available":"Disponible", "combat.unavailable":"Indisponible",
                 "combat.back":"Annuler / Retour / Ouvrir les options",
                 "combat.log":"Ouvrir le journal de combat", "combat.logEmpty":"Le journal de combat est vide",
+                "combat.quick":"Actions rapides",
                 "combat.wave":"Annoncer la vague", "combat.weather":"Annoncer la météo",
                 "combat.enemyHP":"PV de l’ennemi {0}", "combat.partyHP":"PV et limite de l’allié {0}",
                 "combat.enemyConditions":"États de l’ennemi {0}", "combat.partyConditions":"États de l’allié {0}",
@@ -761,6 +765,7 @@ package {
                 "combat.available":"Verfügbar", "combat.unavailable":"Nicht verfügbar",
                 "combat.back":"Abbrechen / Zurück / Optionen öffnen",
                 "combat.log":"Kampfprotokoll öffnen", "combat.logEmpty":"Das Kampfprotokoll ist leer",
+                "combat.quick":"Schnellaktionen",
                 "combat.wave":"Welle ansagen", "combat.weather":"Wetter ansagen",
                 "combat.enemyHP":"LP von Gegner {0}", "combat.partyHP":"LP und Limit von Gruppenmitglied {0}",
                 "combat.enemyConditions":"Zustände von Gegner {0}", "combat.partyConditions":"Zustände von Gruppenmitglied {0}",
@@ -949,6 +954,7 @@ package {
                 "combat.available":"Dostępne", "combat.unavailable":"Niedostępne",
                 "combat.back":"Anuluj / Wróć / Otwórz opcje",
                 "combat.log":"Otwórz dziennik walki", "combat.logEmpty":"Dziennik walki jest pusty",
+                "combat.quick":"Szybkie akcje",
                 "combat.wave":"Odczytaj falę", "combat.weather":"Odczytaj pogodę",
                 "combat.enemyHP":"PŻ wroga {0}", "combat.partyHP":"PŻ i limit sojusznika {0}",
                 "combat.enemyConditions":"Efekty wroga {0}", "combat.partyConditions":"Efekty sojusznika {0}",
@@ -1137,6 +1143,7 @@ package {
                 "combat.available":"Доступно", "combat.unavailable":"Недоступно",
                 "combat.back":"Отменить / Назад / Открыть настройки",
                 "combat.log":"Открыть журнал боя", "combat.logEmpty":"Журнал боя пуст",
+                "combat.quick":"Быстрые действия",
                 "combat.wave":"Озвучить волну", "combat.weather":"Озвучить погоду",
                 "combat.enemyHP":"ОЗ врага {0}", "combat.partyHP":"ОЗ и лимит союзника {0}",
                 "combat.enemyConditions":"Эффекты врага {0}", "combat.partyConditions":"Эффекты союзника {0}",
@@ -1324,6 +1331,7 @@ package {
                 "combat.available":"可用", "combat.unavailable":"不可用",
                 "combat.back":"取消 / 返回 / 打开选项",
                 "combat.log":"打开战斗记录", "combat.logEmpty":"暂无战斗记录",
+                "combat.quick":"快捷操作",
                 "combat.wave":"播报波次", "combat.weather":"播报天气",
                 "combat.enemyHP":"敌人{0}的生命值", "combat.partyHP":"队员{0}的生命值和极限槽",
                 "combat.enemyConditions":"敌人{0}的状态", "combat.partyConditions":"队员{0}的状态",
@@ -1493,6 +1501,7 @@ package {
                 "combat.available":"可用", "combat.unavailable":"無法使用",
                 "combat.back":"取消 / 返回 / 開啟選項",
                 "combat.log":"開啟戰鬥紀錄", "combat.logEmpty":"目前沒有戰鬥紀錄",
+                "combat.quick":"快捷操作",
                 "combat.wave":"播報波次", "combat.weather":"播報天氣",
                 "combat.enemyHP":"敵人{0}的生命值", "combat.partyHP":"隊員{0}的生命值和極限槽",
                 "combat.enemyConditions":"敵人{0}的狀態", "combat.partyConditions":"隊員{0}的狀態",
@@ -1662,6 +1671,7 @@ package {
                 "combat.available":"Sẵn sàng", "combat.unavailable":"Không khả dụng",
                 "combat.back":"Hủy / Quay lại / Mở tùy chọn",
                 "combat.log":"Mở nhật ký chiến đấu", "combat.logEmpty":"Nhật ký chiến đấu trống",
+                "combat.quick":"Thao tác nhanh",
                 "combat.wave":"Đọc đợt tấn công", "combat.weather":"Đọc thời tiết",
                 "combat.enemyHP":"HP của địch {0}", "combat.partyHP":"HP và thanh giới hạn của đồng đội {0}",
                 "combat.enemyConditions":"Trạng thái của địch {0}", "combat.partyConditions":"Trạng thái của đồng đội {0}",
@@ -1846,6 +1856,7 @@ package {
                 "combat.available":"사용 가능", "combat.unavailable":"사용 불가",
                 "combat.back":"취소 / 뒤로 / 옵션 열기",
                 "combat.log":"전투 기록 열기", "combat.logEmpty":"전투 기록이 없습니다",
+                "combat.quick":"빠른 행동",
                 "combat.wave":"현재 웨이브 읽기", "combat.weather":"날씨 읽기",
                 "combat.enemyHP":"적 {0}의 HP", "combat.partyHP":"아군 {0}의 HP와 리미트",
                 "combat.enemyConditions":"적 {0}의 상태", "combat.partyConditions":"아군 {0}의 상태",
@@ -2018,6 +2029,7 @@ package {
                 "combat.available":"使用可能", "combat.unavailable":"使用不可",
                 "combat.back":"キャンセル / 戻る / オプションを開く",
                 "combat.log":"戦闘ログを開く", "combat.logEmpty":"戦闘ログは空です",
+                "combat.quick":"クイックアクション",
                 "combat.wave":"ウェーブを読み上げる", "combat.weather":"天候を読み上げる",
                 "combat.enemyHP":"敵{0}のHP", "combat.partyHP":"味方{0}のHPとリミット",
                 "combat.enemyConditions":"敵{0}の状態", "combat.partyConditions":"味方{0}の状態",
@@ -2243,7 +2255,20 @@ package {
             return strings.getMenusFile().main9;
         }
 
+        private static const COMMAND_LABELS:Object = {
+            attack:"commands1", skill:"commands3", tactics:"commands2",
+            summon:"commands4", equip:"commands5", item:"commands6"
+        };
+
+        public function combatCommand(id:String):String {
+            if (id == "recent") return text("combat.recent");
+            if (id == "swap" || id == "scan") return strings.getSkillsFile()[id].name;
+            return strings.getMenusFile()[COMMAND_LABELS[id]].replace(/^\s+|\s+$/g, "");
+        }
+
         public function text(key:String):String {
+            if (key == "combat.quick.attack") return strings.getSkillsFile().swordslash.name;
+            if (key.indexOf("combat.quick.") == 0) return combatCommand(key.substr("combat.quick.".length));
             if (key == "cheats") return strings.getMenusFile().collect7.replace(/\s*[:：]\s*$/, "");
             var read:Object = KeyBindings.readById[key];
             if (read) return format(read.label, String(read.number));

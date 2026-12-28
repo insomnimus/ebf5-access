@@ -7,10 +7,7 @@ package {
         public static const SEARCH_ACTIONS:Array = ["combat.search.finish", "combat.search.cancel",
             "combat.search.next", "combat.search.previous", "combat.search.first", "combat.search.last"];
         private static const COMMANDS:Array = ["recent","attack","skill","tactics","summon","equip","item"];
-        private static const COMMAND_LABELS:Object = {
-            attack:"commands1", skill:"commands3", tactics:"commands2",
-            summon:"commands4", equip:"commands5", item:"commands6"
-        };
+        private const quickActions:Array = [];
         private static const LANES:Array = ["top","middle","bottom"];
         private var battle:Object;
         private var strings:Object;
@@ -42,6 +39,8 @@ package {
 
         public function Combat(domain:ApplicationDomain, language:Localization, announce:Function,
                                cues:InterfaceSounds, reader:ItemBuffers, config:ModConfig) {
+            for each (var action:Object in KeyBindings.actions)
+                if (action.group == "combat.quick") quickActions.push(action.id);
             settings = domain.getDefinition("Options");
             battle = domain.getDefinition("Battle");
             strings = domain.getDefinition("text.SetStrings");
@@ -126,7 +125,7 @@ package {
             if (quick) return quick.actions();
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
             var result:Array = ["mod.open","combat.log","combat.back","combat.wave","combat.weather"]
-                .concat(KeyBindings.combatReads);
+                .concat(KeyBindings.combatReads, quickActions);
             if (aiming) return result.concat("combat.left","combat.right","combat.activate");
             result.push("combat.up","combat.down","combat.first","combat.last");
             if (!picker) result.push("combat.left","combat.right");
@@ -188,10 +187,8 @@ package {
                 for each (var unit:Object in battle.players.concat(battle.foes))
                     if (unit && (unit.isPlayer || !unit.dead)) unitRow(unit);
             } else {
-                add("recent", locale.text("combat.recent"), null, "button");
-                for (var i:int = 1; i < COMMANDS.length; i++) {
-                    var id:String = COMMANDS[i];
-                    add(id, menu[COMMAND_LABELS[id]].replace(/^\s+|\s+$/g, ""), null, "button",
+                for each (var id:String in COMMANDS) {
+                    add(id, locale.combatCommand(id), null, "button",
                         id == "summon" && !hud.commandMenu.summon.visible);
                 }
             }
@@ -312,7 +309,42 @@ package {
             rebuild(saved, prefix, previousMove);
         }
 
-        private function activate():void {
+        private function quickAction(id:String):void {
+            if (id == "swap" && battle.players.length == 1) {
+                speak(locale.text("combat.unavailable"), true);
+                return;
+            }
+            // Native menu buttons toggle closed when invoked twice.
+            if (aiming) hud.cancelSelection();
+            else if (hud.currentMenu != "recent") hud.openRecentMenu();
+            aiming = false;
+            picker = null;
+            lane = 2;
+            rows = [];
+            objects = [];
+            // Set focus silently so only the resulting menu or target speaks.
+            if (id == "swap" || id == "scan") {
+                positions[2] = COMMANDS.indexOf("tactics");
+                picker = "tactics";
+                open(picker);
+                buildMoves();
+                for (var i:int = 0; i < objects.length; i++) {
+                    if (objects[i] && objects[i].data.SID == id && !objects[i].disabled) {
+                        index = i;
+                        activate();
+                        return;
+                    }
+                }
+                rebuild(0, locale.text("combat.unavailable") + ". ");
+                return;
+            }
+            index = positions[2] = COMMANDS.indexOf(id);
+            buildLane();
+            if (rows[index].disabled) rebuild(index, locale.text("combat.unavailable") + ". ");
+            else activate(id == "attack");
+        }
+
+        private function activate(normalAttack:Boolean = false):void {
             var row:Object = rows[index];
             var object:Object = objects[index];
             if (row.disabled || row.id == "empty") {
@@ -331,7 +363,10 @@ package {
                     hud.openEquipMenu();
                     return;
                 }
-                open(row.id);
+                if (normalAttack) {
+                    hud.currentMenu = "attack";
+                    hud.selectSkill(actor.skillsLimit[0]);
+                } else open(row.id);
                 if (!hud.cursor) picker = row.id;
                 saved = 0;
             } else {
@@ -419,6 +454,10 @@ package {
                 else if (!MenuDriver.shouldRead(action, logRows.length)) return;
                 logIndex = at;
                 readLog();
+                return;
+            }
+            if (quickActions.indexOf(action) >= 0) {
+                quickAction(action.substr("combat.quick.".length));
                 return;
             }
             if (action == "combat.activate") {
