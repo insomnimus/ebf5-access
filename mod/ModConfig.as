@@ -69,6 +69,8 @@ package {
 
         public function get announceCombatItems():Boolean { return data.announceCombatItems !== false; }
 
+        public function get announceWeatherEffects():Boolean { return data.announceWeatherEffects !== false; }
+
         public function get announceDamageType():Boolean { return data.announceDamageType !== false; }
         public function get announceDamageElement():Boolean { return data.announceDamageElement !== false; }
 

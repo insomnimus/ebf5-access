@@ -53,6 +53,8 @@ package {
             } else if (id == "combatSettings") {
                 items.push({id:"announceCombatItems", label:locale.text("announceCombatItems"), role:"checkbox",
                             value:locale.text(config.announceCombatItems ? "checked" : "unchecked")});
+                items.push({id:"announceWeatherEffects", label:locale.text("announceWeatherEffects"), role:"checkbox",
+                            value:locale.text(config.announceWeatherEffects ? "checked" : "unchecked")});
                 button("damageVerbosity");
             } else if (id == "damageVerbosity") {
                 items.push({id:"announceDamageType", label:locale.text("announceDamageType"), role:"checkbox",

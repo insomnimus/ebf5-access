@@ -71,7 +71,7 @@ Press **L** during your turn to open the read-only combat log from any lane, mov
 
 Each player turn starts on **Recent** in the bottom lane. **Up** and **Down** change lanes. **Left** and **Right** move within a lane. **Home** and **End** jump to its first and last entries.
 
-Press **W** to hear the current wave or **Shift+W** to hear the weather without moving focus. Both shortcuts work from any lane, move list, or target.
+Press **W** to hear the current wave or **Shift+W** to hear the weather name and its effects without moving focus. Both shortcuts work from any lane, move list, or target.
 
 - **Top** — Whose turn it is, wave, weather and shared SP. Weather has a description buffer.
 - **Middle** — Active party members, then living enemies. Positions count separately on each side. Press **Ctrl+Up** to read the Combat buffer from the bottom, starting with HP, then the party member's Limit gauge, stat changes and conditions with their descriptions. The Stats buffer respects scanning. Unscanned enemies use a type number such as Unknown Enemy #5 and the visible HP number. Scan Foes announces each newly revealed type once, for example “Scanned Water Slime”.
@@ -85,7 +85,9 @@ For group actions such as Scan Foes, **Left** and **Right** let you inspect each
 
 At the start of a wave you hear which enemies joined. Reinforcements are announced when they arrive, even if they replace an identical foe. Duplicate enemies have a slot number.
 
-Under **Alt+F10 → Mod Settings → Combat**, **Announce item pickups during combat** is on by default. Turn it off to silence enemy drops and stolen items. You can still review them in the combat log.
+Under **Alt+F10 → Mod Settings → Combat**, **Announce item pickups during combat** is on by default. Repeated drops of the same item during one action share a single total in speech and the combat log. Stolen items stay separate. Turn the setting off to silence pickups while keeping them in the log.
+
+In **Settings → Combat**, **Announce effects applied by weather** is checked by default. Uncheck it to silence automatic announcements of weather statuses such as Wet and weather buffs or debuffs. They remain in the battle log. **Shift+W** still reads the weather and its effects.
 
 In **Combat → Damage announcement verbosity**, **Type** and **Element** are both checked by default. For example, “Matt, 10 physical water damage” becomes “Matt, 10 water damage” with Type unchecked, or “Matt, 10 damage” with both unchecked. For each target, hits with the same enabled details share one damage total and hit count. With both settings off, all hits on that target share one total. Damage from conditions keeps its condition name.
 

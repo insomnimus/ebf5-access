@@ -350,7 +350,7 @@ package {
                 return;
             }
             if (action == "combat.wave" || action == "combat.weather") {
-                speak(action == "combat.wave" ? waveLabel : weatherLabel, true);
+                speak(action == "combat.wave" ? waveLabel : weatherLabel + ". " + details.weatherDescription, true);
                 return;
             }
             var read:Object = KeyBindings.readById[action];

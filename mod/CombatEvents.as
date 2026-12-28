@@ -7,6 +7,7 @@ package {
         private var battle:Object;
         private var game:Object;
         private var skills:Object;
+        private var weather:Object;
         private var spells:Object;
         private var statusDamage:String;
         private var status:Object;
@@ -36,6 +37,7 @@ package {
             battle = domain.getDefinition("Battle");
             game = domain.getDefinition("Game");
             skills = domain.getDefinition("Skills");
+            weather = domain.getDefinition("Weather");
             spells = domain.getDefinition("Spells");
             statusDamage = domain.getDefinition("Spell").STATUS_DAMAGE;
             status = domain.getDefinition("Status");
@@ -130,6 +132,12 @@ package {
                     case "buff":
                         unit = args[1];
                         row.effect = args[0];
+                        // Skills.initWeather replaces doWeather's plain selection before
+                        // applying conditions. Summons share the casters but use their own skill.
+                        row.weather = skills.user != null &&
+                            (skills.user == weather.weatherPlayer || skills.user == weather.weatherFoe) &&
+                            (battle.selectedSkill == spells.weatherPlaceholder ||
+                             getQualifiedClassName(battle.selectedSkill) == "Object");
                         if (kind == "buff") {
                             row.positive = args[2];
                             row.value = unit.buffs[args[0]] - 100;
@@ -349,6 +357,10 @@ package {
                 default: return;
             }
             if (!effect) return;
+            if (row.weather && !/^critical/.test(row.effect) && row.effect != "surrender") {
+                if (!item.weather) item.weather = {effects:[], positions:{}};
+                item = item.weather;
+            }
             // A multi-hit spell can increase the same condition several times.
             var key:String = row.effect ? row.kind + "." + row.effect : "display." + row.style;
             if (key in item.positions) item.effects[item.positions[key]] = effect;
@@ -360,8 +372,17 @@ package {
 
         public function obtained(row:Object):void {
             idle = false;
-            results.push({reward:locale.format(row.source == "steal" ? "itemStolen" : "itemObtained",
-                                               row.name, String(row.amount))});
+            // Battle.addDrops grants one unit per roll. Keep the first drop's
+            // position and count separately from the raw event history.
+            if (row.source == "drop") {
+                for each (var item:Object in results) {
+                    if (item.reward == "drop" && item.type == row.type && item.id == row.id) {
+                        item.amount += row.amount;
+                        return;
+                    }
+                }
+            }
+            results.push({reward:row.source, type:row.type, id:row.id, name:row.name, amount:row.amount});
             session.pending = {actor:actor, move:move, results:results};
         }
 
@@ -421,7 +442,8 @@ package {
 
         private function report(item:Object):void {
             if (item.reward) {
-                announce(item.reward, config.announceCombatItems);
+                announce(locale.format(item.reward == "steal" ? "itemStolen" : "itemObtained",
+                                       item.name, String(item.amount)), config.announceCombatItems);
                 return;
             }
             if (item.scanned) {
@@ -443,6 +465,10 @@ package {
             if (item.ticks) parts = parts.concat(item.ticks);
             if (item.healing) parts.push(locale.format("combat.healed", String(item.healing)));
             parts = parts.concat(item.effects);
+            if (item.weather) {
+                if (config.announceWeatherEffects) parts = parts.concat(item.weather.effects);
+                else announce(item.name + ", " + item.weather.effects.join(", "), false);
+            }
             if (item.life) parts.push(item.life);
             if (parts.length) announce(item.name + ", " + parts.join(", "));
         }

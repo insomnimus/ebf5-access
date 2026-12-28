@@ -37,9 +37,13 @@ package {
             options = domain.getDefinition("Options");
         }
 
-        public function weatherBuffer():void {
+        public function get weatherDescription():String {
             var current:Object = weather.tempWeather == weather.NONE ? weather.currentWeather : weather.tempWeather;
-            buffers.add(strings.getMenusFile().weather, [current.desc]);
+            return current.desc;
+        }
+
+        public function weatherBuffer():void {
+            buffers.add(strings.getMenusFile().weather, [weatherDescription]);
         }
 
         public function revealedName(unit:Object):String {

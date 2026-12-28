@@ -30,6 +30,8 @@ Use the post-return hooks for arrivals. `waveResolved` sees the complete roster 
 
 Run `python -B dev/combat_events.py` in capture-only mode on an English solo Matt turn against Water Slimes. It reloads twice, consumes a Defend turn, advances any battle dialogue and checks that action speech precedes separate result speech.
 
+To check **Announce effects applied by weather**, disable it during Sandstorm or Rain and compare the next turn's events, speech and combat log. Dry or Wet from weather should have `weather: true`, appear in the log and stay silent. A summon applying the same status should still speak. Both can use the same caster. When replaying those weather events, use `Spells.weatherPlaceholder` as the selected skill because `Skills.initWeather` sets it before the hits.
+
 ## Working loop
 
 `mod/GameState.as` reads the native interface for input routing, page updates and menu sounds. Compare `state.nativeUI` (native screen, map panel path, movement routing and shop type) with `gui` (accessible focus and actions). Native panel names can differ from shortcut names, such as `minimap` and `overworld.map`. Movement routing only indicates whether the interface allows map input. The player can still be busy.
