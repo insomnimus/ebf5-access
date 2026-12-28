@@ -5,6 +5,11 @@ package {
     public class AccessBridge extends Sprite {
         public static var listener:Function;
         public static var failures:uint;
+        public static var disableIceSlipping:Boolean;
+
+        public static function iceGrip(boots:int):int {
+            return disableIceSlipping ? 1 : boots;
+        }
         // Plain event data only. Never retain a mod instance or its callbacks here.
         public static var session:Object = {};
 

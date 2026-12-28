@@ -47,7 +47,7 @@ package {
             game.addEventListener(Event.ENTER_FRAME, onFrame);
             // Transfer ownership only after the candidate has initialized successfully.
             events = new GameEvents();
-            events.start(domain, menu, log);
+            events.start(domain, menu, log, config);
         }
 
         public function dispose():void {

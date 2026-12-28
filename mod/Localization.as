@@ -50,6 +50,7 @@ package {
                 "combat.typedDamage":"{0} {1} damage", "combat.elementDamage":"{0} {1} damage",
                 "combat.typedElementDamage":"{0} {1} {2} damage",
                 "announceCombatItems":"Announce item pickups during combat",
+                "disableIceSlipping":"Disable slipping on ice",
                 "announceWeatherEffects":"Announce effects applied by weather",
                 "medalUnlocked":"Unlocked medal: {0}",
                 "medalException":"Does not disable Epic medals",
@@ -218,6 +219,7 @@ package {
                 "combat.typedDamage":"{0} de daño {1}", "combat.elementDamage":"{0} de daño de {1}",
                 "combat.typedElementDamage":"{0} de daño {1} de {2}",
                 "announceCombatItems":"Anunciar objetos obtenidos en combate",
+                "disableIceSlipping":"Desactivar los resbalones en el hielo",
                 "announceWeatherEffects":"Anunciar efectos aplicados por el clima",
                 "medalUnlocked":"Medalla desbloqueada: {0}",
                 "medalException":"No desactiva las medallas de dificultad Épica",
@@ -393,6 +395,7 @@ package {
                 "combat.typedDamage":"{0} de dano {1}", "combat.elementDamage":"{0} de dano de {1}",
                 "combat.typedElementDamage":"{0} de dano {1} de {2}",
                 "announceCombatItems":"Anunciar itens obtidos em combate",
+                "disableIceSlipping":"Desativar o deslizamento no gelo",
                 "announceWeatherEffects":"Anunciar efeitos aplicados pelo clima",
                 "medalUnlocked":"Medalha desbloqueada: {0}",
                 "medalException":"Não desativa as medalhas de dificuldade Épica",
@@ -568,6 +571,7 @@ package {
                 "combat.typedDamage":"{0} dégâts {1}", "combat.elementDamage":"{0} dégâts, élément {1}",
                 "combat.typedElementDamage":"{0} dégâts {1}, élément {2}",
                 "announceCombatItems":"Annoncer les objets obtenus en combat",
+                "disableIceSlipping":"Désactiver la glissade sur la glace",
                 "announceWeatherEffects":"Annoncer les effets causés par la météo",
                 "medalUnlocked":"Médaille débloquée : {0}",
                 "medalException":"Ne désactive pas les médailles de difficulté Épique",
@@ -743,6 +747,7 @@ package {
                 "combat.typedDamage":"{0} {1} Schaden", "combat.elementDamage":"{0} Schaden, Element {1}",
                 "combat.typedElementDamage":"{0} {1} Schaden, Element {2}",
                 "announceCombatItems":"Im Kampf erhaltene Gegenstände ansagen",
+                "disableIceSlipping":"Rutschen auf Eis deaktivieren",
                 "announceWeatherEffects":"Durch das Wetter verursachte Effekte ansagen",
                 "medalUnlocked":"Medaille freigeschaltet: {0}",
                 "medalException":"Deaktiviert keine Medaillen für den Schwierigkeitsgrad Episch",
@@ -917,6 +922,7 @@ package {
                 "combat.typedDamage":"Obrażenia {1}: {0}", "combat.elementDamage":"Obrażenia: {0}, żywioł: {1}",
                 "combat.typedElementDamage":"Obrażenia {1}: {0}, żywioł: {2}",
                 "announceCombatItems":"Ogłaszaj przedmioty zdobyte w walce",
+                "disableIceSlipping":"Wyłącz ślizganie się na lodzie",
                 "announceWeatherEffects":"Ogłaszaj efekty wywołane przez pogodę",
                 "medalUnlocked":"Odblokowano medal: {0}",
                 "medalException":"Nie wyłącza medali za epicki poziom trudności",
@@ -1091,6 +1097,7 @@ package {
                 "combat.typedDamage":"{0} ед. {1} урона", "combat.elementDamage":"{0} ед. урона, стихия: {1}",
                 "combat.typedElementDamage":"{0} ед. {1} урона, стихия: {2}",
                 "announceCombatItems":"Озвучивать получение предметов в бою",
+                "disableIceSlipping":"Отключить скольжение по льду",
                 "announceWeatherEffects":"Озвучивать эффекты, вызванные погодой",
                 "medalUnlocked":"Открыта медаль: {0}",
                 "medalException":"Не отключает медали за эпическую сложность",
@@ -1264,6 +1271,7 @@ package {
                 "combat.typedDamage":"造成{0}点{1}伤害", "combat.elementDamage":"造成{0}点{1}属性伤害",
                 "combat.typedElementDamage":"造成{0}点{2}属性{1}伤害",
                 "announceCombatItems":"播报战斗中获得的物品",
+                "disableIceSlipping":"禁止在冰面上滑行",
                 "announceWeatherEffects":"播报天气施加的效果",
                 "medalUnlocked":"已解锁奖章：{0}",
                 "medalException":"不会禁用史诗难度奖章",
@@ -1419,6 +1427,7 @@ package {
                 "combat.typedDamage":"造成{0}點{1}傷害", "combat.elementDamage":"造成{0}點{1}屬性傷害",
                 "combat.typedElementDamage":"造成{0}點{2}屬性{1}傷害",
                 "announceCombatItems":"播報戰鬥中獲得的物品",
+                "disableIceSlipping":"停用冰面滑行",
                 "announceWeatherEffects":"播報天氣施加的效果",
                 "medalUnlocked":"已解鎖獎章：{0}",
                 "medalException":"不會停用史詩難度獎章",
@@ -1574,6 +1583,7 @@ package {
                 "combat.typedDamage":"{0} sát thương {1}", "combat.elementDamage":"{0} sát thương hệ {1}",
                 "combat.typedElementDamage":"{0} sát thương {1} hệ {2}",
                 "announceCombatItems":"Thông báo vật phẩm nhận được trong trận chiến",
+                "disableIceSlipping":"Tắt trượt trên băng",
                 "announceWeatherEffects":"Thông báo hiệu ứng do thời tiết gây ra",
                 "medalUnlocked":"Đã mở khóa huy chương: {0}",
                 "medalException":"Không vô hiệu hóa huy chương độ khó Sử Thi",
@@ -1744,6 +1754,7 @@ package {
                 "combat.typedDamage":"{1} 피해 {0}", "combat.elementDamage":"{1} 속성 피해 {0}",
                 "combat.typedElementDamage":"{2} 속성 {1} 피해 {0}",
                 "announceCombatItems":"전투 중 아이템 획득 알림",
+                "disableIceSlipping":"빙판에서 미끄러지기 끄기",
                 "announceWeatherEffects":"날씨로 인한 효과 알림",
                 "medalUnlocked":"메달 잠금 해제: {0}",
                 "medalException":"에픽 난이도 메달을 비활성화하지 않음",
@@ -1902,6 +1913,7 @@ package {
                 "combat.typedDamage":"{0}の{1}ダメージ", "combat.elementDamage":"{0}の{1}属性ダメージ",
                 "combat.typedElementDamage":"{0}の{2}属性{1}ダメージ",
                 "announceCombatItems":"戦闘中に入手したアイテムを読み上げる",
+                "disableIceSlipping":"氷の上で滑らないようにする",
                 "announceWeatherEffects":"天候による効果を読み上げる",
                 "medalUnlocked":"メダルを獲得しました：{0}",
                 "medalException":"エピック難易度のメダルは無効になりません",
@@ -2076,6 +2088,7 @@ package {
         }
 
         public function text(key:String):String {
+            if (key == "cheats") return strings.getMenusFile().collect7.replace(/\s*[:：]\s*$/, "");
             var read:Object = KeyBindings.readById[key];
             if (read) return format(read.label, String(read.number));
             if (key == "combat.left") return text("ui.up");

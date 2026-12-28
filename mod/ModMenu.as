@@ -43,6 +43,10 @@ package {
             } else if (id == "settings") {
                 items.push({id:"overworldSettings", label:locale.text("overworld"), role:"button", value:""});
                 items.push({id:"combatSettings", label:locale.text("combat"), role:"button", value:""});
+                if (config.cheatsAvailable) button("cheats");
+            } else if (id == "cheats") {
+                items.push({id:"disableIceSlipping", label:locale.text("disableIceSlipping"), role:"checkbox",
+                            value:locale.text(config.disableIceSlipping ? "checked" : "unchecked")});
             } else if (id == "overworldSettings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});

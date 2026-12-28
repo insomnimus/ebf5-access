@@ -121,7 +121,33 @@ public class CombatHooks {
         body.setModified();
     }
 
+    // Override only the movement, footstep and path cost checks. Story and
+    // inventory code must always see the real number of spiked boots.
+    private static void hookIce(ABC abc, String owner, String method, int expected) {
+        MethodBody body = abc.findBodyByClassAndName(owner, method);
+        if (body == null) throw new IllegalStateException("Missing " + owner + "." + method);
+        List<AVM2Instruction> code = body.getCode().code;
+        for (int i = code.size() - 2; i >= 0; --i) {
+            if (!reads(abc, code.get(i), "spikedboots") || !reads(abc, code.get(i + 1), "quantity")) continue;
+            body.insertAll(i + 2, Arrays.asList(
+                op(0x60, abc.constants.getPublicQnameId("AccessBridge", true)),
+                op(0x2b), // swap receiver below quantity
+                op(0x46, abc.constants.getPublicQnameId("iceGrip", true), 1)));
+            --expected;
+        }
+        if (expected != 0) throw new IllegalStateException("Unexpected ice checks in " + owner + "." + method);
+        body.max_stack++;
+        body.setModified();
+    }
+
+    private static boolean reads(ABC abc, AVM2Instruction ins, String field) {
+        return ins.definition.instructionName.equals("getproperty") &&
+            field.equals(abc.constants.getString(abc.constants.getMultiname(ins.operands[0]).name_index));
+    }
+
     private static void hookGame(ABC abc) {
+        hookIce(abc, "MapPlayer", "updatePosition", 2);
+        hookIce(abc, "Maps", "findPath", 1);
         hookLocalOptions(abc);
         hookMedalUnlock(abc);
         hookGrants(abc, "Player1", "stealItem", "steal", 1, 0);

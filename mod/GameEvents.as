@@ -12,7 +12,7 @@ package {
         private var history:Array;
         private var menu:MenuDriver;
 
-        public function start(domain:ApplicationDomain, driver:MenuDriver, log:Function):void {
+        public function start(domain:ApplicationDomain, driver:MenuDriver, log:Function, config:ModConfig):void {
             if (!domain.hasDefinition("AccessBridge")) {
                 log("Game instrumentation unavailable");
                 return;
@@ -25,11 +25,13 @@ package {
             menu.combat.events.start(log, session, append);
             listener = receive;
             bridge.listener = listener;
+            if ("disableIceSlipping" in bridge) config.attachCheats(bridge);
         }
 
         public function dispose():void {
             if (bridge && listener != null && bridge.listener === listener) {
                 bridge.listener = null;
+                if ("disableIceSlipping" in bridge) bridge.disableIceSlipping = false;
                 session.pending = null;
             }
             listener = null;

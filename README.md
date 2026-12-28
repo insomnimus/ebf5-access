@@ -99,6 +99,8 @@ Press **Z** to hear the current map’s name.
 
 Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Press **Ctrl+Enter** to approach an object and interact with it or take an exit. The last cursor or scanner command determines the target. The cursor is the default. Both shortcuts announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
 
+Under **Alt+F10 → Mod Settings → Cheats**, enable **Disable slipping on ice** to walk normally on ice without Spiked Boots. This setting is off by default and applies across saves. It does not add boots to your inventory.
+
 Under **Alt+F10 → Mod Settings → Overworld → Announce what's in front of you**, choose when to hear the tile you face.
 
 - **Off** is the default.

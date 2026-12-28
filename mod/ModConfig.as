@@ -8,6 +8,7 @@ package {
         public static const FRONT_MODES:Array = ["frontOff", "frontStep", "frontStop", "frontBump"];
         private var file:JsonSettings;
         private var data:Object;
+        private var bridge:Object;
         private var labelFolder:File;
         private var labelsByLanguage:Object;
         private var log:Function;
@@ -55,6 +56,14 @@ package {
             return labelsByLanguage[code];
         }
 
+        public function attachCheats(gameBridge:Object):void {
+            bridge = gameBridge;
+            bridge.disableIceSlipping = disableIceSlipping;
+        }
+
+        public function get cheatsAvailable():Boolean { return bridge != null; }
+        public function get disableIceSlipping():Boolean { return data.disableIceSlipping === true; }
+
         public function get follows():Boolean { return data.cursorFollows === true; }
 
         public function toggleFollow():Boolean { return save("cursorFollows", !follows); }
@@ -83,6 +92,7 @@ package {
         public function save(section:String, value:Object):Boolean {
             if (!file.setValue(section, value)) return false;
             data = file.data;
+            if (bridge && section == "disableIceSlipping") bridge.disableIceSlipping = disableIceSlipping;
             return true;
         }
     }
