@@ -2,14 +2,6 @@ package {
     import flash.system.ApplicationDomain;
 
     public class WorldLabels {
-        // Values are localization keys. Templates can wrap the game's own name.
-        public static const BUILT_INS:Object = {
-            "map:21":"map.outside",
-            "map:151":"map.basement",
-            "map:152:sign0":"mattConsole",
-            "map:152:sign1":"mattPC",
-            "map:152:sign2":"mattPC"
-        };
         private static const TILES:Object = {
             1:"wall", 2:"ledge", 3:"sign", 4:"goal", 5:"chest", 7:"animal", 8:"block",
             9:"locked", 10:"lily", 11:"lava", 12:"cloud", 13:"switch", 14:"wall",
@@ -73,7 +65,10 @@ package {
         public function resolve(key:String, fallback:String):String {
             var custom:String = config.userLabels(locale.languageCode).data[key];
             var builtIn:String = config.modLabels[key];
-            return custom || (builtIn ? locale.format(builtIn, fallback) : fallback);
+            if (custom || !builtIn) return custom || fallback;
+            var separator:int = builtIn.indexOf(":");
+            if (separator < 0) return locale.format(builtIn, fallback);
+            return locale.format(builtIn.substring(0, separator), fallback, builtIn.substr(separator + 1));
         }
 
         public function tileName(value:int, ref:Object = null, type:String = "", skipGround:Boolean = false):String {

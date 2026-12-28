@@ -1,0 +1,22 @@
+{
+  "map:21": "map.outside",
+  "map:37": "map.southwest",
+  "map:38": "map.south",
+  "map:39": "map.southeast",
+  "map:40": "map.northwest",
+  "map:41": "map.north",
+  "map:42": "map.northeast",
+  "map:151": "map.basement",
+  "map:152:sign0": "mattConsole",
+  "map:152:sign1": "mattPC",
+  "map:152:sign2": "mattPC",
+  "map:159": "map.medals:20",
+  "map:160": "map.medals:40",
+  "map:161": "map.medals:30",
+  "map:162": "map.medals:50",
+  "map:163": "map.goldRoom",
+  "map:164": "map.medals:70",
+  "map:165": "map.medals:60",
+  "map:335": "map.medals:90",
+  "map:336": "map.medals:80"
+}

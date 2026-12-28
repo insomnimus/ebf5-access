@@ -17,11 +17,12 @@ package {
         public function load(record:Function):void {
             // Keep release settings beside the launcher, outside the app: sandbox.
             var root:File = new File(File.applicationDirectory.nativePath).resolvePath("ebf5-access");
+            var builtIn:JsonSettings = new JsonSettings(root.resolvePath("overworld-name-overrides/mod.json"), record);
+            modLabels = builtIn.load({});
             if (NativeApplication.nativeApplication.applicationID == "org.ebf5access.dev") {
                 var previous:File = root;
                 root = File.applicationStorageDirectory.resolvePath("ebf5-access");
-                for each (var path:String in ["config.json", "overworld-name-overrides/mod.json",
-                                             "overworld-name-overrides/user.json"]) {
+                for each (var path:String in ["config.json", "overworld-name-overrides/user.json"]) {
                     var target:File = root.resolvePath(path);
                     var source:File = previous.resolvePath(path);
                     if (!target.exists && source.exists) {
@@ -34,8 +35,6 @@ package {
             data = file.load({}, File.applicationStorageDirectory.resolvePath("ebf5-access.json"));
             log = record;
             labelFolder = root.resolvePath("overworld-name-overrides");
-            var builtIn:JsonSettings = new JsonSettings(labelFolder.resolvePath("mod.json"), record);
-            modLabels = builtIn.load(WorldLabels.BUILT_INS);
             labelsByLanguage = {};
             // Keep the original as a backup. An empty English file also counts as migrated.
             var legacy:File = labelFolder.resolvePath("user.json");
