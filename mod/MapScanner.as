@@ -27,6 +27,7 @@ package {
         private var objects:Array;
         private var objectCount:int;
         private var identities:Dictionary;
+        private var numbers:Object;
         private var mapData:Object;
         private var area:String;
         private var footprints:Object;
@@ -71,6 +72,7 @@ package {
             if (entered) {
                 map = next;
                 identities = new Dictionary(true);
+                numbers = {};
                 selected = null;
                 force = true;
             }
@@ -242,19 +244,37 @@ package {
             return int(left[2]) - int(right[2]) || int(left[3]) - int(right[3]);
         }
 
-        private function numberItems():void {
+        private function assignNumbers(candidates:Array):void {
             var groups:Object = {};
+            for each (var item:Object in candidates) {
+                var key:String = ":" + item.name;
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            }
+            // Assign in game ID order on entry, then append new arrivals without
+            // reusing a removed item's number, even when only one item remains.
+            for (key in groups) {
+                var group:Array = groups[key];
+                if (!numbers[key]) numbers[key] = {count:0};
+                var slots:Object = numbers[key];
+                group.sort(compareIds);
+                for each (item in group) {
+                    if (!slots[item.id]) slots[item.id] = ++slots.count;
+                }
+                if (slots.count > 1) {
+                    for each (item in group) item.name += " " + slots[item.id];
+                }
+            }
+        }
+
+        private function numberItems(candidates:Array):void {
             var filtered:Array = [];
             available = [true];
             // Keep the numbered names available even outside the selected category.
             targets = {};
             exitTargets = {};
             for each (var item:Object in items) {
-                if (item.generic) {
-                    var key:String = ":" + item.name;
-                    if (!groups[key]) groups[key] = [];
-                    groups[key].push(item);
-                }
+                if (item.generic) candidates.push(item);
                 // Every tile of a wide exit or block shares its final numbered name.
                 for each (var point:Object in (footprints[item.id] || [item])) {
                     var pos:int = point.y * width + point.x;
@@ -267,11 +287,7 @@ package {
                 delete item.group;
                 delete item.generic;
             }
-            for each (var group:Array in groups) {
-                if (group.length < 2) continue;
-                group.sort(compareIds);
-                for (var n:int = 0; n < group.length; n++) group[n].name += " " + (n + 1);
-            }
+            assignNumbers(candidates);
             // Availability controls category cycling, not the current filter.
             items = filtered;
             if (!items.length) selected = null;
@@ -320,14 +336,41 @@ package {
             items = merged;
         }
 
-        private function enemyLabel(ref:Object):String {
+        private function enemyLabel(ref:Object, defeated:Boolean = false):String {
             // Mirror gridfoe's FoeIcon selection. Never infer hidden enemies from battle waves.
             var icons:Array = options.altFoes && mapData.battleIconsAlt ? mapData.battleIconsAlt : mapData.battleIcons;
-            if (icons && ref && ref.visible && ref.i && ref.holder && ref.holder.visible && /^foe\d+$/.test(ref.name)) {
-                var icon:Class = icons[int(ref.name.substring(3))] as Class;
+            if (icons && ref && /^foe\d+$/.test(ref.name) && ref.holder) {
+                var slot:int = int(ref.name.substring(3));
+                var known:Boolean = defeated ? !maps.foeJumps[slot] : ref.visible && ref.i && ref.holder.visible;
+                var icon:Class = known ? icons[slot] as Class : null;
                 if (icon) return locale.foeName(icon);
             }
             return locale.text("tile.foe");
+        }
+
+        // These objects still register in objectData after their tile is cleared.
+        private static const REMOVABLE:Object = {
+            "key block":9, torch:15, rock:21, tree:22, pedestal:23, crystal:54, snow:55, dirt:56
+        };
+
+        private function reserve(list:Array, ref:Object, x:int, y:int, value:int, name:String = null):void {
+            var tile:int = y * width + x;
+            var key:String = WorldLabels.keyAt(mapData.mapNo, x, y, ref);
+            var base:String = labels.resolve(key, name || labels.tileName(value, ref));
+            list.push({id:ref ? identity(ref, tile) : "tile" + value + "#" + tile,
+                       name:labels.describe(value, base)});
+        }
+
+        // Bridged gaps and defeated foes skip addObject on subsequent visits.
+        // Match saved slots to actual map instances, including respawning foes.
+        private function reserveCleared(list:Array, data:Array, prefix:String, value:int):void {
+            if (!data) return;
+            for (var n:int = 0; n < data.length; n++) {
+                if (data[n] != 2 && !(value == 33 && data[n] == 3)) continue;
+                var ref:Object = map.getChildByName(prefix + n);
+                if (!ref || maps.outOfGrid(ref.X, ref.Y)) continue;
+                reserve(list, ref, ref.X, ref.Y, value, value == 33 ? enemyLabel(ref, true) : null);
+            }
         }
 
         private function rebuild():void {
@@ -341,18 +384,37 @@ package {
             pedestals.length = 0;
             var refs:Object = {};
             var types:Object = {};
+            var reserved:Array = [];
+            reserveCleared(reserved, maps.ladderData[mapData.mapNo], "ladder", 26);
+            reserveCleared(reserved, maps.foeData[mapData.mapNo], "foe", 33);
             for each (var entry:Object in objects) {
                 if (entry.type == maps.SCENE) continue;
                 var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
                 if (!ref) continue;
-                if (entry.type == maps.CHEST && ref.state == -1) {
+                if (entry.type == maps.CHEST && (ref.state != 0 || !ref.visible)) {
                     var cx:int = ref.x / 50;
                     var cy:int = (ref.y - 15) / 40;
-                    if (!maps.outOfGrid(cx, cy)) add(1, ref, cx, cy, locale.text("hiddenChest"), false);
+                    if (maps.outOfGrid(cx, cy)) continue;
+                    // Opened chests can lack grid coordinates on re-entry. Reserve
+                    // their place by timeline ID without creating a scanner target.
+                    var chestName:String = ref.secret || ref.alpha == 0 ? locale.text("secretChest") : locale.text("tile.chest");
+                    reserve(reserved, ref, cx, cy, 5, chestName);
+                    if (ref.state == 1 && cells[cy * width + cx] == 5) covered[cy * width + cx] = true;
+                    if (ref.state == -1) add(1, ref, cx, cy, locale.text("hiddenChest"), false);
                     continue;
                 }
                 if (ref.X == null || ref.Y == null || maps.outOfGrid(ref.X, ref.Y)) continue;
                 var tile:int = ref.Y * width + ref.X;
+                var original:int = REMOVABLE[entry.type];
+                if (original && cells[tile] != original) {
+                    reserve(reserved, ref, ref.X, ref.Y, original);
+                    continue;
+                }
+                if (entry.type == maps.PED && ref.type) {
+                    // A reusable pedestal can belong to either group on entry.
+                    reserve(reserved, ref, ref.X, ref.Y, 23,
+                            locale.text(ref.state == 1 ? "tile.emptyPedestal" : "tile.pedestal"));
+                }
                 refs[tile] = ref;
                 types[tile] = entry.type;
                 // The game's shape is a mask anchored at the block's origin.
@@ -381,7 +443,11 @@ package {
             }
             // Both push spaces and goals use tile 4. Only goals register in blockPuzzle.
             var marks:Object = {};
-            for each (var goal:Array in map.blockPuzzle) marks[goal[1] * width + goal[0]] = true;
+            for each (var goal:Array in map.blockPuzzle) {
+                tile = goal[1] * width + goal[0];
+                marks[tile] = true;
+                if (cells[tile] != 4) reserve(reserved, null, goal[0], goal[1], 4, locale.text("tile.xMark"));
+            }
             for (var i:int = 0; i < cells.length; i++) {
                 if (covered[i] || (cells[i] == 4 && !marks[i])) continue;
                 var value:int = cells[i];
@@ -410,7 +476,7 @@ package {
                 }
             }
             mergeExits();
-            numberItems();
+            numberItems(reserved);
         }
 
         public function cursorLabel(value:int, x:int, y:int, skipGround:Boolean):String {
@@ -463,6 +529,7 @@ package {
         public function dispose():void {
             map = objects = null;
             identities = null;
+            numbers = null;
             footprints = null;
             tracked.length = 0;
             pedestals.length = 0;

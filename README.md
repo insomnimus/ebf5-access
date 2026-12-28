@@ -127,7 +127,7 @@ By default, **Page Down** starts with the point of interest nearest the cursor. 
 | Ctrl+Shift+P | Cycle through distance to the cursor, distance to the player and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 
-When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move or change the sort order.
+When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move, change the sort order or clear other objects. For example, after opening Chest 1, you might hear “Chest 2” at position 1 of 2. Chests, obstacles, pedestals, puzzle goals and enemies keep their numbers across visits when the game retains their original records. Other labels may be renumbered when you return.
 
 The letter shortcuts announce the item's name, distance, direction and position in the list. When switching categories, they select the first item, or the last with Shift. If the category is empty, you hear its name followed by “empty” and keep your selection.
 
