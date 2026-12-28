@@ -14,6 +14,12 @@
   "map:41": "map.north",
   "map:42": "map.northeast",
   "map:44": "map.outside",
+  "map:45": "map.bridge",
+  "map:46": "map.southwest",
+  "map:47": "map.warpCat",
+  "map:48": "map.fortressWall",
+  "map:49": "map.fortressGate",
+  "map:50": "map.entrance",
   "map:59": "map.fortressPassage",
   "map:151": "map.basement",
   "map:152:sign0": "mattConsole",
@@ -33,6 +39,7 @@
   "map:204": "map.switchRoom",
   "map:205": "map.northeast",
   "map:206": "map.bossRoom",
+  "map:323": "map.arcadeRoom",
   "map:335": "map.medals:90",
   "map:336": "map.medals:80"
 }

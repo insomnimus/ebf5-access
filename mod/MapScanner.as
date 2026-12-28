@@ -140,6 +140,8 @@ package {
         }
 
         private function nameAt(x:int, y:int):String {
+            // Map 50 shares its generic dungeon entrance label with maps 36 and 117.
+            if (x == 8 && y == 5) return locale.mapName(mapData.MINESHAFT_MAZE);
             var row:Array = maps.mapNames[y];
             return row && row[x] ? locale.mapName(row[x]) : "";
         }
