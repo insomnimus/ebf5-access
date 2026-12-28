@@ -57,15 +57,16 @@ package {
         }
 
         // getStats accepts a local level. The spoken level includes earlier forms.
-        public function preview(skill:Object, player:Object, next:Boolean = false):Object {
+        public function preview(skill:Object, player:Object, next:Boolean = false, bonus:Boolean = false):Object {
             var spell:Object = next ? nextSpell(skill) : skill;
             if (!spell) return null;
-            var level:int = spell.level + int(next);
-            var display:int = skill.getDisplayableLevel() + int(next);
+            // Spell.getStats forces the first rank during a bonus cast.
+            var level:int = bonus ? 1 : spell.level + int(next);
+            var display:int = bonus ? 1 : skill.getDisplayableLevel() + int(next);
             var menu:Object = strings.getMenusFile();
             var main:Object = cast(spell, level, player);
             var casts:Array = [main];
-            if (spell.alternative) {
+            if (!bonus && spell.alternative) {
                 var alt:Object = spell.alternative;
                 var altLevel:int = alt.upgradesInto == spell ? alt.level + level : alt.level;
                 casts.push(cast(alt, altLevel, player));
@@ -129,6 +130,16 @@ package {
                 }
                 lines.push(buff);
             }
+        }
+
+        public function weaponLines(player:Object):Array {
+            // All normal attacks inherit 100% of weapon effects, including flair overrides.
+            var info:Object = preview(player.skillsLimit[0], player);
+            var stats:Object = info.casts[0];
+            var result:Array = [player.weapon.name, strings.getSkillsFile().WEP_EFFECTS.replace(/^[\s•]+/, "")];
+            if (info.element) result.push(strings.getMenusFile().element + " " + info.element + " " + stats.elementDegree + "%");
+            effects(result, stats, null, null);
+            return result;
         }
 
         public function lines(info:Object, previous:Object = null, help:Array = null):Array {

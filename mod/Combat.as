@@ -247,7 +247,13 @@ package {
                 if (object) details.moveBuffer(object.data);
             } else if (lane == 1) details.combatant(object);
             else if (rows[index].id == "weather") details.weatherBuffer();
+            else if (rows[index].id == "attack" && !hasAttackMenu) details.moveBuffer(actor.skillsLimit[0]);
+            else if (rows[index].id == "skill") details.weaponBuffer();
             readRow(prefix);
+        }
+
+        private function get hasAttackMenu():Boolean {
+            return actor.limit == 100 && actor.hasLimitSkill() && hud.commandMenu.limit.visible;
         }
 
         private function readRow(prefix:String = ""):void {
@@ -267,8 +273,7 @@ package {
             var previousMove:Object = hud.selectedSkill;
             hud.cancelSelection(); // Native cancellation always opens Recent.
             aiming = false;
-            if (picker == "attack" && (actor.limit != 100 || !actor.hasLimitSkill() ||
-                                       !hud.commandMenu.limit.visible)) picker = null;
+            if (picker == "attack" && !hasAttackMenu) picker = null;
             if (picker) open(picker);
             rebuild(saved, prefix, previousMove);
         }

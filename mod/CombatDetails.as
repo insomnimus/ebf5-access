@@ -15,6 +15,9 @@ package {
         private var locale:Localization;
         private var buffers:ItemBuffers;
         private var skills:SkillDetails;
+        private var equip:Object;
+        private var equips:Object;
+        private var options:Object;
 
         public function CombatDetails(domain:ApplicationDomain, language:Localization, reader:ItemBuffers) {
             strings = domain.getDefinition("text.SetStrings");
@@ -29,6 +32,9 @@ package {
             locale = language;
             buffers = reader;
             skills = new SkillDetails(domain, locale, buffers.equipment);
+            equip = domain.getDefinition("Equip");
+            equips = domain.getDefinition("Equips");
+            options = domain.getDefinition("Options");
         }
 
         public function weatherBuffer():void {
@@ -198,6 +204,32 @@ package {
             return parts.join(", ");
         }
 
+        public function weaponBuffer():void {
+            buffers.add(locale.text("details"), skills.weaponLines(battle.currentPlayer));
+        }
+
+        private function attackEffects(lines:Array, player:Object):Array {
+            var weapon:Object = player.weapon;
+            var spells:Array = [];
+            // Player.bonusSpell gets its multiplier from the character's attack animation.
+            var rate:Number = weapon.level / 5 * 1.2 * (player.skillsLimit[0].SID == "staffstrike" ? 5 : 2.5);
+            if (player.hasFlair(equips.meowmeowbadge)) rate *= 1 + equips.meowmeowbadge.level / 3;
+            if (options.extraAttacks) rate *= 1.3;
+            if (options.noAutoSpells) rate = 0;
+            for (var i:int = 0; i < weapon.level && i < weapon.specials.length; i++) {
+                var special:Array = weapon.specials[i];
+                if (!special) continue;
+                if (special[0] == equip.STEAL || special[0] == equip.DRAIN_HP)
+                    lines.push(strings.getSpecialDesc(weapon, i).replace(/^[\s•]+/, ""));
+                if (special[0] != equip.CAST) continue;
+                var chance:Number = weapon.bonusFlag == i + 1 ? 1 : Math.min(1, special[2] * rate);
+                lines.push(strings.getSpecialDesc(weapon, i).replace(/^[\s•]+/, "") + " " +
+                           Math.round(chance * 10000) / 100 + "%");
+                spells.push(special[1]);
+            }
+            return spells;
+        }
+
         public function moveBuffer(move:Object):void {
             var lines:Array;
             if ("SP" in move) {
@@ -208,7 +240,11 @@ package {
                 lines = skills.lines(skills.preview(move, battle.currentPlayer));
             }
             if (move.cooldown) lines.unshift(strings.getMenusFile().cooldown + " " + move.cooldown);
+            var player:Object = battle.currentPlayer;
+            var spells:Array = move == player.skillsLimit[0] ? attackEffects(lines, player) : [];
             buffers.add(locale.text("details"), lines);
+            for each (var spell:Object in spells)
+                buffers.add(spell.name, skills.lines(skills.preview(spell, player, false, true)));
         }
     }
 }
