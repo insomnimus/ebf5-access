@@ -43,6 +43,34 @@ public class CombatHooks {
         body.insertAll(index, code);
     }
 
+    // Only the successful path calls castSpell. At this point autoSpell local 2
+    // still holds the exact equip, even when two items grant the same skill.
+    private static void hookGearCast(ABC abc, String method) {
+        MethodBody body = abc.findBodyByClassAndName("Player", method);
+        if (body == null) throw new IllegalStateException("Missing Player." + method);
+        List<AVM2Instruction> code = body.getCode().code;
+        int site = -1;
+        for (int i = 0; i < code.size(); i++) {
+            AVM2Instruction ins = code.get(i);
+            if (!ins.definition.instructionName.equals("callpropvoid")) continue;
+            int name = abc.constants.getMultiname(ins.operands[0]).name_index;
+            if (!"castSpell".equals(abc.constants.getString(name))) continue;
+            if (site != -1 || ins.operands[1] != 0)
+                throw new IllegalStateException("Unexpected cast in Player." + method);
+            site = i;
+        }
+        if (site == -1) throw new IllegalStateException("Missing cast in Player." + method);
+        // bonusSpell always uses the player's weapon.
+        boolean auto = method.equals("autoSpell");
+        body.insertAll(site, Arrays.asList(
+            op(0x60, abc.constants.getPublicQnameId("AccessBridge", true)),
+            op(0x2c, abc.constants.getStringId("gearCast", true)), op(0x62, 0),
+            auto ? op(0x62, 2) : op(0x20), // getlocal 2 or pushnull
+            op(0x4f, abc.constants.getPublicQnameId("emit", true), 3)));
+        body.max_stack += 4;
+        body.setModified();
+    }
+
     private static void hookMedalUnlock(ABC abc) {
         MethodBody body = abc.findBodyByClassAndName("Medals", "unlock");
         if (body == null || abc.method_info.get(body.method_info).param_types.length != 1)
@@ -150,6 +178,8 @@ public class CombatHooks {
         hookIce(abc, "Maps", "findPath", 1);
         hookLocalOptions(abc);
         hookMedalUnlock(abc);
+        hookGearCast(abc, "autoSpell");
+        hookGearCast(abc, "bonusSpell");
         hookGrants(abc, "Player1", "stealItem", "steal", 1, 0);
         hookGrants(abc, "Battle", "addDrops", "drop", 1, 0);
         hookGrants(abc, "MapMenu", "showTreasure", "treasure", 2, 2);

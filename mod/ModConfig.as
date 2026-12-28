@@ -80,6 +80,9 @@ package {
 
         public function get announceWeatherEffects():Boolean { return data.announceWeatherEffects !== false; }
 
+        public function get announceAttackSkills():Boolean { return data.announceAttackSkills !== false; }
+        public function get announceGearEffects():Boolean { return data.announceGearEffects !== false; }
+
         public function get announceDamageType():Boolean { return data.announceDamageType !== false; }
         public function get announceDamageElement():Boolean { return data.announceDamageElement !== false; }
 

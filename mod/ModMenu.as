@@ -60,6 +60,12 @@ package {
                 items.push({id:"announceWeatherEffects", label:locale.text("announceWeatherEffects"), role:"checkbox",
                             value:locale.text(config.announceWeatherEffects ? "checked" : "unchecked")});
                 button("damageVerbosity");
+                button("randomEffectAnnouncements");
+            } else if (id == "randomEffectAnnouncements") {
+                items.push({id:"announceAttackSkills", label:locale.text("announceAttackSkills"), role:"checkbox",
+                            value:locale.text(config.announceAttackSkills ? "checked" : "unchecked")});
+                items.push({id:"announceGearEffects", label:locale.text("announceGearEffects"), role:"checkbox",
+                            value:locale.text(config.announceGearEffects ? "checked" : "unchecked")});
             } else if (id == "damageVerbosity") {
                 items.push({id:"announceDamageType", label:locale.text("announceDamageType"), role:"checkbox",
                             value:locale.text(config.announceDamageType ? "checked" : "unchecked")});

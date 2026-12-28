@@ -92,6 +92,14 @@ package {
                         row.foes = [];
                         for each (var foe:Object in battle.foes) if (foe) row.foes.push(unitId(foe));
                         break;
+                    case "gearCast":
+                        unit = source;
+                        row.actor = unitId(source);
+                        // bonusSpell passes null. autoSpell supplies the item, which can also be a weapon.
+                        row.attackTriggered = args[0] == null;
+                        row.gear = (row.attackTriggered ? source.weapon : args[0]).name;
+                        row.move = battle.selectedSkill.name;
+                        break;
                     case "skill":
                     case "item":
                         unit = source;
@@ -241,6 +249,15 @@ package {
                     return;
                 case "select":
                     if (row.move) begin(battle.currentPlayer, row.move);
+                    return;
+                case "gearCast":
+                    // A weapon can follow a hit without an intervening advance.
+                    // Finish that hit before announcing the extra spell.
+                    flush();
+                    actor = label(unit);
+                    move = row.move;
+                    announce(locale.format("combat.gearCast", actor, row.gear, move),
+                             row.attackTriggered ? config.announceAttackSkills : config.announceGearEffects);
                     return;
                 case "skill":
                 case "item":
