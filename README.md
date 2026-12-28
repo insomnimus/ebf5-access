@@ -95,6 +95,15 @@ Press **Z** to hear the current map’s name.
 
 Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Press **Ctrl+Enter** to approach an object and interact with it or take an exit. The last cursor or scanner command determines the target. The cursor is the default. Both shortcuts announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
 
+Under **Alt+F10 → Mod Settings → Overworld → Announce what's in front of you**, choose when to hear the tile you face.
+
+- **Off** is the default.
+- **When manually walking** reads the tile ahead after each successful manual step.
+- **When you stop walking** reads it when you release a movement key or finish auto-walking.
+- **When you bump into things** names the obstacle that blocked your move. If the key is already repeating, you hear the bump immediately and the obstacle’s name once when you release the key.
+
+The manual walking and stopping modes use the cursor’s empty ground setting.
+
 ### Exploring with the cursor
 
 The cursor starts on your character. Move it independently to hear the terrain or occupant. Two different sets of sounds distinguish open and blocked tiles.
@@ -111,9 +120,9 @@ The cursor starts on your character. Move it independently to hear the terrain o
 | Shift+Y | Hear Manhattan distance in tiles and compass direction from your character. |
 | Ctrl+Shift+F | Toggle whether the cursor follows your character when they move. |
 
-Follow is off by default. Change it in **Alt+F10 → Mod Settings**. The setting persists across sessions.
+Follow is off by default. Change it in **Alt+F10 → Mod Settings → Overworld**. The setting persists across sessions.
 
-By default the cursor announces empty ground. Enable **Do not report empty ground tiles while reviewing with the cursor** in Mod Settings to silence those announcements. Cursor sounds and scan distances still play. You can assign **Toggle cursor reports empty tiles** under **Overworld → Cursor**. It has no default shortcut.
+By default the cursor announces empty ground. Enable **Do not report empty ground tiles while reviewing with the cursor** in **Mod Settings → Overworld** to silence those announcements. Cursor sounds and scan distances still play. You can assign **Toggle cursor reports empty tiles** under **Overworld → Cursor**. It has no default shortcut.
 
 ### Exploring with the scanner
 
@@ -124,7 +133,7 @@ By default, **Page Down** starts with the point of interest nearest the cursor. 
 | Page Down / Page Up | Select the next or previous item and hear its name, distance, direction and position in the list. |
 | E, Q, R, N, T, O | Find the next exit (E), loot (Q), enemy (R), NPC (N), sign (T) or object (O). Hold Shift for the previous item. |
 | Ctrl+Page Down / Ctrl+Page Up | Switch categories and hear the item count and first item. Categories are All, Loot, NPCs, Enemies, Exits, Signs and Objects. Empty categories are skipped. |
-| Ctrl+Shift+P | Cycle through distance to the cursor, distance to the player and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings**. |
+| Ctrl+Shift+P | Cycle through distance to the cursor, distance to the player and alphabetical order. You can also choose the order in **Alt+F10 → Mod Settings → Overworld**. |
 | Alt+F | Walk to the item or the closest reachable adjacent tile if occupied. Stepping on a door or trigger can activate it. |
 
 When you enter a map, you hear its name if available. The scanner names known exit destinations and groups adjacent tiles that lead to the same place. Separate exits to the same destination and other repeated labels get numbers. These numbers stay with the objects as you move, change the sort order or clear other objects. For example, after opening Chest 1, you might hear “Chest 2” at position 1 of 2. Chests, obstacles, pedestals, puzzle goals and enemies keep their numbers across visits when the game retains their original records. Other labels may be renumbered when you return.

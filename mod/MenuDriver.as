@@ -282,6 +282,7 @@ package {
         }
 
         public function release(code:uint = 0):void { world.release(code); }
+        public function keyRepeated(code:uint):void { world.keyRepeated(code); }
         public function medalUnlocked(name:String):void {
             pendingMedals.push(name);
         }

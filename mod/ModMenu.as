@@ -41,17 +41,21 @@ package {
                 button("settings");
                 button("about");
             } else if (id == "settings") {
+                items.push({id:"overworldSettings", label:locale.text("overworld"), role:"button", value:""});
+                items.push({id:"combatSettings", label:locale.text("combat"), role:"button", value:""});
+            } else if (id == "overworldSettings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});
                 items.push({id:"skipGround", label:locale.text("skipGround"), role:"checkbox",
                             value:locale.text(config.skipGround ? "checked" : "unchecked")});
                 items.push({id:"scannerSort", label:locale.text("scannerSort"), role:"picker", value:locale.text(config.scannerSort)});
-                items.push({id:"combatSettings", label:locale.text("combat"), role:"button", value:""});
+                items.push({id:"announceFront", label:locale.text("announceFront"), role:"picker", value:locale.text(config.announceFront)});
             } else if (id == "combatSettings") {
                 items.push({id:"announceCombatItems", label:locale.text("announceCombatItems"), role:"checkbox",
                             value:locale.text(config.announceCombatItems ? "checked" : "unchecked")});
-            } else if (id == "scannerSort") {
-                for each (var modeId:String in ModConfig.SCANNER_SORTS) button(modeId);
+            } else if (id == "scannerSort" || id == "announceFront") {
+                var choices:Array = id == "scannerSort" ? ModConfig.SCANNER_SORTS : ModConfig.FRONT_MODES;
+                for each (var modeId:String in choices) button(modeId);
             } else if (id == "about") {
                 button("homepage");
                 items.push({id:"version", role:"text", label:locale.format("version", VERSION), value:""});
@@ -74,7 +78,10 @@ package {
         }
 
         private function push(id:String):void {
-            stack.push({id:id, index:id == "scannerSort" ? ModConfig.SCANNER_SORTS.indexOf(config.scannerSort) : 0});
+            var index:int = 0;
+            if (id == "scannerSort") index = ModConfig.SCANNER_SORTS.indexOf(config.scannerSort);
+            if (id == "announceFront") index = ModConfig.FRONT_MODES.indexOf(config.announceFront);
+            stack.push({id:id, index:index});
             refresh();
         }
 
@@ -145,9 +152,10 @@ package {
             } else if (action == "ui.activate") {
                 var item:Object = items[page.index];
                 if (item.role == "text") refresh();
-                else if (page.id == "scannerSort") {
+                else if (page.id == "scannerSort" || page.id == "announceFront") {
+                    var setting:String = page.id;
                     stack.pop();
-                    refresh(config.save("scannerSort", item.id) ? "" : locale.text("settingError") + " ");
+                    refresh(config.save(setting, item.id) ? "" : locale.text("settingError") + " ");
                 } else if (item.role == "checkbox") {
                     var saved:Boolean;
                     if (item.id == "skipGround") saved = config.toggleGround();

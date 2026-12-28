@@ -33,6 +33,10 @@ package {
         private var repeating:Object;
         private var heldKey:uint;
         private var heldPlayer:Object;
+        private var attempted:Boolean;
+        private var bumped:Boolean;
+        private var keyRepeating:Boolean;
+        private var pendingBump:Boolean;
         private var frames:int;
 
         public function Overworld(language:Localization, announce:Function, sounds:Footsteps, pointer:MapCursor, reader:MapScanner,
@@ -73,6 +77,7 @@ package {
             if (repeating && (!map || map.player != heldPlayer)) release();
             cursor.update(map);
             scanner.update(map, false, !loaded);
+            cursor.checkArrival(scanner);
             page = hud ? pages[state.mapRoot] : null;
             var painting:MovieClip = state.mapRoot == "gallery" ? hud.gallery : null;
             if (painting && (painting != gallery || restore)) {
@@ -117,8 +122,16 @@ package {
                     focused:page ? 0 : -1, actions:actions()};
         }
 
+        public function keyRepeated(code:uint):void {
+            if (code == heldKey) keyRepeating = true;
+        }
+
         public function release(code:uint = 0):void {
             if (!code || code == heldKey) {
+                if (code && pendingBump) cursor.announceFront(scanner, "frontBump");
+                if (code && attempted) cursor.announceFront(scanner, "frontStop");
+                keyRepeating = pendingBump = false;
+                attempted = bumped = false;
                 repeating = heldPlayer = null;
                 heldKey = 0;
             }
@@ -166,6 +179,11 @@ package {
                 frames = 15;
             }
             perform(entry, volume);
+            // Named actions represent a tap without a separate key-up event.
+            if (!code && attempted) {
+                cursor.announceFront(scanner, "frontStop");
+                attempted = false;
+            }
         }
 
         private function perform(entry:Object, volume:int):void {
@@ -199,8 +217,20 @@ package {
             }
             // The game changes coordinates immediately on success. Use its
             // result so equipment and directional restrictions apply too.
-            if (walking && map.player == player && player.X == x && player.Y == y) {
+            if (!walking || map.player != player) return;
+            attempted = true;
+            if (player.X == x && player.Y == y) {
                 footsteps.bump(volume, entry.dx);
+                // OS key repeats can interrupt screen reader speech even when
+                // the game ignores them. Wait for key-up in that case.
+                if (!bumped) {
+                    pendingBump = keyRepeating;
+                    if (!pendingBump) cursor.announceFront(scanner, "frontBump");
+                }
+                bumped = true;
+            } else {
+                pendingBump = bumped = false;
+                cursor.announceFront(scanner, "frontStep");
             }
         }
     }

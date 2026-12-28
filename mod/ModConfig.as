@@ -5,6 +5,7 @@ package {
     // Keep unknown settings intact when updating one section.
     public class ModConfig {
         public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
+        public static const FRONT_MODES:Array = ["frontOff", "frontStep", "frontStop", "frontBump"];
         private var file:JsonSettings;
         private var data:Object;
         private var labelFolder:File;
@@ -59,6 +60,10 @@ package {
         public function toggleFollow():Boolean { return save("cursorFollows", !follows); }
 
         public function get skipGround():Boolean { return data.skipGround === true; }
+
+        public function get announceFront():String {
+            return FRONT_MODES.indexOf(data.announceFront) >= 0 ? data.announceFront : FRONT_MODES[0];
+        }
 
         public function toggleGround():Boolean { return save("skipGround", !skipGround); }
 

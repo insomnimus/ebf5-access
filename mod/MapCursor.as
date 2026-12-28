@@ -15,6 +15,7 @@ package {
         private var sounds:CursorSounds = new CursorSounds();
         private var map:Object;
         private var player:Object;
+        private var awaitingArrival:Boolean;
         private var px:int;
         private var py:int;
         private var x:int;
@@ -31,10 +32,12 @@ package {
 
         public function update(next:Object):void {
             if (!next || !next.player || maps.outOfGrid(next.player.X, next.player.Y)) {
+                awaitingArrival = false;
                 if (map && !map.stage) player = map = null;
                 return;
             }
             var reset:Boolean = map != next || player != next.player;
+            if (reset || options.keyboard) awaitingArrival = false;
             map = next;
             player = map.player;
             if (reset || (config.follows && (px != player.X || py != player.Y))) {
@@ -64,13 +67,13 @@ package {
 
         private function get onPlayer():Boolean { return x == player.X && y == player.Y; }
 
-        private function targetY():int {
+        private function targetY(x:int, y:int):int {
             var value:int = tile(x, y);
             return (value == 68 || value == 69) && !maps.outOfGrid(x, y + 1) ? y + 1 : y;
         }
 
         public function labelPoint():Object {
-            return {x:x, y:targetY()};
+            return {x:x, y:targetY(x, y)};
         }
 
         public function inspect():Object {
@@ -80,13 +83,38 @@ package {
                     sounds:sounds.played, sample:sounds.sample};
         }
 
-        private function announce(scanner:MapScanner, prefix:String = ""):void {
-            var ty:int = targetY();
-            sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
-            var value:int = tile(x, ty);
+        private function tileLabel(scanner:MapScanner, x:int, y:int, skipGround:Boolean):String {
             var exit:Object = scanner.exitAt(maps.getTile(x, y));
-            var name:String = onPlayer ? locale.playerLabel(player.player) : (exit ? exit.name : "");
-            if (!name) name = scanner.cursorLabel(value, x, ty, config.skipGround);
+            if (exit && exit.name) return exit.name;
+            var ty:int = targetY(x, y);
+            return scanner.cursorLabel(tile(x, ty), x, ty, skipGround);
+        }
+
+        public function announceFront(scanner:MapScanner, mode:String):void {
+            if (config.announceFront != mode || !map || map.player != player || !player || map.moveMap) return;
+            var tx:int = player.X;
+            var ty:int = player.Y;
+            switch (player.facing) {
+                case "left": tx--; break;
+                case "right": tx++; break;
+                case "up": ty--; break;
+                case "down": ty++; break;
+                default: return;
+            }
+            if (maps.outOfGrid(tx, ty)) return;
+            var name:String = tileLabel(scanner, tx, ty, mode != "frontBump" && config.skipGround);
+            if (name) speak(name, true);
+        }
+
+        public function checkArrival(scanner:MapScanner):void {
+            if (!awaitingArrival || player.busy || player.boosting || map.path.length) return;
+            awaitingArrival = false;
+            if (!map.busy) announceFront(scanner, "frontStop");
+        }
+
+        private function announce(scanner:MapScanner, prefix:String = ""):void {
+            sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
+            var name:String = onPlayer ? locale.playerLabel(player.player) : tileLabel(scanner, x, y, config.skipGround);
             if (!name) {
                 if (prefix) speak(prefix, true);
                 return;
@@ -168,7 +196,7 @@ package {
                         travel(x, y, true, exit.name, false, exit.edge);
                         break;
                     }
-                    var ty:int = targetY();
+                    var ty:int = targetY(x, y);
                     travel(x, ty, true, scanner.interactionName(maps.getTile(x, ty)));
                     break;
             }
@@ -238,6 +266,7 @@ package {
             map.interact = interact ? facing : "";
             map.path = best;
             map.isPath = true;
+            awaitingArrival = best.length > 0 && config.announceFront == "frontStop";
             if (best.length || map.interact || edge) player.move();
         }
     }

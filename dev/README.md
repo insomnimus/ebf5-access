@@ -107,7 +107,7 @@ Prefix commands with `python dev/client.py`. Python automation can import `reque
 | log | Last 100 in-memory events including reloads, errors, game key codes and state changes |
 | tree [path] --depth 2 | Visible display objects, text, frame and mouse listeners. Up to 500 rows. Start at depth 1 and narrow to a subtree. |
 | click 1/6 | Dispatch mouse down, up and click to a display object while attached |
-| key 13 | Dispatch key down and up for a Flash key code to focus or stage. Add `--shift` for fine slider adjustments. |
+| key 13 | Dispatch key down and up for a Flash key code to focus or stage. Add `--shift` for fine slider adjustments. To hold a key, use `--phase down` and release it with `--phase up`. |
 
 Paths are zero-based display child indices from the game root (`.`). Inspect them again after screen changes. Synthetic events do not move the OS pointer, simulate timing or enforce hit testing. Some controls require specific event targets. Game mode can say main menu during language selection, so check the tree.
 

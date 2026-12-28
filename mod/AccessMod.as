@@ -119,7 +119,7 @@ package {
                 if (menu.handleKey(KeyBindings.chord(e), e.keyCode)) held[e.keyCode] = true;
                 allowText = menu.textKey && e.target == textInput;
                 syncTextInput();
-            }
+            } else menu.keyRepeated(e.keyCode);
             if (!allowText) e.preventDefault();
         }
 
@@ -205,6 +205,8 @@ package {
                 case "key":
                     var code:uint = uint(req.code);
                     if (code < 1 || code > 255) throw new Error("Invalid key code");
+                    var phase:String = req.phase || "tap";
+                    if (phase != "tap" && phase != "down" && phase != "up") throw new Error("Invalid key phase");
                     var character:String = req.character ? String(req.character) : "";
                     if (!character && !req.ctrl && !req.alt && (code == 32 || (code >= 48 && code <= 57) || (code >= 65 && code <= 90)))
                         character = String.fromCharCode(code >= 65 && !req.shift ? code + 32 : code);
@@ -218,10 +220,11 @@ package {
                     try {
                         // Synthetic key events do not generate native text input.
                         var down:KeyboardEvent = new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift));
-                        if (receiver.dispatchEvent(down) && receiver == textInput && character)
+                        if (phase != "up" && receiver.dispatchEvent(down) && receiver == textInput && character)
                             receiver.dispatchEvent(new TextEvent(TextEvent.TEXT_INPUT, true, true, character));
                         receiver = game.stage.focus || game.stage;
-                        receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
+                        if (phase != "down")
+                            receiver.dispatchEvent(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code, 0, Boolean(req.ctrl), Boolean(req.alt), Boolean(req.shift)));
                     } finally {
                         keyStage.removeEventListener(KeyboardEvent.KEY_DOWN, probe);
                         keyStage.removeEventListener(KeyboardEvent.KEY_UP, probe);
