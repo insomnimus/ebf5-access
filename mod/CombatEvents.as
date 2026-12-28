@@ -105,6 +105,8 @@ package {
                         if (args[1] && selected && "alternative" in selected && selected.alternative)
                             selected = selected.alternative;
                         row.move = selected ? selected.name : "";
+                        if (!selected && source.currentMenu == "equip")
+                            row.move = strings.getMenusFile().commands5.replace(/^\s+|\s+$/g, "");
                         break;
                     case "sendHit":
                         unit = source;

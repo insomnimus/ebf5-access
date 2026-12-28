@@ -35,6 +35,8 @@ package {
         private var cursor:Object;
         private var settings:Object;
         private var quick:CombatOptions;
+        private var equips:EquipsPage;
+        private var equipping:Boolean;
         private var logIndex:int = -1;
         private var emptyLog:Array;
 
@@ -48,11 +50,12 @@ package {
             sounds = cues;
             buffers = reader;
             details = new CombatDetails(domain, language, reader);
+            equips = new EquipsPage(domain, language, announce, cues, reader, true);
             events = new CombatEvents(domain, details, locale, speak, config);
         }
 
         public function get active():Boolean { return actor != null; }
-        public function get menuOpen():Boolean { return logOpen || quick != null; }
+        public function get menuOpen():Boolean { return equipping || logOpen || quick != null; }
         private function get logOpen():Boolean { return logIndex >= 0; }
 
         public function update(state:GameState, restore:Boolean):void {
@@ -62,8 +65,9 @@ package {
                 reset();
             }
             if (!hud) return;
-            if (!state.commandsVisible ||
-                COMMANDS.indexOf(hud.currentMenu) < 0 || hud.currentMenu == "equip" || hud.currentMenu == "item") {
+            var gear:Boolean = hud.currentMenu == "equip" || hud.currentMenu == "equip2";
+            if (!state.commandsVisible || hud.setsMenu.visible ||
+                (!gear && COMMANDS.indexOf(hud.currentMenu) < 0) || hud.currentMenu == "item") {
                 if (active) reset();
                 return;
             }
@@ -73,12 +77,21 @@ package {
                 actor = battle.currentPlayer;
                 if (!actor) return;
             }
+            if (gear) {
+                quick = null;
+                logIndex = -1;
+                equipping = true;
+                equips.update(state, restore);
+                return;
+            }
             // Also follow mouse selection, cancellation and reloads during targeting.
-            if (opening || nativeMenu != hud.currentMenu || cursor != hud.cursor) {
+            if (opening || equipping || nativeMenu != hud.currentMenu || cursor != hud.cursor) {
+                var returnToEquip:Boolean = equipping && hud.currentMenu == "recent";
+                if (equipping) closeEquips();
                 quick = null;
                 logIndex = -1;
                 lane = 2;
-                positions[2] = COMMANDS.indexOf(hud.currentMenu);
+                positions[2] = COMMANDS.indexOf(returnToEquip ? "equip" : hud.currentMenu);
                 aiming = Boolean(hud.cursor);
                 picker = hud.currentMenu == "recent" && !aiming ? null : hud.currentMenu;
                 rebuild(0, opening ? details.name(actor) + ", " : "");
@@ -89,7 +102,13 @@ package {
             }
         }
 
+        private function closeEquips():void {
+            equipping = false;
+            equips.update(null, false);
+        }
+
         private function reset():void {
+            if (equipping) closeEquips();
             if (active) buffers.clear();
             quick = null;
             actor = cursor = null;
@@ -103,6 +122,7 @@ package {
         }
 
         public function actions():Array {
+            if (equipping) return equips.actions();
             if (quick) return quick.actions();
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
             var result:Array = ["mod.open","combat.log","combat.back","combat.wave","combat.weather"]
@@ -115,6 +135,7 @@ package {
         }
 
         public function inspect():Object {
+            if (equipping) return equips.inspect();
             if (quick) return quick.inspect();
             if (logOpen) return {screen:"combat.log", items:logRows, focused:logIndex, actions:actions()};
             var screen:String = aiming ? "target" : picker ? "picker." + picker : LANES[lane];
@@ -292,7 +313,12 @@ package {
                 return;
             }
             if (!picker) {
-                if (row.id == "equip" || row.id == "item") {
+                if (row.id == "equip") {
+                    sounds.play("menuOpen");
+                    hud.openEquipMenu();
+                    return;
+                }
+                if (row.id == "item") {
                     speak(locale.text("combat.wip"), true);
                     return;
                 }
@@ -341,6 +367,11 @@ package {
         }
 
         public function input(action:String, destination:int = -1):void {
+            if (equipping) {
+                if (action == "ui.back") sounds.play("menuClose");
+                equips.input(action, destination);
+                return;
+            }
             if (quick) {
                 if (!quick.input(action, destination)) {
                     quick = null;
