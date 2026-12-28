@@ -26,6 +26,13 @@
   "map:163": "map.goldRoom",
   "map:164": "map.medals:70",
   "map:165": "map.medals:60",
+  "map:200": "map.westPuzzle",
+  "map:201": "map.entrance",
+  "map:202": "map.eastPuzzle",
+  "map:203": "map.northwest",
+  "map:204": "map.switchRoom",
+  "map:205": "map.northeast",
+  "map:206": "map.bossRoom",
   "map:335": "map.medals:90",
   "map:336": "map.medals:80"
 }
