@@ -130,29 +130,49 @@ package {
             if (stats.indexOf(item.buffEffect) >= 0 && item.buffDegree)
                 lines.push({buff:item.buffEffect, label:menu.buff + " " + statName(item.buffEffect) + " " +
                            effectValue(item, "buffDegree", compare) + ", " + effectValue(item, "buffChance", compare)});
-            // getResistance omits zeroes, so the two levels can have different keys and order.
+            for each (var row:Object in resistanceRows(item.getResistance(), compare ? item.getResistance(1) : null)) {
+                lines.push({resistance:row.key, label:resistanceLabel(row.key, amount(row.before, row.after))});
+            }
+            return lines;
+        }
+
+        public function resistanceChanges(current:Object, candidate:Object):Array {
+            var lines:Array = [];
+            var before:Array = current == empty ? [] : current.getResistance();
+            for each (var row:Object in resistanceRows(before, candidate.getResistance())) {
+                var delta:int = row.after - row.before;
+                if (delta) lines.push(resistanceLabel(row.key, (delta > 0 ? "+" : "") + delta + "%"));
+            }
+            return lines;
+        }
+
+        private function resistanceLabel(key:String, value:String):String {
+            var label:String;
+            if (elements.indexOf(key) >= 0) label = strings.getElementString(key);
+            else if (stats.indexOf(key) >= 0) label = statName(key);
+            else label = status.resistanceNames[StatsPage.STATUS_KEYS.indexOf(key)];
+            return locale.format("equipResist", label, value);
+        }
+
+        // getResistance omits zeroes. Match by key across items and forge levels.
+        private function resistanceRows(before:Array, after:Array):Array {
             var current:Object = {};
             var future:Object = {};
             var keys:Array = [];
-            for each (var pair:Array in item.getResistance()) {
+            for each (var pair:Array in before) {
                 keys.push(pair[0]);
                 current[pair[0]] = pair[1];
             }
-            if (compare) {
-                for each (pair in item.getResistance(1)) {
+            if (after != null) {
+                for each (pair in after) {
                     if (!(pair[0] in current)) keys.push(pair[0]);
                     future[pair[0]] = pair[1];
                 }
             }
-            for each (var key:String in keys) {
-                var label:String;
-                if (elements.indexOf(key) >= 0) label = strings.getElementString(key);
-                else if (stats.indexOf(key) >= 0) label = statName(key);
-                else label = status.resistanceNames[StatsPage.STATUS_KEYS.indexOf(key)];
-                lines.push({resistance:key, label:locale.format("equipResist", label,
-                    amount(int(current[key]), compare ? int(future[key]) : int(current[key])))});
-            }
-            return lines;
+            var rows:Array = [];
+            for each (var key:String in keys)
+                rows.push({key:key, before:int(current[key]), after:after == null ? int(current[key]) : int(future[key])});
+            return rows;
         }
     }
 }

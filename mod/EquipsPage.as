@@ -119,6 +119,7 @@ package {
                     var delta:String = hud.equipsMenu[stat + "2"].text;
                     if (delta) changes.push(equipment.statName(stat) + " " + delta);
                 }
+                changes = changes.concat(equipment.resistanceChanges(current, candidate));
                 buffers.add(locale.text("statChanges"), changes.length ? changes : [locale.text("noChanges")]);
             } else if (player && slot) {
                 current = player[SLOTS[slot]];
