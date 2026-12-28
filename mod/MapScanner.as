@@ -366,8 +366,11 @@ package {
                 if (ref && ref.i && !maps.outOfGrid(ref.X, ref.Y) && cells[ref.Y * width + ref.X] != 33)
                     add(3, ref, ref.X, ref.Y, locale.text("tile.foe"), false);
             }
+            // Both push spaces and goals use tile 4. Only goals register in blockPuzzle.
+            var marks:Object = {};
+            for each (var goal:Array in map.blockPuzzle) marks[goal[1] * width + goal[0]] = true;
             for (var i:int = 0; i < cells.length; i++) {
-                if (covered[i]) continue;
+                if (covered[i] || (cells[i] == 4 && !marks[i])) continue;
                 var value:int = cells[i];
                 var group:int = GROUP[value];
                 var x:int = i % width;
@@ -382,7 +385,8 @@ package {
                         else if (ref.type) add(group, ref, x, y, locale.text("tile.emptyPedestal"), true, value);
                         continue;
                     }
-                    var name:String = group == 3 && types[i] == maps.FOE
+                    var name:String = value == 4 ? locale.text("tile.xMark")
+                        : group == 3 && types[i] == maps.FOE
                         ? enemyLabel(ref) : labels.tileName(value, ref, types[i]);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
                     add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
