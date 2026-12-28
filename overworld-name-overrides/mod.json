@@ -1,5 +1,9 @@
 {
+  "map:19": "map.iceCaveBelow",
   "map:21": "map.outside",
+  "map:23": "map.beach",
+  "map:28": "map.south",
+  "map:34": "map.north",
   "map:37": "map.southwest",
   "map:38": "map.south",
   "map:39": "map.southeast",

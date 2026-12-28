@@ -5,3 +5,6 @@
 
 ## Forge
 - Change the upgrade layout so it's like skill upgrades.
+
+## Other
+- Overworld name overrides: split mod.json into 1 file per language, like user overrides.
