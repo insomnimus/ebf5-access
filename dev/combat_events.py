@@ -13,7 +13,7 @@ class CombatEventsTest(unittest.TestCase):
             request("reload")
             self.assertEqual(wait("combat.bottom")["actor"], "Matt")
             self.assertTrue(request("events")["connected"])
-        for action in ("first", "right", "right", "activate", "first"):
+        for action in ("first", "right", "right", "right", "activate", "first"):
             request("input", action="combat." + action)
         view = request("gui")
         self.assertTrue(view["items"][view["focused"]]["label"].startswith("Defend,"))

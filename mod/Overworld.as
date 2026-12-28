@@ -83,7 +83,7 @@ package {
             inventory.update(detail == inventory ? state : null, restore);
             forge.update(detail == forge ? state : null, restore);
             stats.update(detail == stats ? state : null, restore);
-            treasure.update(treasureOpen ? hud.treasurebox : null, restore);
+            treasure.update(treasureOpen ? hud.treasurebox : null, restore, state.textbox != null);
             shop.update(detail == shop ? state : null, restore);
             if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }

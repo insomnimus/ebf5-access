@@ -8,6 +8,8 @@ package {
         private var itemType:Class;
         private var equipType:Class;
         private var cardType:Class;
+        private var spellType:Class;
+        private var skills:SkillDetails;
         private var items:Object;
         private var strings:Object;
         private var gui:Object;
@@ -20,6 +22,8 @@ package {
             itemType = domain.getDefinition("Item") as Class;
             equipType = domain.getDefinition("Equip") as Class;
             cardType = domain.getDefinition("Card") as Class;
+            spellType = domain.getDefinition("Spell") as Class;
+            skills = new SkillDetails(domain, locale, equipment);
             items = domain.getDefinition("Items");
             strings = domain.getDefinition("text.SetStrings");
             gui = domain.getDefinition("GUI");
@@ -45,6 +49,10 @@ package {
                 add(title || item.name, equipment.details(item));
             } else if (item is cardType) {
                 addCard(item, false, title);
+            } else if (item is spellType) {
+                // Reward icons have no selected caster.
+                add(title || language.text("details"), "SP" in item ?
+                    skills.summonLines(item) : skills.lines(skills.preview(item, null)));
             } else if (item is itemType) {
                 var lines:Array = [item.name + ", " + category(item), item.description];
                 if (item.cost > 0 && (items.FOOD_SHOP.indexOf(item) >= 0 || items.ITEM_SHOP_3.indexOf(item) >= 0))

@@ -195,15 +195,15 @@ package {
             return item.usable ? locale.format("usableItem", text) : text;
         }
 
-        public static function announceItem(locale:Localization, speak:Function, items:Array, index:int, prefix:String = ""):void {
+        public static function announceItem(locale:Localization, speak:Function, items:Array, index:int, prefix:String = "", interrupt:Boolean = true):void {
             var item:Object = items[index];
             var separator:String = hasRole(item) && !item.value ? " " : ", ";
-            speak(prefix + itemText(locale, item, true) + separator + locale.position(index, items.length), true);
+            speak(prefix + itemText(locale, item, true) + separator + locale.position(index, items.length), interrupt);
         }
 
         private function actions():Array {
-            if (dialogue.active) return ["mod.open", "dialogue.advance", "dialogue.repeat"];
             if (world.active) return world.actions();
+            if (dialogue.active) return ["mod.open", "dialogue.advance", "dialogue.repeat"];
             if (combat.active) return combat.actions();
             if (index < 0) return ["mod.open"];
             var result:Array = ["mod.open", "ui.next", "ui.previous", "ui.first", "ui.last", "ui.read"];
@@ -334,9 +334,11 @@ package {
                 return true;
             }
             var modal:Boolean = overlay.active;
-            var mode:String = dialogue.active ? "dialogues" : combat.menuOpen ? "menus" : combat.active ? "combat" :
+            var mode:String = dialogue.active && !world.treasureOpen ? "dialogues" : combat.menuOpen ? "menus" : combat.active ? "combat" :
                               world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
+            if (!modal && dialogue.active && world.treasureOpen && !action)
+                action = bindings.lookup("dialogues", key);
             // Advance can share the default Activate key even on read-only rewards.
             if (!modal && (world.treasureOpen || page == "combat.victory") && key && bindings.binding("dialogue.advance") == key &&
                 (!action || action == "ui.activate" || (action != "search.start" && actions().indexOf(action) < 0)))
@@ -401,6 +403,13 @@ package {
                 if (keyboard) return null;
                 throw new Error("Available actions: " + available.join(", "));
             }
+            if (dialogue.active && (action == "dialogue.repeat" || action == "dialogue.advance" ||
+                                    action == "ui.back" || action == "ui.activate")) {
+                if (action == "dialogue.repeat") speak(dialogue.line, true);
+                else dialogue.advance();
+                update();
+                return keyboard ? null : inspect();
+            }
             if (world.active) {
                 if (action.indexOf("labels.") == 0) {
                     world.release();
@@ -414,12 +423,6 @@ package {
                         }
                     }
                 } else world.input(action, options.sound, code, destination);
-                update();
-                return keyboard ? null : inspect();
-            }
-            if (dialogue.active) {
-                if (action == "dialogue.repeat") speak(dialogue.line, true);
-                else dialogue.advance();
                 update();
                 return keyboard ? null : inspect();
             }

@@ -20,7 +20,8 @@ class CombatTest(unittest.TestCase):
         initial = wait("combat.bottom")
         self.assertEqual(initial["actor"], "Matt")
         self.assertEqual([row["id"] for row in initial["items"]],
-                         ["recent", "attack", "tactics", "skill", "summon", "equip", "item"])
+                         ["recent", "attack", "skill", "tactics", "summon", "equip", "item"])
+        self.assertEqual([row["label"] for row in initial["items"][2:4]], ["Skill", "Tactics"])
         errors = request("state")["errors"]
         self.action("first")
         middle = self.key(38)

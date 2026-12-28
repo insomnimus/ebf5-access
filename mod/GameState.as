@@ -44,15 +44,14 @@ package {
                     break;
                 } else if (type == "MapMenu") {
                     if (clip.textbox && clip.textbox.visible) textbox = clip.textbox;
-                    else {
-                        detectMap(clip);
-                    }
+                    // NPCs show the exchange alongside dialogue. clearText dismisses both.
+                    if (!textbox || clip.treasurebox.visible) detectMap(clip);
                     break;
                 } else continue;
                 current = clip;
                 break;
             }
-            if (textbox) screen = "dialogue";
+            if (textbox && !hud) screen = "dialogue";
         }
 
         public function get allowsMovement():Boolean {

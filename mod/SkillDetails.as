@@ -31,6 +31,7 @@ package {
         private function cast(skill:Object, level:int, player:Object):Object {
             var stats:Object = skill.getStats(100, Math.max(1, level));
             stats.target = locale.text("target." + (skill.target == "any ally" ? "one ally" : skill.target));
+            if (!player) return stats;
             var source:Object = player.weapon;
             if (stats.element == "weapon") {
                 stats.element = source.element;
@@ -75,7 +76,7 @@ package {
                 type = locale.text("physical") + " / " + locale.text("magical");
             if (spell.limit) type = menu.limitBreak.replace(/\s+/g, " ") + ", " + type;
             var element:String = main.element == "none" ? "" : strings.getElementString(main.element);
-            return {spell:spell, casts:casts, type:type, element:element, gauge:Math.floor(player.limit),
+            return {spell:spell, casts:casts, type:type, element:element, gauge:player ? Math.floor(player.limit) : null,
                     level:display ? menu.level + " " + display : locale.text("unlearned")};
         }
 
@@ -158,7 +159,7 @@ package {
                 effects(result, stats, old, help);
             }
             if (cooldown) result.push(cooldown.replace(/^[\s•]+|\s+$/g, ""));
-            if (spell.limit) {
+            if (spell.limit && info.gauge != null) {
                 if (help) help[result.length] = [menu.skilltip3];
                 result.push(menu.limit + " " + info.gauge + "% / 100%");
             }

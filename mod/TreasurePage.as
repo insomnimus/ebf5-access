@@ -12,6 +12,7 @@ package {
         private var box:MovieClip;
         private var rows:Array;
         private var index:int;
+        private var withDialogue:Boolean;
 
         public function TreasurePage(language:Localization, announce:Function, cues:InterfaceSounds, reader:ItemBuffers) {
             locale = language;
@@ -20,7 +21,7 @@ package {
             buffers = reader;
         }
 
-        public function update(next:MovieClip, restore:Boolean):void {
+        public function update(next:MovieClip, restore:Boolean, dialogue:Boolean):void {
             if (next == box && !restore) return;
             if (!next) {
                 if (box) buffers.clear();
@@ -30,6 +31,7 @@ package {
             }
             if (next != box) index = 0;
             box = next;
+            withDialogue = dialogue;
             rows = [];
             rewards = [];
             var exchange:Boolean = box.currentFrame == 2;
@@ -46,14 +48,19 @@ package {
                     label += ", " + value;
                     value = "";
                 }
-                if (exchange) label = (icon.y < 0 ? box.lost.text : box.got.text) + " " + label;
+                var row:Object = {id:"reward." + rows.length, role:"text", label:label, value:value};
+                if (exchange) row.heading = icon.y < 0 ? box.lost.text : box.got.text;
                 rewards.push(icon.data);
-                rows.push({id:"reward." + rows.length, role:"text", label:label, value:value});
+                rows.push(row);
             }
             rows.push({id:"close", role:"button", label:locale.text("close"), value:""});
             index = Math.min(index, rows.length - 1);
             refreshBuffer();
-            MenuDriver.announceItem(locale, speak, rows, index, title + " ");
+            MenuDriver.announceItem(locale, speak, rows, index, title + " " + heading(), !withDialogue);
+        }
+
+        private function heading():String {
+            return rows[index].heading ? rows[index].heading + " " : "";
         }
 
         private function refreshBuffer():void {
@@ -64,6 +71,7 @@ package {
         public function actions():Array {
             var result:Array = ["mod.open", "ui.up", "ui.down", "ui.previous", "ui.next", "ui.first",
                                 "ui.last", "ui.read", "ui.back", "dialogue.advance"];
+            if (withDialogue) result.push("dialogue.repeat");
             if (rows[index].id == "close") result.push("ui.activate");
             return result;
         }
@@ -80,12 +88,13 @@ package {
             }
             var next:int = MenuDriver.move(action, index, rows.length, destination);
             if (next == index && !MenuDriver.shouldRead(action, rows.length)) return;
+            var previousHeading:String = heading();
             if (next != index) {
                 sounds.play("selection");
                 index = next;
                 refreshBuffer();
             }
-            MenuDriver.announceItem(locale, speak, rows, index);
+            MenuDriver.announceItem(locale, speak, rows, index, heading() == previousHeading ? "" : heading());
         }
     }
 }

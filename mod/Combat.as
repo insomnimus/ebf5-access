@@ -6,7 +6,11 @@ package {
     public class Combat {
         public static const SEARCH_ACTIONS:Array = ["combat.search.finish", "combat.search.cancel",
             "combat.search.next", "combat.search.previous", "combat.search.first", "combat.search.last"];
-        private static const COMMANDS:Array = ["recent","attack","tactics","skill","summon","equip","item"];
+        private static const COMMANDS:Array = ["recent","attack","skill","tactics","summon","equip","item"];
+        private static const COMMAND_LABELS:Object = {
+            attack:"commands1", skill:"commands3", tactics:"commands2",
+            summon:"commands4", equip:"commands5", item:"commands6"
+        };
         private static const LANES:Array = ["top","middle","bottom"];
         private var battle:Object;
         private var strings:Object;
@@ -157,7 +161,7 @@ package {
                 add("recent", locale.text("combat.recent"), null, "button");
                 for (var i:int = 1; i < COMMANDS.length; i++) {
                     var id:String = COMMANDS[i];
-                    add(id, menu["commands" + i].replace(/^\s+|\s+$/g, ""), null, "button",
+                    add(id, menu[COMMAND_LABELS[id]].replace(/^\s+|\s+$/g, ""), null, "button",
                         id == "summon" && !hud.commandMenu.summon.visible);
                 }
             }
