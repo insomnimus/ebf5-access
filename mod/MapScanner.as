@@ -183,6 +183,19 @@ package {
             return labels.resolve(WorldLabels.mapKey(id), name || fallback);
         }
 
+        // Maps.warp indexes these destinations by the cat's ID. Outside the
+        // Warp Zone every cat returns there. Maps 17 and 310 lack minimap names.
+        private static const WARP_DESTINATIONS:Array = [38,22,32,47,83,104,113,66,60,125,197,310];
+
+        private function warpCatName(cat:Object, fallback:String):String {
+            if (!cat || cat.ID < 0 || cat.ID >= WARP_DESTINATIONS.length) return fallback;
+            var id:int = mapData.mapNo == 17 ? WARP_DESTINATIONS[cat.ID] : 17;
+            var areaName:String = id == 17 ? locale.mapName(mapData.WARP_ZONE)
+                : id == 310 ? locale.mapName(mapData.THE_SEA) : "";
+            var destination:String = destinationName(id, areaName);
+            return destination ? locale.format("warpCatTo", destination) : fallback;
+        }
+
         private function exitName(edge:String):String {
             var x:int = maps.mapX;
             var y:int = maps.mapY;
@@ -388,6 +401,7 @@ package {
                     var name:String = value == 4 ? locale.text("tile.xMark")
                         : group == 3 && types[i] == maps.FOE
                         ? enemyLabel(ref) : labels.tileName(value, ref, types[i]);
+                    if (types[i] == maps.WARP) name = warpCatName(ref, name);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
                     add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
                 } else if (x == 0 || y == 0 || x == width-1 || y == height-1) {
