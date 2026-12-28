@@ -255,6 +255,9 @@ package {
             // reusing a removed item's number, even when only one item remains.
             for (key in groups) {
                 var group:Array = groups[key];
+                // A wide exit's first open tile can change as the grid updates.
+                // Number edge exits only when there are names to distinguish.
+                if (group.length == 1 && group[0].edge) continue;
                 if (!numbers[key]) numbers[key] = {count:0};
                 var slots:Object = numbers[key];
                 group.sort(compareIds);
