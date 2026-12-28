@@ -155,10 +155,12 @@ package {
             // Move the game's localized cooldown sentence to its own buffer line.
             var words:Object = strings.getSkillsFile();
             var cooldown:String = spell.cooldownTime ? words["COOLDOWN_" + spell.cooldownTime] : "";
-            var description:String = spell.description;
+            // Some weapon bonus spells, including Space Distortion, have only a localized name.
+            var description:String = spell.description || "";
             if (cooldown) description = description.replace(cooldown, "");
             if (spell.limit) description = description.replace(words.LIMIT_BREAK, "");
-            result.push(description.replace(/\s+/g, " ").replace(/^ | $/g, ""));
+            description = description.replace(/\s+/g, " ").replace(/^ | $/g, "");
+            if (description) result.push(description);
             for (var i:int = 0; i < info.casts.length; i++) {
                 var stats:Object = info.casts[i];
                 var old:Object = previous ? previous.casts[i] : null;
