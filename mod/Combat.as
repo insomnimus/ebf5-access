@@ -67,7 +67,7 @@ package {
             if (!hud) return;
             var gear:Boolean = hud.currentMenu == "equip" || hud.currentMenu == "equip2";
             if (!state.commandsVisible || hud.setsMenu.visible ||
-                (!gear && COMMANDS.indexOf(hud.currentMenu) < 0) || hud.currentMenu == "item") {
+                (!gear && COMMANDS.indexOf(hud.currentMenu) < 0)) {
                 if (active) reset();
                 return;
             }
@@ -198,12 +198,19 @@ package {
         }
 
         private function buildMoves():void {
-            for each (var panel:MovieClip in [hud.skillMenuSmall, hud.skillMenuBig]) {
+            var panels:Array = picker == "item" ? [hud.skillMenuHuge] : [hud.skillMenuSmall, hud.skillMenuBig];
+            for each (var panel:MovieClip in panels) {
                 if (!panel.visible) continue;
                 for (var i:int = 0; i < panel.numChildren; i++) {
                     var icon:Object = panel.getChildAt(i);
                     if (getQualifiedClassName(icon) != "Icon" || !icon.data || !icon.onClick) continue;
-                    add("move." + rows.length, details.moveLabel(icon.data, icon.disabled), icon, "choice", icon.disabled);
+                    if (picker == "item") {
+                        var item:Object = icon.data;
+                        if (icon.disabled || item.quantity <= 0) continue;
+                        add("item." + item.SID, buffers.itemLabel(item), icon, "choice");
+                    } else {
+                        add("move." + rows.length, details.moveLabel(icon.data, icon.disabled), icon, "choice", icon.disabled);
+                    }
                 }
             }
             if (!rows.length) add("empty", locale.text("empty"));
@@ -225,9 +232,13 @@ package {
                 var members:Array = mark.type == 1 ? battle.foes : mark.type == 2 ? battle.players :
                                     battle.players.concat(battle.foes);
                 var start:int = rows.length;
-                for each (var unit:Object in members)
-                    if (unit && (unit.isPlayer || !unit.dead)) unitRow(unit, mark, label);
-                if (rows.length == start) add("group." + mark.type, label, {mark:mark, unit:null});
+                for each (var unit:Object in members) {
+                    if (!unit || (!unit.isPlayer && unit.dead)) continue;
+                    // Player.passItem skips these recipients even when a group crosshair exists.
+                    if (picker == "item" && (unit.dead || unit.status.stuffed)) continue;
+                    unitRow(unit, mark, label);
+                }
+                if (rows.length == start && picker != "item") add("group." + mark.type, label, {mark:mark, unit:null});
             }
         }
 
@@ -265,7 +276,8 @@ package {
             if (aiming) {
                 if (object.unit) details.combatant(object.unit);
             } else if (picker) {
-                if (object) details.moveBuffer(object.data);
+                if (object && picker == "item") buffers.addItem(object.data);
+                else if (object) details.moveBuffer(object.data);
             } else if (lane == 1) details.combatant(object);
             else if (rows[index].id == "weather") details.weatherBuffer();
             else if (rows[index].id == "attack" && !hasAttackMenu) details.moveBuffer(actor.skillsLimit[0]);
@@ -288,6 +300,7 @@ package {
             else if (id == "skill") hud.openSkillMenu();
             else if (id == "tactics") hud.openTacticsMenu();
             else if (id == "summon") hud.openSummonMenu();
+            else if (id == "item") hud.openItemMenu();
         }
 
         private function cancelTarget(prefix:String = ""):void {
@@ -316,10 +329,6 @@ package {
                 if (row.id == "equip") {
                     sounds.play("menuOpen");
                     hud.openEquipMenu();
-                    return;
-                }
-                if (row.id == "item") {
-                    speak(locale.text("combat.wip"), true);
                     return;
                 }
                 open(row.id);

@@ -37,6 +37,12 @@ package {
             return strings.getMenusFile().itemMenu1;
         }
 
+        public function itemLabel(item:Object):String {
+            var kind:String = category(item);
+            if (language.languageCode == "en") kind = kind.toLowerCase();
+            return item.name + " ×" + item.quantity + ", " + kind + ", " + item.description.replace(/[.。]\s*$/, "");
+        }
+
         public function addCard(card:Object, levelInLabel:Boolean = false, title:String = null):void {
             var lines:Array = [strings.getString("cards", card.effect + card.power),
                 strings.getElementString(card.element), card.description];

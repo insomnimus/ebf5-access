@@ -75,7 +75,9 @@ Press **W** to hear the current wave or **Shift+W** to hear the weather name and
 
 - **Top** — Whose turn it is, wave, weather and shared SP. Weather has a description buffer.
 - **Middle** — Active party members, then living enemies. Positions count separately on each side. Press **Ctrl+Up** to read the Combat buffer from the bottom, starting with HP, then the party member's Limit gauge, stat changes and conditions with their descriptions. The Stats buffer respects scanning. Unscanned enemies use a type number such as Unknown Enemy #5 and the visible HP number. Scan Foes announces each newly revealed type once, for example “Scanned Water Slime”.
-- **Bottom** — Recent, Attack, Skill, Tactics, Summon, Equip and Item. Item is a placeholder.
+- **Bottom** — Recent, Attack, Skill, Tactics, Summon, Equip and Item.
+
+**Item** lists battle items you own and can select under the current challenge rules. Each entry announces the name, quantity, type, description and list position. Use **Ctrl+Down** to review the tooltip. Press **Enter** to aim, **Left** and **Right** to browse eligible targets, then **Enter** to use the item or **Escape** to return to it without spending it.
 
 **Equip** opens the current character’s [equipment slots](#equips). Use Up and Down to browse, Enter to choose replacements and Delete to remove a flair. Comparisons include pending changes. Escape backs out of a replacement list or discards pending changes from the slot list. Press End and then Enter on Confirm to spend one action applying all changes. Presets are unsupported.
 
