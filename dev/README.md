@@ -67,6 +67,8 @@ The dev host keeps player data under `%APPDATA%\org.ebf5access.dev\Local Store`.
 - `#SharedObjects\Game.swf` contains manual saves, autosave, options and miscellaneous game data.
 - `ebf5-access` contains `config.json` and the `overworld-name-overrides` folder. The dev mod copies missing files from `.tools/dev/ebf5-access/` on load. If neither location has a config, it imports the older `ebf5-access.json` from Local Store when available.
 
+When the wrapper probe fails, the development SWF loads `EBF5options.sol` once and applies saved fullscreen mode to the AIR stage. To check persistence, change music to a distinctive value and toggle fullscreen in Options. Restart the host and verify both settings and the actual window mode. A mod reload alone keeps the running game in memory.
+
 The `bindings` object maps stable action IDs to chords such as `Ctrl+75` or to `null` for explicitly unbound actions. Missing entries inherit the current defaults. Explicit choices are resolved before defaults. The smoke suite expects default bindings, exercises a rebind across reload and resets the test bindings.
 
 Both the smoke and overworld tests use the same Options checks. They exercise pickers, checkboxes and volume steps, cycle through all 12 languages, verify localized speech and focus restoration, and return to English.

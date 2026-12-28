@@ -98,7 +98,31 @@ public class CombatHooks {
         body.setModified();
     }
 
+    private static void hookLocalOptions(ABC abc) {
+        MethodBody body = abc.findBodyByClassAndName("Main", "handleGlobalErrors");
+        if (body == null) throw new IllegalStateException("Missing wrapper fallback");
+        List<AVM2Instruction> code = body.getCode().code;
+        int site = -1;
+        for (int i = 1; i < code.size(); i++) {
+            AVM2Instruction ins = code.get(i);
+            if (!ins.definition.instructionName.equals("setproperty")) continue;
+            int name = abc.constants.getMultiname(ins.operands[0]).name_index;
+            if (!"enableSols".equals(abc.constants.getString(name))) continue;
+            if (site != -1 || !code.get(i - 1).definition.instructionName.equals("pushtrue"))
+                throw new IllegalStateException("Unexpected wrapper fallback");
+            site = i + 1;
+        }
+        if (site == -1) throw new IllegalStateException("Missing local save switch");
+        body.insertAll(site, Arrays.asList(
+            op(0x60, abc.constants.getPublicQnameId("AccessBridge", true)),
+            op(0x60, abc.constants.getPublicQnameId("Options", true)),
+            op(0x4f, abc.constants.getPublicQnameId("restoreOptions", true), 1)));
+        body.max_stack += 2;
+        body.setModified();
+    }
+
     private static void hookGame(ABC abc) {
+        hookLocalOptions(abc);
         hookMedalUnlock(abc);
         hookGrants(abc, "Player1", "stealItem", "steal", 1, 0);
         hookGrants(abc, "Battle", "addDrops", "drop", 1, 0);

@@ -8,6 +8,19 @@ package {
         // Plain event data only. Never retain a mod instance or its callbacks here.
         public static var session:Object = {};
 
+        // The wrapper probe can fail more than once, even after startup.
+        private static var restored:Boolean;
+        public static function restoreOptions(options:Object):void {
+            if (restored) return;
+            restored = true;
+            options.load();
+            if (options.fullscreenMode) {
+                // load restores the flag. Let the standalone toggle apply it to the stage.
+                options.fullscreenMode = false;
+                options.toggleFullscreen();
+            }
+        }
+
         public static function granted(item:Object, source:String, field:String, before:int):void {
             var amount:int = int(item[field]) - before;
             if (amount > 0) emit("itemObtained", item, source, amount);
