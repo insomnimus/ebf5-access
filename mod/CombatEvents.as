@@ -13,6 +13,7 @@ package {
         private var damageNumber:Object;
         private var details:CombatDetails;
         private var locale:Localization;
+        private var config:ModConfig;
         private var speak:Function;
         private var log:Function;
         private var append:Function;
@@ -28,7 +29,9 @@ package {
         public function set queued(value:Boolean):void { session.queued = value; }
         public function get hasSelection():Boolean { return Boolean(move); }
 
-        public function CombatEvents(domain:ApplicationDomain, reader:CombatDetails, language:Localization, announce:Function) {
+        public function CombatEvents(domain:ApplicationDomain, reader:CombatDetails, language:Localization,
+                                     announce:Function, config:ModConfig) {
+            this.config = config;
             battle = domain.getDefinition("Battle");
             game = domain.getDefinition("Game");
             skills = domain.getDefinition("Skills");
@@ -354,10 +357,11 @@ package {
             session.pending = {actor:actor, move:move, results:results};
         }
 
-        public function announce(message:String):void {
+        public function announce(message:String, audible:Boolean = true):void {
             message = message.replace(/[.。]+\s*$/, "");
             // Only plain data crosses reloads. Preserve the names visible at the time.
             entries.push({id:"event." + entries.length, role:"text", label:message, value:""});
+            if (!audible) return;
             speak(message, !queued);
             queued = true;
         }
@@ -374,7 +378,7 @@ package {
 
         private function report(item:Object):void {
             if (item.reward) {
-                announce(item.reward);
+                announce(item.reward, config.announceCombatItems);
                 return;
             }
             if (item.scanned) {

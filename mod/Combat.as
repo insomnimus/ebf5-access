@@ -39,7 +39,7 @@ package {
         private var emptyLog:Array;
 
         public function Combat(domain:ApplicationDomain, language:Localization, announce:Function,
-                               cues:InterfaceSounds, reader:ItemBuffers) {
+                               cues:InterfaceSounds, reader:ItemBuffers, config:ModConfig) {
             settings = domain.getDefinition("Options");
             battle = domain.getDefinition("Battle");
             strings = domain.getDefinition("text.SetStrings");
@@ -48,7 +48,7 @@ package {
             sounds = cues;
             buffers = reader;
             details = new CombatDetails(domain, language, reader);
-            events = new CombatEvents(domain, details, locale, speak);
+            events = new CombatEvents(domain, details, locale, speak, config);
         }
 
         public function get active():Boolean { return actor != null; }

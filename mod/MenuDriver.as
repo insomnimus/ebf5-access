@@ -53,7 +53,7 @@ package {
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
             buffers = new ItemBuffers(domain, locale, speak);
-            combat = new Combat(domain, locale, automaticSpeech, sounds, buffers);
+            combat = new Combat(domain, locale, automaticSpeech, sounds, buffers, config);
             world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
         }
 
