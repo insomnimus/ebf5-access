@@ -78,6 +78,9 @@ package {
                 if (type == maps.NPCMC && ref && ref.data && ref.data.name) return ref.data.name;
             }
             if (value == 5 && ref && ref.secret) return locale.text("secretChest");
+            // MapData assigns switch IDs 201 through 209 to background music controls.
+            if (value == 13 && type == maps.SWITCH && ref && ref.id >= 201 && ref.id <= 209)
+                return locale.text("tile.musicSwitch");
             if (skipGround && !TILES[value]) return "";
             return locale.text("tile." + (TILES[value] || "ground"));
         }
