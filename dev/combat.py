@@ -79,6 +79,12 @@ class CombatTest(unittest.TestCase):
         self.action("down")
         self.action("down")
         self.assertEqual(self.focused(self.action("right"))["id"], "attack")
+        start = request("speech", since=0)["next"]
+        for shift in (False, True):
+            self.assertEqual(self.focused(self.key(87, shift=shift))["id"], "attack")
+        lines = request("speech", since=start)["lines"]
+        self.assertEqual([line["text"] for line in lines], [row["label"] for row in top[1:3]])
+        self.assertTrue(all(line["interrupt"] for line in lines))
         options = self.key(27)
         self.assertEqual(options["screen"], "combat.options")
         self.assertEqual([row["id"] for row in options["items"]], ["quality", "fullscreen", "music", "sound"])

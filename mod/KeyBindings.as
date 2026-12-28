@@ -51,6 +51,8 @@ package {
             {id:"combat.activate", mode:"combat", key:"13"},
             {id:"combat.back", mode:"combat", key:"27"},
             {id:"combat.log", mode:"combat", key:"76"},
+            {id:"combat.wave", mode:"combat", key:"87"},
+            {id:"combat.weather", mode:"combat", key:"Shift+87"},
         ].concat(readKeys("enemyHP", "", false, false),
                  readKeys("partyHP", "Shift+", true, false),
                  readKeys("enemyConditions", "Alt+", false, true),

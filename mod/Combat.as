@@ -105,7 +105,8 @@ package {
         public function actions():Array {
             if (quick) return quick.actions();
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
-            var result:Array = ["mod.open","combat.log","combat.back"].concat(KeyBindings.combatReads);
+            var result:Array = ["mod.open","combat.log","combat.back","combat.wave","combat.weather"]
+                .concat(KeyBindings.combatReads);
             if (aiming) return result.concat("combat.left","combat.right","combat.activate");
             result.push("combat.up","combat.down","combat.first","combat.last");
             if (!picker) result.push("combat.left","combat.right");
@@ -147,12 +148,20 @@ package {
             add(id, label, mark ? {mark:mark, unit:unit} : unit);
         }
 
+        private function get waveLabel():String {
+            return strings.getMenusFile().wave + " " + hud.foeBars.waveBox.text;
+        }
+
+        private function get weatherLabel():String {
+            return strings.getMenusFile().weather + " " + hud.foeBars.weatherBox.text;
+        }
+
         private function buildLane():void {
             var menu:Object = strings.getMenusFile();
             if (lane == 0) {
                 add("turn", locale.format("combat.turn", details.name(actor)));
-                add("wave", menu.wave + " " + hud.foeBars.waveBox.text);
-                add("weather", menu.weather + " " + hud.foeBars.weatherBox.text);
+                add("wave", waveLabel);
+                add("weather", weatherLabel);
                 add("sp", menu.SP + " " + hud.playerBars.spBox.text);
             } else if (lane == 1) {
                 for each (var unit:Object in battle.players.concat(battle.foes))
@@ -333,6 +342,10 @@ package {
                     sounds.play("menuClose");
                     focus(index);
                 }
+                return;
+            }
+            if (action == "combat.wave" || action == "combat.weather") {
+                speak(action == "combat.wave" ? waveLabel : weatherLabel, true);
                 return;
             }
             var read:Object = KeyBindings.readById[action];
