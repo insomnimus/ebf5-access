@@ -2,6 +2,7 @@ package {
     import flash.display.MovieClip;
     import flash.system.ApplicationDomain;
     import flash.events.KeyboardEvent;
+    import flash.text.StaticText;
 
     public class Overworld {
         private var hud:MovieClip;
@@ -17,6 +18,8 @@ package {
         private var pages:Object = {};
         private var shortcuts:Array = ["mod.open"];
         private var page:Object;
+        private var gallery:MovieClip;
+        private var paintingLabel:String;
         private var treasure:TreasurePage;
         private var info:InfoPage;
         private var inventory:ItemsPage;
@@ -71,6 +74,16 @@ package {
             cursor.update(map);
             scanner.update(map, false, !loaded);
             page = hud ? pages[state.mapRoot] : null;
+            var painting:MovieClip = state.mapRoot == "gallery" ? hud.gallery : null;
+            if (painting && (painting != gallery || restore)) {
+                paintingLabel = locale.text("tile.painting");
+                for (var i:int = 0; i < painting.numChildren; i++) {
+                    var caption:StaticText = painting.getChildAt(i) as StaticText;
+                    if (caption && caption.visible && caption.text) paintingLabel += ". " + caption.text;
+                }
+                speak(paintingLabel, true);
+            }
+            gallery = painting;
             detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "goals" ? info : page.menu == "stats" ? stats : page.menu == "equips" ? equips :
                      state.mapPath == "summons" ? summons :
@@ -91,12 +104,13 @@ package {
         public function actions():Array {
             if (detail) return detail.actions();
             if (state.mapRoot) return ["mod.open", "ui.back"];
-            if (!state.allowsMovement) return ["mod.open", "overworld.interact"];
             return shortcuts;
         }
 
         public function inspect():Object {
             if (detail) return detail.inspect();
+            if (gallery) return {screen:state.screen, focused:0, actions:actions(),
+                items:[{id:"painting", role:"text", label:paintingLabel, value:""}]};
             var items:Array = [];
             if (page) items.push({id:page.id, role:"text", label:locale.pageName(page.id), value:""});
             return {screen:page ? page.id : "overworld", items:items,
@@ -130,7 +144,8 @@ package {
                 return;
             }
             if (action == "ui.back") {
-                hud.closeMenus();
+                if (gallery) hud.maps.clearText();
+                else hud.closeMenus();
                 return;
             }
             var entry:Object = entries[action];

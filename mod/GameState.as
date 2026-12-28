@@ -55,7 +55,7 @@ package {
         }
 
         public function get allowsMovement():Boolean {
-            return hud != null && !mapRoot && !hud.gallery;
+            return hud != null && !mapRoot;
         }
 
         private function detectMap(clip:MovieClip):void {
@@ -69,6 +69,7 @@ package {
             else {
                 hud = clip;
                 if (clip.treasurebox.visible) mapPath = "treasure";
+                else if (clip.gallery) mapPath = "gallery";
                 else if (clip.shopMenu && clip.shopMenu.visible) {
                     shop = clip.shopMenu;
                     mapPath = "shop";
