@@ -87,6 +87,8 @@ At the start of a wave you hear which enemies joined. Reinforcements are announc
 
 Under **Alt+F10 → Mod Settings → Combat**, **Announce item pickups during combat** is on by default. Turn it off to silence enemy drops and stolen items. You can still review them in the combat log.
 
+In **Combat → Damage announcement verbosity**, **Type** and **Element** are both checked by default. For example, “Matt, 10 physical water damage” becomes “Matt, 10 water damage” with Type unchecked, or “Matt, 10 damage” with both unchecked. For each target, hits with the same enabled details share one damage total and hit count. With both settings off, all hits on that target share one total. Damage from conditions keeps its condition name.
+
 You hear the action when you commit an attack, skill, tactic or summon. Enemy attacks are announced as they start, with translated spell names when the game identifies the cast. At the end of the action, combat speech groups hits by target and announces damage, healing, misses, critical hits, effectiveness, status effects, stat changes and defeats. The next turn's focus waits behind the results. Navigate to interrupt speech.
 
 ## Overworld

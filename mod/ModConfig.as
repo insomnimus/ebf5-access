@@ -69,6 +69,9 @@ package {
 
         public function get announceCombatItems():Boolean { return data.announceCombatItems !== false; }
 
+        public function get announceDamageType():Boolean { return data.announceDamageType !== false; }
+        public function get announceDamageElement():Boolean { return data.announceDamageElement !== false; }
+
         public function get scannerSort():String {
             return SCANNER_SORTS.indexOf(data.scannerSort) >= 0 ? data.scannerSort : SCANNER_SORTS[0];
         }

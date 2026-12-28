@@ -53,6 +53,12 @@ package {
             } else if (id == "combatSettings") {
                 items.push({id:"announceCombatItems", label:locale.text("announceCombatItems"), role:"checkbox",
                             value:locale.text(config.announceCombatItems ? "checked" : "unchecked")});
+                button("damageVerbosity");
+            } else if (id == "damageVerbosity") {
+                items.push({id:"announceDamageType", label:locale.text("announceDamageType"), role:"checkbox",
+                            value:locale.text(config.announceDamageType ? "checked" : "unchecked")});
+                items.push({id:"announceDamageElement", label:locale.text("announceDamageElement"), role:"checkbox",
+                            value:locale.text(config.announceDamageElement ? "checked" : "unchecked")});
             } else if (id == "scannerSort" || id == "announceFront") {
                 var choices:Array = id == "scannerSort" ? ModConfig.SCANNER_SORTS : ModConfig.FRONT_MODES;
                 for each (var modeId:String in choices) button(modeId);
@@ -160,7 +166,7 @@ package {
                     var saved:Boolean;
                     if (item.id == "skipGround") saved = config.toggleGround();
                     else if (item.id == "cursorFollows") saved = config.toggleFollow();
-                    else if (item.id == "announceCombatItems") saved = config.save(item.id, !config.announceCombatItems);
+                    else saved = config.save(item.id, !config[item.id]);
                     build();
                     speak(saved ? items[page.index].value : locale.text("settingError"), true);
                 } else if (item.id == "homepage") navigateToURL(new URLRequest("https://github.com/insomnimus/ebf5-access"));

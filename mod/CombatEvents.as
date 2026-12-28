@@ -11,6 +11,7 @@ package {
         private var statusDamage:String;
         private var status:Object;
         private var damageNumber:Object;
+        private var elements:Array;
         private var details:CombatDetails;
         private var locale:Localization;
         private var config:ModConfig;
@@ -39,6 +40,7 @@ package {
             statusDamage = domain.getDefinition("Spell").STATUS_DAMAGE;
             status = domain.getDefinition("Status");
             damageNumber = domain.getDefinition("DamageNumber");
+            elements = domain.getDefinition("Element").ELEMENTS;
             globals = domain.getDefinition("Global");
             strings = domain.getDefinition("text.SetStrings");
             details = reader;
@@ -110,6 +112,7 @@ package {
                     case "hit":
                         row.actor = unitId(args[0].sender);
                         row.element = args[0].element;
+                        row.damageType = args[0].type;
                         row.counter = args[0].isCounter;
                         unit = source;
                         if (args[0].bonus == statusDamage && !unit.dead)
@@ -161,7 +164,7 @@ package {
 
         private function result(unit:Object):Object {
             for each (var item:Object in results) if (item.unit === unit) return item;
-            item = {unit:unit, name:label(unit), damage:0, healing:0, hits:0, misses:0, effects:[], positions:{}};
+            item = {unit:unit, name:label(unit), damageHits:[], healing:0, misses:0, effects:[], positions:{}};
             results.push(item);
             return item;
         }
@@ -264,6 +267,8 @@ package {
                     item = result(unit);
                     item.aliveBeforeHit = !row.dead;
                     item.tick = row.tick;
+                    item.hitType = row.damageType;
+                    item.hitElement = row.element;
                     if (row.dead) return;
                     if (!actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
                         begin(skills.user, null, row.counter);
@@ -271,6 +276,8 @@ package {
                 case "hitResolved":
                     item = result(unit);
                     delete item.tick;
+                    delete item.hitType;
+                    delete item.hitElement;
                     if (row.dead && item.aliveBeforeHit) {
                         item.life = locale.text("combat.defeated");
                         // The die animation precedes the final damage display.
@@ -312,16 +319,17 @@ package {
                     }
                     else if (row.style == 4) item.misses = int(item.misses) + 1;
                     else {
+                        if (row.style == 7 || row.style == 8)
+                            effect = locale.text(row.style == 7 ? "combat.strong" : "combat.weak");
                         if (item.tick) {
                             var name:String = details.effect(item.tick, false);
                             if (!item.ticks) item.ticks = [];
                             item.ticks.push(locale.format("combat.condition", name, locale.format("combat.damage", String(row.amount))));
                         } else {
-                            item.damage += row.amount;
-                            item.hits++;
+                            item.damageHits.push({amount:row.amount, damageType:item.hitType,
+                                                  element:item.hitElement, effect:effect});
+                            return;
                         }
-                        if (row.style == 7 || row.style == 8)
-                            effect = locale.text(row.style == 7 ? "combat.strong" : "combat.weak");
                     }
                     break;
                 case "buff":
@@ -376,6 +384,41 @@ package {
             results.length = 0;
         }
 
+        // Group at report time so a settings change applies to the whole action.
+        private function damageGroups(hits:Array):Array {
+            var groups:Array = [];
+            var byKey:Object = {};
+            for each (var hit:Object in hits) {
+                var type:String = "";
+                if (config.announceDamageType) {
+                    if (hit.damageType == "attack") type = "damagePhysical";
+                    if (hit.damageType == "magicAttack") type = "damageMagical";
+                }
+                var element:String = config.announceDamageElement && elements.indexOf(hit.element) >= 0 ? hit.element : "";
+                var key:String = type + ":" + element;
+                var group:Object = byKey[key];
+                if (!group) {
+                    group = {type:type, element:element, damage:0, hits:0, effects:[]};
+                    byKey[key] = group;
+                    groups.push(group);
+                }
+                group.damage += hit.amount;
+                group.hits++;
+                if (hit.effect && group.effects.indexOf(hit.effect) < 0) group.effects.push(hit.effect);
+            }
+            return groups;
+        }
+
+        private function damageText(group:Object):String {
+            var amount:String = String(group.damage);
+            var type:String = group.type ? locale.text(group.type) : "";
+            var element:String = group.element ? strings.getElementString(group.element).toLowerCase() : "";
+            if (type && element) return locale.format("combat.typedElementDamage", amount, type, element);
+            if (type) return locale.format("combat.typedDamage", amount, type);
+            if (element) return locale.format("combat.elementDamage", amount, element);
+            return locale.format("combat.damage", amount);
+        }
+
         private function report(item:Object):void {
             if (item.reward) {
                 announce(item.reward, config.announceCombatItems);
@@ -386,10 +429,15 @@ package {
                 if (revealed) announce(locale.format("combat.scanned", revealed));
             }
             var parts:Array = [];
-            if (item.hits) {
-                parts.push(locale.format("combat.damage", String(item.damage)));
-                if (item.hits > 1) parts.push(locale.format("combat.hits", String(item.hits)));
-            } else if (item.misses && !item.ticks && !item.healing) {
+            var groups:Array = damageGroups(item.damageHits);
+            for each (var group:Object in groups) {
+                parts = [damageText(group)];
+                if (group.hits > 1) parts.push(locale.format("combat.hits", String(group.hits)));
+                parts = parts.concat(group.effects);
+                // Keep target-wide results on the last announcement only.
+                if (group != groups[groups.length - 1]) announce(item.name + ", " + parts.join(", "));
+            }
+            if (!groups.length && item.misses && !item.ticks && !item.healing) {
                 parts.push(item.misses == 1 ? locale.text("combat.miss") : locale.format("combat.misses", String(item.misses)));
             }
             if (item.ticks) parts = parts.concat(item.ticks);
