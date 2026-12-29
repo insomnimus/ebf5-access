@@ -72,6 +72,10 @@ package {
             return locale.format(builtIn.substring(0, separator), fallback, builtIn.substr(separator + 1));
         }
 
+        public static function isMusicSwitch(ref:Object):Boolean {
+            return ref && ref.id >= 201 && ref.id <= 209;
+        }
+
         public function tileName(value:int, ref:Object = null, type:String = "", skipGround:Boolean = false):String {
             if (value >= 50 && value <= 53)
                 return locale.format("tile.track", locale.text(TRACK_DIRECTIONS[value - 50]));
@@ -81,8 +85,7 @@ package {
                 if (type == maps.NPCMC && ref && ref.data && ref.data.name) return ref.data.name;
             }
             if (value == 5 && ref && ref.secret) return locale.text("secretChest");
-            // MapData assigns switch IDs 201 through 209 to background music controls.
-            if (value == 13 && type == maps.SWITCH && ref && ref.id >= 201 && ref.id <= 209)
+            if (value == 13 && type == maps.SWITCH && isMusicSwitch(ref))
                 return locale.text("tile.musicSwitch");
             if (skipGround && !TILES[value]) return "";
             return locale.text("tile." + (TILES[value] || "ground"));

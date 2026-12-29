@@ -32,7 +32,7 @@ package {
         private var area:String;
         private var footprints:Object;
         private var tracked:Array = [];
-        private var pedestals:Array = [];
+        private var stateful:Array = [];
         private var items:Array = [];
         private var category:int;
         private var available:Array = [];
@@ -89,9 +89,9 @@ package {
                     break;
                 }
             }
-            // Refilling or emptying a reusable pedestal leaves its grid tile unchanged.
-            for each (var pedestal:Object in pedestals) {
-                if (pedestal.ref.state != pedestal.state) {
+            // Levers and pedestals can change state without changing their grid tile.
+            for each (var object:Object in stateful) {
+                if (object.ref.state != object.state) {
                     changed = true;
                     break;
                 }
@@ -228,7 +228,7 @@ package {
         }
 
         private function add(group:int, ref:Object, x:int, y:int, name:String, usable:Boolean,
-                             value:int = 0, generic:Boolean = true, edge:String = ""):void {
+                             value:int = 0, generic:Boolean = true, edge:String = ""):Object {
             var tile:int = y * width + x;
             var id:String = ref ? identity(ref, tile) : (edge ? "edge" + tile : "tile" + value + "#" + tile);
             var key:String = WorldLabels.keyAt(mapData.mapNo, x, y, ref);
@@ -239,7 +239,9 @@ package {
             var base:String = labels.resolve(key, name);
             var description:String = labels.describe(value, base);
             itemLabels[id] = {labelKey:key, base:base, fallback:name, cursorName:description, value:value};
-            items.push({id:id, labelKey:key, x:x, y:y, name:description, usable:usable, edge:edge, group:group, generic:generic});
+            var item:Object = {id:id, labelKey:key, x:x, y:y, name:description, usable:usable, edge:edge, group:group, generic:generic};
+            items.push(item);
+            return item;
         }
 
         private static function compareIds(a:Object, b:Object):Number {
@@ -296,6 +298,13 @@ package {
                 delete item.generic;
             }
             assignNumbers(candidates);
+            // Keep both lever positions in the same numbering group.
+            for each (var entry:Object in stateful) {
+                if (!entry.lever) continue;
+                item = entry.lever;
+                item.name = locale.format(entry.state == 1 ? "lever.flipped" : "lever.unflipped", item.name);
+                itemLabels[item.id].cursorName = item.name;
+            }
             // Availability controls category cycling, not the current filter.
             items = filtered;
             if (!items.length) selected = null;
@@ -389,7 +398,7 @@ package {
             items = [];
             objectCount = objects.length;
             tracked.length = 0;
-            pedestals.length = 0;
+            stateful.length = 0;
             var refs:Object = {};
             var types:Object = {};
             var reserved:Array = [];
@@ -466,7 +475,7 @@ package {
                     ref = refs[i];
                     if (value == 5 && ref && ref.state != 0) continue;
                     if (value == 23 && types[i] == maps.PED) {
-                        pedestals.push({ref:ref, state:ref.state});
+                        stateful.push({ref:ref, state:ref.state});
                         // Only reusable pedestals remain interactive when empty.
                         if (ref.state == 1) add(1, ref, x, y, locale.text("tile.pedestal"), true, value);
                         else if (ref.type) add(group, ref, x, y, locale.text("tile.emptyPedestal"), true, value);
@@ -477,7 +486,9 @@ package {
                         ? enemyLabel(ref) : labels.tileName(value, ref, types[i]);
                     if (types[i] == maps.WARP) name = warpCatName(ref, name);
                     var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
-                    add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
+                    var item:Object = add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
+                    if (value == 13 && types[i] == maps.SWITCH && !WorldLabels.isMusicSwitch(ref))
+                        stateful.push({ref:ref, state:ref.state, lever:item});
                 } else if (x == 0 || y == 0 || x == width-1 || y == height-1) {
                     var edge:String = x == 0 ? "left" : x == width-1 ? "right" : y == 0 ? "up" : "down";
                     if (map.isEdge(x, y, edge)) add(4, null, x, y, exitName(edge), true, 0, true, edge);
@@ -540,7 +551,7 @@ package {
             numbers = null;
             footprints = null;
             tracked.length = 0;
-            pedestals.length = 0;
+            stateful.length = 0;
         }
 
         public function inspect():Object {
