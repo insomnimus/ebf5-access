@@ -101,6 +101,8 @@ class CombatTest(unittest.TestCase):
         self.assertNotIn("combat.up", targets["actions"])
         self.assertEqual(self.key(38)["focused"], 0)
         self.assertEqual(self.key(39)["focused"], 1)
+        self.assertEqual(self.key(36)["focused"], 0)
+        self.assertEqual(self.key(35)["focused"], 1)
         self.assertEqual(self.focused(self.key(27))["id"], "attack")
 
         self.key(70, ctrl=True)

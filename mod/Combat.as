@@ -126,8 +126,9 @@ package {
             if (logOpen) return ["mod.open","ui.back","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.read"];
             var result:Array = ["mod.open","combat.log","combat.back","combat.wave","combat.weather"]
                 .concat(KeyBindings.combatReads, quickActions);
+            result.push("combat.first","combat.last");
             if (aiming) return result.concat("combat.left","combat.right","combat.activate");
-            result.push("combat.up","combat.down","combat.first","combat.last");
+            result.push("combat.up","combat.down");
             if (!picker) result.push("combat.left","combat.right");
             if (lane == 2) result.push("combat.activate","combat.search.start");
             return result;
