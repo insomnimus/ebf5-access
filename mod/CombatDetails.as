@@ -6,6 +6,7 @@ package {
         private var strings:Object;
         private var battle:Object;
         private var foes:Object;
+        private var debug:Object;
         private var weather:Object;
         private var stats:Object;
         private var status:Object;
@@ -24,6 +25,7 @@ package {
             strings = domain.getDefinition("text.SetStrings");
             battle = domain.getDefinition("Battle");
             foes = domain.getDefinition("Foes");
+            debug = domain.getDefinition("Debug");
             weather = domain.getDefinition("Weather");
             stats = domain.getDefinition("Stats");
             status = domain.getDefinition("Status");
@@ -52,6 +54,10 @@ package {
             var slot:int = battle.foes.indexOf(unit);
             var label:String = slot >= 0 && battle.menu && battle.menu.foeBars ?
                 battle.menu.foeBars["nameBox" + slot].text : "";
+            // Death clears the bar before a final attack. An explicit unknown still means hidden.
+            if (!label && unit.dead && !unit.status[status.SHROUD] &&
+                (foes.isScanned(unit) || debug.bestiary || options.autoScan))
+                return unit.fname;
             return label == strings.getMenusFile().unknown ? "" : label;
         }
 
