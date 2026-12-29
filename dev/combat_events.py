@@ -46,7 +46,7 @@ class CombatEventsTest(unittest.TestCase):
         lines = request("speech", since=speech)["lines"]
         self.assertEqual(sum("Matt uses Defend" in line["text"] for line in lines), 1)
         starts = [i for i, line in enumerate(lines)
-                  if line["text"].endswith(" attacks") or " uses Bubble" in line["text"]]
+                  if line["text"].endswith((" attacks", " acts")) or " uses Bubble" in line["text"]]
         results = [i for i, line in enumerate(lines)
                    if line["text"].startswith("Matt ") and
                    ("damage" in line["text"] or "miss" in line["text"].lower())]

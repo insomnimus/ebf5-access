@@ -24,7 +24,9 @@ On start, `instrumentation/prepare.py` checks the installed SWF against the orig
 
 Edit `mod/CombatEvents.as` and reload to change grouping or speech. The bridge keeps a bounded history and pending action data across mod generations. Run `python dev/client.py events --since 0` and pass the returned `next` as the next cursor. Repeated idle advances are suppressed. Compare hit and hitResolved HP with display amounts to distinguish overkill from HP loss. Check failures and the host log for listener exceptions.
 
-For action timing, `select` is the player commitment point. The same action can trigger `skill`, animation, cast and multiple hit events. Announce it once and preserve that decision through tutorial dialogue and reloads. The next `advance` closes the group. Enemy spell names become available at `cast`. Synthetic weather and summon casters must never speak as combatants.
+For action timing, `select` is the player commitment point. The same action can trigger `skill`, animation, cast and multiple hit events. Announce it once and preserve that decision through tutorial dialogue and reloads. The next `advance` closes the group. Synthetic weather and summon casters must never speak as combatants.
+
+Enemy action animations use `mod/FoeMoves.as` immediately. Unclassified moves say “acts”. If a later `cast` identifies a spell after “acts”, announce its name once. Results still wait for the group to close. Run `python -B dev/foe_moves.py --audit` to review classifications from the local FFDec export. Run without flags to regenerate the table or with `--check` to verify it. Normal builds use the checked-in table. Only add rules for complete methods with predictable behavior across branches and difficulty levels.
 
 Use the post-return hooks for arrivals. `waveResolved` sees the complete roster and updated foe bars. `reinforcement` reads the slot replaced by Foe.makeFoe. The game also calls nextWave on victory, so check Battle.end before announcing entrants.
 

@@ -211,16 +211,29 @@ package {
 
         // Selection, animation, cast and individual hits can all describe one action.
         // Keep the first announcement across reloads until the game advances.
-        private function begin(unit:Object, name:String = null, counter:Boolean = false):void {
+        private function begin(unit:Object, name:String = null, counter:Boolean = false, hint:String = null):void {
             if (actor || !unit) return;
             // Weather and summons can send hits via synthetic PlayerWeather/WeatherFoe units.
             if (battle.players.indexOf(unit) < 0 && battle.foes.indexOf(unit) < 0) return;
             actor = label(unit);
             move = name;
-            var line:String = name ? locale.format("combat.uses", actor, name) : locale.format("combat.attacks", actor);
+            var key:String = unit.isPlayer || hint == "attack" ? "combat.attacks" : "combat.acts";
+            if (hint == "buffAllies" || hint == "healSelf") key = "combat." + hint;
+            session.unknownCaster = !name && key == "combat.acts" ? unitId(unit) : null;
+            var line:String = name ? locale.format("combat.uses", actor, name) : locale.format(key, actor);
             if (counter || battle.counter || battle.foeCounter || globals.counter)
                 announce(locale.text("combat.counter"));
             announce(line);
+        }
+
+        private function spellName(movie:String):String {
+            var name:String;
+            for each (var spell:Object in spells.ALL_SPELLS) {
+                if (!spell || spell.MC != movie || !spell.name) continue;
+                if (name && name != spell.name) return null;
+                name = spell.name;
+            }
+            return name;
         }
 
         private function process(row:Object, unit:Object):void {
@@ -270,21 +283,23 @@ package {
                         announce(locale.format("combat.captureFailed", label(unit)));
                     } else if (row.move == "die" || row.move == "revive") {
                         result(unit).life = locale.text(row.move == "die" ? "combat.defeated" : "combat.revived");
-                    } else if (unit == skills.user && /^(attack|special|shoot)/.test(row.move)) {
-                        begin(unit);
+                    } else if (!actor && unit == skills.user && (/^(attack|special|shoot)/.test(row.move) ||
+                               (!unit.isPlayer && /^magic\d+$/.test(row.move)))) {
+                        var hint:String = FoeMoves.hints[getQualifiedClassName(unit) + "." + row.move];
+                        var known:String = hint && hint.indexOf("spell:") == 0 ? spellName(hint.substr(6)) : null;
+                        begin(unit, known, false, hint);
                     }
                     return;
                 case "cast":
-                    // A generic magic animation doesn't identify the spell. The cast
-                    // supplies its movie class before the spell starts playing.
-                    if (actor) return;
-                    for each (var spell:Object in spells.ALL_SPELLS) {
-                        if (spell && spell.MC == row.move && spell.name) {
-                            begin(unit, spell.name);
-                            return;
+                    // A random spell can become identifiable only after "acts".
+                    if (!actor) begin(unit, spellName(row.move));
+                    else if (session.unknownCaster && session.unknownCaster == row.unit) {
+                        move = spellName(row.move);
+                        if (move) {
+                            session.unknownCaster = null;
+                            announce(locale.format("combat.uses", actor, move));
                         }
                     }
-                    begin(unit);
                     return;
                 case "sendHit":
                     if (unit == skills.user) begin(unit, null, row.counter);
@@ -418,6 +433,7 @@ package {
             // Tutorial dialogue can open between selection and the first hit.
             if (finished) {
                 session.pending = null;
+                session.unknownCaster = null;
                 actor = move = null;
             }
             for each (var item:Object in results) report(item);
@@ -499,6 +515,7 @@ package {
         public function clear():void {
             entries.length = 0;
             session.pending = null;
+            session.unknownCaster = null;
             actor = move = null;
             queued = idle = false;
             results.length = 0;
