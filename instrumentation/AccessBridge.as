@@ -6,6 +6,14 @@ package {
         public static var listener:Function;
         public static var failures:uint;
         public static var disableIceSlipping:Boolean;
+        public static var disableConveyorMovement:Boolean;
+
+        public static function conveyorTile(tile:int, player:Object):int {
+            if (!disableConveyorMovement) return tile;
+            // Momentum can carry the player over ordinary ground between tracks.
+            player.boosting = false;
+            return 0;
+        }
 
         public static function iceGrip(boots:int):int {
             return disableIceSlipping ? 1 : boots;

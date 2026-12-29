@@ -47,6 +47,9 @@ package {
             } else if (id == "cheats") {
                 items.push({id:"disableIceSlipping", label:locale.text("disableIceSlipping"), role:"checkbox",
                             value:locale.text(config.disableIceSlipping ? "checked" : "unchecked")});
+                if (config.conveyorsAvailable)
+                    items.push({id:"disableConveyorMovement", label:locale.text("disableConveyorMovement"), role:"checkbox",
+                                value:locale.text(config.disableConveyorMovement ? "checked" : "unchecked")});
             } else if (id == "overworldSettings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});

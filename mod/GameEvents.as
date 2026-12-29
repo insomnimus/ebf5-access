@@ -32,6 +32,7 @@ package {
             if (bridge && listener != null && bridge.listener === listener) {
                 bridge.listener = null;
                 if ("disableIceSlipping" in bridge) bridge.disableIceSlipping = false;
+                if ("disableConveyorMovement" in bridge) bridge.disableConveyorMovement = false;
                 session.pending = null;
             }
             listener = null;

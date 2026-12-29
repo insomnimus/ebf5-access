@@ -59,9 +59,12 @@ package {
         public function attachCheats(gameBridge:Object):void {
             bridge = gameBridge;
             bridge.disableIceSlipping = disableIceSlipping;
+            if (conveyorsAvailable) bridge.disableConveyorMovement = disableConveyorMovement;
         }
 
         public function get cheatsAvailable():Boolean { return bridge != null; }
+        public function get conveyorsAvailable():Boolean { return bridge && "disableConveyorMovement" in bridge; }
+        public function get disableConveyorMovement():Boolean { return data.disableConveyorMovement === true; }
         public function get disableIceSlipping():Boolean { return data.disableIceSlipping === true; }
 
         public function get follows():Boolean { return data.cursorFollows === true; }
@@ -95,7 +98,8 @@ package {
         public function save(section:String, value:Object):Boolean {
             if (!file.setValue(section, value)) return false;
             data = file.data;
-            if (bridge && section == "disableIceSlipping") bridge.disableIceSlipping = disableIceSlipping;
+            if (bridge && (section == "disableIceSlipping" || section == "disableConveyorMovement"))
+                attachCheats(bridge);
             return true;
         }
     }

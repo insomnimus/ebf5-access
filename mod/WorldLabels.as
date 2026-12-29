@@ -2,6 +2,7 @@ package {
     import flash.system.ApplicationDomain;
 
     public class WorldLabels {
+        private static const TRACK_DIRECTIONS:Array = ["south", "north", "west", "east"];
         private static const TILES:Object = {
             1:"wall", 2:"ledge", 3:"sign", 4:"goal", 5:"chest", 7:"animal", 8:"block",
             9:"locked", 10:"lily", 11:"lava", 12:"cloud", 13:"switch", 14:"wall",
@@ -72,6 +73,8 @@ package {
         }
 
         public function tileName(value:int, ref:Object = null, type:String = "", skipGround:Boolean = false):String {
+            if (value >= 50 && value <= 53)
+                return locale.format("tile.track", locale.text(TRACK_DIRECTIONS[value - 50]));
             if (value == 32 || value == 7) {
                 if (type == maps.WARP) return locale.text("tile.warpCat");
                 if (type == maps.BUNNY) return locale.text("tile.bunny");

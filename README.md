@@ -108,6 +108,8 @@ Press **W** to move north, **S** south, **D** east and **A** west. Press **G** t
 
 Under **Alt+F10 → Mod Settings → Cheats**, enable **Disable slipping on ice** to walk normally on ice without Spiked Boots. This setting is off by default and applies across saves. It does not add boots to your inventory.
 
+The overworld cursor announces conveyor belts by travel direction, such as **Track north**. In the same Cheats menu, **Disable forced movement on conveyor belts** lets you walk across them normally. It defaults to off, applies across saves and keeps the direction announcements enabled.
+
 Under **Alt+F10 → Mod Settings → Overworld → Announce what's in front of you**, choose when to hear the tile you face.
 
 - **Off** is the default.

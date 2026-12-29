@@ -173,8 +173,33 @@ public class CombatHooks {
             field.equals(abc.constants.getString(abc.constants.getMultiname(ins.operands[0]).name_index));
     }
 
+    // Filter only the four booster comparisons. Leave the grid intact for
+    // cursor labels, pathfinding, puzzle triggers and water rapids.
+    private static void hookConveyors(ABC abc) {
+        MethodBody body = abc.findBodyByClassAndName("MapPlayer", "updatePosition");
+        List<AVM2Instruction> code = body.getCode().code;
+        int expected = 53;
+        for (int i = code.size() - 2; i > 0; --i) {
+            AVM2Instruction ins = code.get(i);
+            if (!ins.definition.instructionName.equals("pushbyte") ||
+                ins.operands[0] < 50 || ins.operands[0] > 53 ||
+                !code.get(i + 1).definition.instructionName.equals("equals") ||
+                !code.get(i - 1).definition.instructionName.equals("getproperty")) continue;
+            if (ins.operands[0] != expected--) throw new IllegalStateException("Unexpected conveyor order");
+            body.insertAll(i, Arrays.asList(
+                op(0x60, abc.constants.getPublicQnameId("AccessBridge", true)),
+                op(0x2b), // swap receiver below grid value
+                op(0xd0), // player
+                op(0x46, abc.constants.getPublicQnameId("conveyorTile", true), 2)));
+        }
+        if (expected != 49) throw new IllegalStateException("Missing conveyor checks");
+        body.max_stack += 2;
+        body.setModified();
+    }
+
     private static void hookGame(ABC abc) {
         hookIce(abc, "MapPlayer", "updatePosition", 2);
+        hookConveyors(abc);
         hookIce(abc, "Maps", "findPath", 1);
         hookLocalOptions(abc);
         hookMedalUnlock(abc);
