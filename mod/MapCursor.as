@@ -115,6 +115,7 @@ package {
         private function announce(scanner:MapScanner, prefix:String = ""):void {
             sounds.play(onPlayer || blocked(tile(x, y)), options.sound);
             var name:String = onPlayer ? locale.playerLabel(player.player) : tileLabel(scanner, x, y, config.skipGround);
+            if (onPlayer && tile(x, y) == 44) name += ", " + tileLabel(scanner, x, y, false);
             if (!name) {
                 if (prefix) speak(prefix, true);
                 return;

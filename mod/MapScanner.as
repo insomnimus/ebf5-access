@@ -7,7 +7,7 @@ package {
         private static const GROUP:Object = {
             5:1, 7:2, 31:2, 32:2, 35:2, 33:3, 34:3, 37:3,
             42:4, 43:4, 45:4, 58:4, 3:5, 30:5, 59:5,
-            4:6, 8:6, 9:6, 13:6, 15:6, 21:6, 22:6, 23:6, 25:6, 26:6, 44:6, 54:6, 55:6, 56:6
+            4:6, 8:6, 9:6, 13:6, 15:6, 21:6, 22:6, 23:6, 25:6, 26:6, 54:6, 55:6, 56:6
         };
         private var maps:Object;
         private var options:Object;
@@ -32,6 +32,8 @@ package {
         private var area:String;
         private var footprints:Object;
         private var tracked:Array = [];
+        private var glowTiles:Object;
+        private var litCount:int;
         private var stateful:Array = [];
         private var items:Array = [];
         private var category:int;
@@ -80,6 +82,7 @@ package {
                 objects = map.objectData;
                 force = true;
             }
+            if (!entered && glowTiles) updateGlowTiles();
             var grid:Array = map.grid;
             var changed:Boolean = force || language != options.language || objectCount != objects.length;
             // Actors can exchange tiles without changing either tile type.
@@ -390,7 +393,24 @@ package {
             }
         }
 
+        // The game clears every lit tile on a repeat. Speak one result per step.
+        private function updateGlowTiles():void {
+            var lit:int = 0;
+            var total:int = 0;
+            for each (var tile:Object in glowTiles) {
+                total++;
+                if (tile.state) lit++;
+            }
+            if (lit == litCount) return;
+            litCount = lit;
+            if (!lit) speak(locale.text("glow.reset"), true);
+            else if (maps.puzzleData[mapData.mapNo]) speak(locale.text("glow.done"), true);
+            else speak(locale.format("glow.progress", String(lit), String(total)), true);
+        }
+
         private function rebuild():void {
+            glowTiles = null;
+            litCount = 0;
             footprints = {};
             cursorItems = {};
             itemLabels = {};
@@ -422,6 +442,12 @@ package {
                 }
                 if (ref.X == null || ref.Y == null || maps.outOfGrid(ref.X, ref.Y)) continue;
                 var tile:int = ref.Y * width + ref.X;
+                if (entry.type == maps.GLOW_TILE) {
+                    if (!glowTiles) glowTiles = {};
+                    glowTiles[tile] = ref;
+                    if (ref.state) litCount++;
+                    continue;
+                }
                 var original:int = REMOVABLE[entry.type];
                 if (original && cells[tile] != original) {
                     reserve(reserved, ref, ref.X, ref.Y, original);
@@ -503,7 +529,12 @@ package {
             if (value == 8 && targets[tile]) return targets[tile].name;
             if (cursorItems[tile]) return cursorItems[tile].cursorName;
             var key:String = WorldLabels.keyAt(mapData.mapNo, x, y);
-            return labels.resolve(key, labels.tileName(value, null, "", skipGround));
+            var name:String = labels.resolve(key, labels.tileName(value, null, "", skipGround));
+            if (value != 44) return name;
+            // Solved maps skip GlowTile registration when revisited.
+            if (maps.puzzleData[mapData.mapNo]) return locale.format("glow.solved", name);
+            var ref:Object = glowTiles && glowTiles[tile];
+            return locale.format(ref && ref.state ? "glow.lit" : "glow.unlit", name);
         }
 
         public function labelTarget(action:String):Object {
@@ -549,6 +580,7 @@ package {
             map = objects = null;
             identities = null;
             numbers = null;
+            glowTiles = null;
             footprints = null;
             tracked.length = 0;
             stateful.length = 0;
