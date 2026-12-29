@@ -48,7 +48,7 @@ class CombatEventsTest(unittest.TestCase):
         starts = [i for i, line in enumerate(lines)
                   if line["text"].endswith(" attacks") or " uses Bubble" in line["text"]]
         results = [i for i, line in enumerate(lines)
-                   if line["text"].startswith("Matt, ") and
+                   if line["text"].startswith("Matt ") and
                    ("damage" in line["text"] or "miss" in line["text"].lower())]
         for i in starts + results:
             self.assertFalse(lines[i]["interrupt"])
@@ -61,7 +61,7 @@ class CombatEventsTest(unittest.TestCase):
             self.assertLess(start, result)
             self.assertLess(lines[start]["ms"], lines[result]["ms"])
         self.assertFalse(any("null attacks" in line["text"] for line in lines))
-        self.assertTrue(lines[-1]["text"].startswith("Matt, "))
+        self.assertTrue(lines[-1]["text"].startswith("Matt "))
         turn = request("gui")
         self.assertEqual(request("key", code=76)["leaked"], [])
         log = wait("combat.log")

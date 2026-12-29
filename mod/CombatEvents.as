@@ -459,6 +459,10 @@ package {
             return locale.format("combat.damage", amount);
         }
 
+        private function announceResult(name:String, parts:Array, audible:Boolean = true):void {
+            announce(name + " " + parts.join(", "), audible);
+        }
+
         private function report(item:Object):void {
             if (item.reward) {
                 announce(locale.format(item.reward == "steal" ? "itemStolen" : "itemObtained",
@@ -476,7 +480,7 @@ package {
                 if (group.hits > 1) parts.push(locale.format("combat.hits", String(group.hits)));
                 parts = parts.concat(group.effects);
                 // Keep target-wide results on the last announcement only.
-                if (group != groups[groups.length - 1]) announce(item.name + ", " + parts.join(", "));
+                if (group != groups[groups.length - 1]) announceResult(item.name, parts);
             }
             if (!groups.length && item.misses && !item.ticks && !item.healing) {
                 parts.push(item.misses == 1 ? locale.text("combat.miss") : locale.format("combat.misses", String(item.misses)));
@@ -486,10 +490,10 @@ package {
             parts = parts.concat(item.effects);
             if (item.weather) {
                 if (config.announceWeatherEffects) parts = parts.concat(item.weather.effects);
-                else announce(item.name + ", " + item.weather.effects.join(", "), false);
+                else announceResult(item.name, item.weather.effects, false);
             }
             if (item.life) parts.push(item.life);
-            if (parts.length) announce(item.name + ", " + parts.join(", "));
+            if (parts.length) announceResult(item.name, parts);
         }
 
         public function clear():void {
