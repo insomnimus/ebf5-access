@@ -946,6 +946,44 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         for field in ("player", "errors"):
             self.assertEqual(request("state")[field], start[field])
 
+    def test_party(self):
+        def act(action):
+            return request("input", action="ui." + action)
+
+        view = request("input", action="overworld.party")
+        rows = view["items"]
+        try:
+            for step, indices in [("down", range(1, len(rows))), ("up", range(len(rows)-2, -1, -1))]:
+                for i in indices:
+                    cursor = request("speech")["next"]
+                    self.assertEqual(act(step)["focused"], i)
+                    line, = request("speech", since=cursor)["lines"]
+                    prefix = "Backup, " if step == "down" and i == 3 else (
+                        "Active Party, " if step == "up" and i == 2 else "")
+                    self.assertEqual(line["text"], f"{prefix}{rows[i]['label']} {rows[i]['value']}, {i+1} of {len(rows)}")
+            if len(rows) > 1:
+                self.assertTrue(act("drag")["dragging"])
+                cursor = request("speech")["next"]
+                self.assertEqual(act("last")["items"], rows)
+                line, = request("speech", since=cursor)["lines"]
+                section = "Backup, " if len(rows) > 3 else ""
+                self.assertEqual(line["text"], f"{section}Swap with {rows[-1]['label']}, {len(rows)} of {len(rows)}")
+                self.assertEqual(act("back"), view)
+                view = act("down")
+            card = act("activate")
+            self.assertEqual(card["screen"], "overworld.party.card")
+            for i, screen in enumerate(("stats.details", "skills.list", "equips.slots", "items")):
+                if i:
+                    card = act("down")
+                self.assertEqual(act("activate")["screen"], "overworld." + screen)
+                self.assertEqual(act("back"), card)
+            self.assertEqual(act("back"), view)
+        finally:
+            for _ in range(5):
+                if request("gui")["screen"] == "overworld":
+                    break
+                act("back")
+
     def test_pages(self):
         initial = request("gui")
         self.assertEqual(initial["screen"], "overworld")
@@ -963,6 +1001,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if name == "Items":
                 self.assertEqual(view["tab"], 1)
                 expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
+            elif name == "Party":
+                first = view["items"][0]
+                expected = f"Active Party, {first['label']} {first['value']}, 1 of {len(view['items'])}"
             elif name == "Forge":
                 expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
             elif name == "Summons":

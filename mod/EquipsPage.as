@@ -4,7 +4,7 @@ package {
 
     public class EquipsPage {
         // Global.pos is one-based and follows this same slot order.
-        private static const SLOTS:Array = ["name","weapon","hat","armor","flair1","flair2","flair3"];
+        internal static const SLOTS:Array = ["name","weapon","hat","armor","flair1","flair2","flair3"];
         // BattleMenu interleaves each piece of gear with a flair.
         private static const POSITIONS:Array = [-1,0,2,4,1,3,5];
         private var battle:Object;

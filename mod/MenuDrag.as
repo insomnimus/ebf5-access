@@ -2,9 +2,9 @@ package {
     // A drag previews positions against the unchanged list. The owner commits
     // the move on drop, so cancelling never needs to undo game state.
     public class MenuDrag {
-        private var locale:Localization;
+        protected var locale:Localization;
         private var speak:Function;
-        private var rows:Array;
+        protected var rows:Array;
         public var origin:int;
         public var position:int;
 
@@ -24,14 +24,15 @@ package {
             describe(locale.format("drag.pick", rows[index].label));
         }
 
-        private function describe(prefix:String = ""):void {
-            var parts:Array = [];
-            if (position > 0) parts.push(locale.format("drag.below", rows[position - 1].label));
-            if (position + 1 < rows.length) parts.push(locale.format("drag.above", rows[position + 1].label));
-            if (prefix) {
-                parts.reverse();
-                parts.unshift(prefix);
-            }
+        protected function destination(picking:Boolean):Array { return []; }
+
+        protected function dropped():String { return locale.text("drag.drop"); }
+
+        private function describe(prefix:String = "", previous:int = -1):void {
+            var parts:Array = destination(Boolean(prefix));
+            if (prefix) parts.unshift(prefix);
+            if (rows[position].section && (previous < 0 || rows[previous].section != rows[position].section))
+                parts.unshift(rows[position].section);
             parts.push(locale.position(position, rows.length));
             speak(parts.join(", "), true);
         }
@@ -41,15 +42,17 @@ package {
                 speak(locale.text("drag.blocked"), true);
             } else if (action == "ui.back" || action == "ui.drag") {
                 var drop:Boolean = action == "ui.drag";
+                var message:String = drop ? dropped() : locale.text("drag.cancel");
                 reset();
-                if (drop && position != origin) commit(origin, position);
+                if (drop && position != origin) commit();
                 if (!drop) position = origin;
-                speak(locale.text(drop ? "drag.drop" : "drag.cancel"), true);
+                speak(message, true);
             } else {
                 if (action == "ui.left") action = "ui.up";
                 if (action == "ui.right") action = "ui.down";
+                var previous:int = position;
                 position = MenuDriver.move(action, position, rows.length);
-                describe();
+                if (previous != position || action == "ui.read") describe("", previous);
             }
         }
     }

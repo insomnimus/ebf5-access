@@ -167,7 +167,7 @@ Under **Overworld → Custom Labels** in the hotkey menu, you can also assign ke
 
 ### Overworld pages
 
-Items, Stats, Skills, Summons, Equips, Forge, Info, Save and Options support keyboard navigation. **Escape** goes back one level or closes the page.
+Items, Stats, Skills, Summons, Equips, Forge, Info, Party, Save and Options support keyboard navigation. **Escape** goes back one level or closes the page.
 
 In overworld Options, open **Cheats & Challenges** just below Difficulty. The first entry explains how these settings affect Epic medals and individual saves. Use **Down** to browse the available cheats and challenges and **Enter** to toggle one. **Ctrl+Down** reads the focused setting’s tooltip here and on the main Options screen where available. **Escape** returns to the Cheats & Challenges button.
 
@@ -193,6 +193,16 @@ To load a manual save or the autosave, choose **Continue** on the title screen a
 **Ctrl+Q** asks whether to return to the title screen. Focus starts on **No**. Use **Up/Down** to choose, **Enter** to activate, or **Escape** to cancel. Save overwrite and delete prompts use the same controls.
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
+
+### Party
+
+**Ctrl+P** opens one list in formation order. The first three positions are active and the last two are backups. You hear the group on entry and whenever you cross the boundary. The first character leads on the map.
+
+Press **Space** to pick up a character. Use **Up**, **Down**, **Home** or **End** to hear who you would swap with. Press **Space** again to exchange their positions. Everyone else stays in place. **Escape** cancels the swap.
+
+**Enter** opens the character's card. Stats, Skills and Equips open for that character. Food opens the inventory's Food tab so you can choose an item and recipient. **Escape** backs out one level at a time, returning to the same shortcut and then the same character.
+
+On the list or card, **Ctrl+Down** and **Ctrl+Up** read character details including exact HP, EXP and Limit. Use **Ctrl+Right** and **Ctrl+Left** to switch between those details, an equipment overview and individual equipment tooltips.
 
 ### Info
 

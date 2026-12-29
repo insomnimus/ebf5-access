@@ -17,7 +17,7 @@ package {
         private var sounds:InterfaceSounds;
         private var buffers:ItemBuffers;
         private var details:SkillDetails;
-        private var drag:MenuDrag;
+        private var drag:DisplacingMenuDrag;
         private var hud:Object;
         private var icons:Array;
         private var tab:int;
@@ -33,7 +33,7 @@ package {
             sounds = cues;
             buffers = reader;
             details = new SkillDetails(domain, language, reader.equipment);
-            drag = new MenuDrag(language, announce);
+            drag = new DisplacingMenuDrag(language, announce);
             summons = domain.getDefinition("Summons");
             gui = domain.getDefinition("GUI");
             maps = domain.getDefinition("Maps");
@@ -206,12 +206,12 @@ package {
             speak(locale.format(tab == 1 ? "summon.equip" : "summon.remove", name), true);
         }
 
-        private function reorder(from:int, to:int):void {
+        private function reorder():void {
             // Preserve gaps in the native grid and shift only occupied slots.
             var party:Array = summons.PARTY_SUMMONS;
             var slots:Array = [];
             for each (var item:Object in members) slots.push(party.indexOf(item));
-            members.splice(to, 0, members.splice(from, 1)[0]);
+            drag.applyTo(members);
             for (var i:int = 0; i < slots.length; i++) party[slots[i]] = members[i];
             refresh("equip");
         }

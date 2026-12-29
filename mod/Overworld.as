@@ -26,6 +26,7 @@ package {
         private var stats:StatsPage;
         private var skills:SkillsPage;
         private var summons:SummonsPage;
+        private var party:PartyPage;
         private var equips:EquipsPage;
         private var saves:SavePage;
         private var forge:ForgePage;
@@ -48,6 +49,7 @@ package {
             stats = new StatsPage(domain, language, announce, cues, buffers);
             skills = new SkillsPage(domain, language, announce, cues, buffers);
             summons = new SummonsPage(domain, language, announce, cues, buffers);
+            party = new PartyPage(domain, language, announce, cues, buffers);
             equips = new EquipsPage(domain, language, announce, cues, buffers);
             saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
@@ -91,8 +93,9 @@ package {
             gallery = painting;
             detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
                      page.menu == "goals" ? info : page.menu == "stats" ? stats : page.menu == "equips" ? equips :
-                     state.mapPath == "summons" ? summons :
+                     page.menu == "players" ? party : state.mapPath == "summons" ? summons :
                      page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
+            if (detail != party) party.leave(state);
             info.update(detail == info ? state : null, restore);
             skills.update(detail == skills ? state : null, restore);
             summons.update(detail == summons ? state : null, restore);
@@ -103,6 +106,7 @@ package {
             stats.update(detail == stats ? state : null, restore);
             treasure.update(treasureOpen ? hud.treasurebox : null, restore, state.textbox != null);
             shop.update(detail == shop ? state : null, restore);
+            if (detail == party) party.update(state, restore);
             if (!detail && page && (page != old || restore)) speak(locale.pageName(page.id), true);
         }
 
@@ -154,6 +158,8 @@ package {
         public function input(action:String, volume:int, code:uint = 0, destination:int = -1):void {
             if (detail) {
                 detail.input(action, destination);
+                if (action == "ui.back" && !hud.currentMenu && party.inShortcut)
+                    hud.openPlayersMenu();
                 return;
             }
             if (action == "ui.back") {
