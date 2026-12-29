@@ -64,6 +64,7 @@ During your turn, use the number row from any lane, move list or target without 
 - **Shift+1–5** reads a party member’s name, HP and Limit percentage. Slots 4 and 5 are backups.
 - **Alt+1–5** reads an enemy’s stat changes and conditions with counts, without descriptions.
 - **Shift+Alt+1–5** does the same for party members.
+- **Ctrl+1–5** reads an enemy’s negative resistances. **Ctrl+Alt+1–5** reads positive resistances. Elements come first, then statuses, with the strongest effects first in each group. Unscanned enemies prompt you to use Scan Foes. Empty ranks stay silent.
 
 Empty slots say “Unavailable”. The full Options menu and Save are available outside battle.
 

@@ -53,10 +53,12 @@ package {
             {id:"combat.log", mode:"combat", key:"76"},
             {id:"combat.wave", mode:"combat", key:"87"},
             {id:"combat.weather", mode:"combat", key:"Shift+87"},
-        ].concat(readKeys("enemyHP", "", false, false),
-                 readKeys("partyHP", "Shift+", true, false),
-                 readKeys("enemyConditions", "Alt+", false, true),
-                 readKeys("partyConditions", "Alt+Shift+", true, true), [
+        ].concat(readKeys("enemyHP", ""),
+                 readKeys("partyHP", "Shift+"),
+                 readKeys("enemyConditions", "Alt+"),
+                 readKeys("partyConditions", "Alt+Shift+"),
+                 readKeys("enemyNegative", "Ctrl+"),
+                 readKeys("enemyPositive", "Ctrl+Alt+"), [
             {id:"combat.quick.recent", mode:"combat", group:"combat.quick", key:"82"},
             {id:"combat.quick.attack", mode:"combat", group:"combat.quick", key:"65"},
             {id:"combat.quick.skill", mode:"combat", group:"combat.quick", key:"83"},
@@ -150,12 +152,12 @@ package {
             {id:"overworld.interact", mode:"overworld", key:"32", gameKey:13}
         ]);
 
-        private static function readKeys(kind:String, prefix:String, party:Boolean, conditions:Boolean):Array {
+        private static function readKeys(kind:String, prefix:String):Array {
             var list:Array = [];
             for (var n:int = 1; n <= 5; n++) {
                 var id:String = "combat." + kind + "." + n;
                 combatReads.push(id);
-                readById[id] = {label:"combat." + kind, number:n, party:party, conditions:conditions};
+                readById[id] = {label:"combat." + kind, number:n, party:kind.indexOf("party") == 0, kind:kind};
                 list.push({id:id, mode:"combat", key:prefix + (48 + n)});
             }
             return list;

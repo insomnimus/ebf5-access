@@ -12,6 +12,7 @@ package {
         private var elements:Array;
         private var debuffs:Array;
         private var tactics:Array;
+        private var scan:Object;
         private var locale:Localization;
         private var buffers:ItemBuffers;
         private var skills:SkillDetails;
@@ -29,6 +30,7 @@ package {
             elements = domain.getDefinition("Element").ELEMENTS;
             debuffs = domain.getDefinition("Buff").BUFFS_SHORT;
             tactics = domain.getDefinition("Spells").ALL_TACTICS;
+            scan = domain.getDefinition("Spells").scan;
             locale = language;
             buffers = reader;
             skills = new SkillDetails(domain, locale, buffers.equipment);
@@ -86,12 +88,14 @@ package {
             return false;
         }
 
-        public function summary(unit:Object, conditions:Boolean):String {
+        public function summary(unit:Object, kind:String):String {
+            if (kind == "enemyNegative" || kind == "enemyPositive")
+                return resistanceSummary(unit, kind == "enemyPositive");
             var menu:Object = strings.getMenusFile();
             var hidden:Boolean = Boolean(unit.status[status.SHROUD]) || weather.isGlitchy();
             var backup:Boolean = unit.isPlayer && battle.standbyPlayers.indexOf(unit) >= 0;
             var label:String = name(unit);
-            if (!conditions) {
+            if (kind == "enemyHP" || kind == "partyHP") {
                 var health:String = backup ? (hidden ? menu.unknown : unit.realHP + "/" + unit.maxHP) : hp(unit);
                 label += " " + health + " " + menu.HP;
                 if (unit.isPlayer && !hidden) label += ", " + limit(unit);
@@ -190,11 +194,35 @@ package {
             for (i = 0; i < ordered.length; i++) if (ordered[i]) lines.push(ordered[i]);
         }
 
+        private function resistancePercent(unit:Object, type:String, key:String):int {
+            return Math.round((unit.getResistance(type, key) - 1) * (type == "buff" ? 100 : -100));
+        }
+
         private function resistance(lines:Array, unit:Object, type:String, key:String, label:String):void {
-            var multiplier:Number = unit.getResistance(type, key);
-            if (multiplier == 1) return;
-            var percent:int = Math.round((multiplier - 1) * (type == "buff" ? 100 : -100));
-            lines.push(locale.format("equipResist", label, percent + "%"));
+            var percent:int = resistancePercent(unit, type, key);
+            if (percent) lines.push(locale.format("equipResist", label, percent + "%"));
+        }
+
+        private function resistanceSummary(unit:Object, positive:Boolean):String {
+            if (!scanned(unit)) return locale.format("combat.scanNeeded", scan.name);
+            var groups:Array = [];
+            for each (var type:String in ["elemental", "status"]) {
+                var keys:Array = type == "elemental" ? elements : StatsPage.STATUS_KEYS;
+                var rows:Array = [];
+                for (var i:int = 0; i < keys.length; i++) {
+                    var percent:int = resistancePercent(unit, type, keys[i]);
+                    if (positive ? percent <= 0 : percent >= 0) continue;
+                    var label:String = type == "elemental" ? strings.getElementString(keys[i]) : status.resistanceNames[i];
+                    rows.push({severity:Math.abs(percent), order:i, text:label + " " + percent + "%"});
+                }
+                if (!rows.length) continue;
+                rows.sortOn(["severity", "order"], [Array.NUMERIC | Array.DESCENDING, Array.NUMERIC]);
+                var lines:Array = [];
+                for each (var row:Object in rows) lines.push(row.text);
+                groups.push(lines.join(", "));
+            }
+            var result:String = groups.length ? groups.join("; ") : locale.text("combat.noMatches");
+            return name(unit) + ", " + result;
         }
 
         public function moveLabel(move:Object, disabled:Boolean):String {

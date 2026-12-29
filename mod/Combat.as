@@ -433,7 +433,7 @@ package {
             if (read) {
                 var units:Array = read.party ? battle.players.concat(battle.standbyPlayers) : roster(battle.foes);
                 var unit:Object = units[read.number - 1];
-                if (unit) speak(details.summary(unit, read.conditions), true);
+                if (unit) speak(details.summary(unit, read.kind), true);
                 return;
             }
             if (action == "combat.log") {
