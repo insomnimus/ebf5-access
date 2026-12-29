@@ -216,6 +216,9 @@ package {
             // Weather and summons can send hits via synthetic PlayerWeather/WeatherFoe units.
             if (battle.players.indexOf(unit) < 0 && battle.foes.indexOf(unit) < 0) return;
             actor = label(unit);
+            // Doll counter2 sends the linked hit directly, without a spell or animation.
+            if (counter && !name && /^foes::Doll(Matt|Natalie|Lance|Anna|NoLegs)$/.test(getQualifiedClassName(unit)))
+                name = locale.text("combat.voodoo");
             move = name;
             var key:String = unit.isPlayer || hint == "attack" ? "combat.attacks" : "combat.acts";
             if (hint == "buffAllies" || hint == "healSelf") key = "combat." + hint;
