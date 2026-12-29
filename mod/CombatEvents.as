@@ -212,10 +212,12 @@ package {
         // Selection, animation, cast and individual hits can all describe one action.
         // Keep the first announcement across reloads until the game advances.
         private function begin(unit:Object, name:String = null, counter:Boolean = false, hint:String = null):void {
-            if (actor || !unit) return;
+            if (!unit) return;
+            if (actor && session.unknownCaster != unitId(unit)) return;
             // Weather and summons can send hits via synthetic PlayerWeather/WeatherFoe units.
             if (battle.players.indexOf(unit) < 0 && battle.foes.indexOf(unit) < 0) return;
-            actor = label(unit);
+            var starting:Boolean = !actor;
+            if (starting) actor = label(unit);
             // Doll counter2 sends the linked hit directly, without a spell or animation.
             if (counter && !name && /^foes::Doll(Matt|Natalie|Lance|Anna|NoLegs)$/.test(getQualifiedClassName(unit)))
                 name = locale.text("combat.voodoo");
@@ -223,10 +225,18 @@ package {
             var key:String = unit.isPlayer || hint == "attack" ? "combat.attacks" : "combat.acts";
             if (hint == "buffAllies" || hint == "healSelf") key = "combat." + hint;
             session.unknownCaster = !name && key == "combat.acts" ? unitId(unit) : null;
-            var line:String = name ? locale.format("combat.uses", actor, name) : locale.format(key, actor);
-            if (counter || battle.counter || battle.foeCounter || globals.counter)
+            if (starting && (counter || battle.counter || battle.foeCounter || globals.counter))
                 announce(locale.text("combat.counter"));
-            announce(line);
+            if (!session.unknownCaster)
+                announce(name ? locale.format("combat.uses", actor, name) : locale.format(key, actor));
+        }
+
+        // A random animation may still lead to a named cast. Commit the fallback
+        // only when the action starts hitting, produces a result or ends.
+        private function commitFallback():void {
+            if (!session.unknownCaster) return;
+            session.unknownCaster = null;
+            announce(locale.format("combat.acts", actor));
         }
 
         private function spellName(movie:String):String {
@@ -261,6 +271,7 @@ package {
                         if (foe && !foe.dead) announce(locale.format("combat.joins", label(foe)));
                     return;
                 case "reinforcement":
+                    commitFallback();
                     if (unit) announce(locale.format("combat.joins", label(unit)));
                     return;
                 case "select":
@@ -286,7 +297,8 @@ package {
                         announce(locale.format("combat.captureFailed", label(unit)));
                     } else if (row.move == "die" || row.move == "revive") {
                         result(unit).life = locale.text(row.move == "die" ? "combat.defeated" : "combat.revived");
-                    } else if (!actor && unit == skills.user && (/^(attack|special|shoot)/.test(row.move) ||
+                    } else if ((!actor || session.unknownCaster == row.unit) && unit == skills.user &&
+                               (/^(attack|special|shoot)/.test(row.move) ||
                                (!unit.isPlayer && /^magic\d+$/.test(row.move)))) {
                         var hint:String = FoeMoves.hints[getQualifiedClassName(unit) + "." + row.move];
                         var known:String = hint && hint.indexOf("spell:") == 0 ? spellName(hint.substr(6)) : null;
@@ -294,18 +306,11 @@ package {
                     }
                     return;
                 case "cast":
-                    // A random spell can become identifiable only after "acts".
-                    if (!actor) begin(unit, spellName(row.move));
-                    else if (session.unknownCaster && session.unknownCaster == row.unit) {
-                        move = spellName(row.move);
-                        if (move) {
-                            session.unknownCaster = null;
-                            announce(locale.format("combat.uses", actor, move));
-                        }
-                    }
+                    if (!actor || session.unknownCaster == row.unit) begin(unit, spellName(row.move));
                     return;
                 case "sendHit":
                     if (unit == skills.user) begin(unit, null, row.counter);
+                    if (session.unknownCaster == row.actor) commitFallback();
                     return;
                 case "hit":
                     // Weather also visits dead foes after their name bars disappear.
@@ -314,9 +319,9 @@ package {
                     item.tick = row.tick;
                     item.hitType = row.damageType;
                     item.hitElement = row.element;
-                    if (row.dead) return;
-                    if (!actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
+                    if (!row.dead && !actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
                         begin(skills.user, null, row.counter);
+                    if (session.unknownCaster == row.actor) commitFallback();
                     return;
                 case "hitResolved":
                     item = result(unit);
@@ -434,9 +439,9 @@ package {
 
         public function flush(finished:Boolean = true):void {
             // Tutorial dialogue can open between selection and the first hit.
+            if (finished || results.length) commitFallback();
             if (finished) {
                 session.pending = null;
-                session.unknownCaster = null;
                 actor = move = null;
             }
             for each (var item:Object in results) report(item);
