@@ -176,6 +176,7 @@ package {
             var name:String;
             // Freezeflame's seven rooms are outside the minimap name grid.
             if (id >= 200 && id <= 206) name = locale.mapName(mapData.FREEZEFLAME_DUNGEON);
+            else if (id == 333) name = locale.mapName(mapData.RAINBOW_RIVER);
             else if (coords) name = nameAt(coords[0], coords[1]);
             else {
                 for (var y:int = 0; y < maps.mapNames.length; y++) {
