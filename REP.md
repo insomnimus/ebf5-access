@@ -43,12 +43,19 @@ Use `move` when only the destination matters. Use `step` to preserve a route thr
 Store one UTF-8 script per `.rep` file. Accept an optional leading UTF-8 BOM, LF and CRLF. A final newline is optional.
 
 1. **Header.** Require exactly one each of `name "text"`, `description "text"` and `map id` in any order before executable statements. Name must contain non-whitespace text. Description may be empty. Map takes a nonnegative decimal integer, the native map number. Read the header for listing without running any code.
-2. **Preflight.** Between the header and `start`, allow only conditions, assertions, `speak`, `fatal` and `exit`, including inside nested branches. An empty preflight is valid. Check the map before evaluating preflight. A mismatch fails without running script statements.
+2. **Preflight.** Between the header and `start`, every executable command must be safe, including those in nested branches. An empty preflight is valid. Check the map before evaluating preflight. A mismatch fails without running script statements.
 3. **Actions.** Exactly one top-level `start` line and one subsequent top-level `end` line delimit the recorded actions. The body may contain any executable statements, including further checks. An empty body succeeds. Only comments and whitespace may follow `end`.
 
 Validate the **whole file** before preflight, including unreachable branches. A requirements-only run executes preflight with normal speech and stops at `start`, reporting ready. Distinguish an early successful `exit` from reaching `start`. A full run always checks again. Neither mode simulates future moves. The markers never toggle recording during playback.
 
 ## Command reference
+
+Each command has a Boolean `safe` attribute. A safe command can read game state, speak, pause the macro or control its execution without changing game state. New commands default to unsafe. Safety applies to the command as a whole, so even `step west 0` and `activate player` require `start`.
+
+| `safe` | Commands |
+| --- | --- |
+| `true` | `if` and `else if` tests, `assert`, `assert-has`, `assert-on`, `speak`, `wait`, `exit`, `fatal` |
+| `false` | `move`, `step`, `turn`, `activate` |
 
 Square brackets here indicate optional arguments. Each command occupies one logical line.
 
@@ -299,7 +306,8 @@ Use actions verbosity unless specified. Place each fragment in the action sectio
 | `step east` from 3,4 on clear ground | Ends at 4,4. |
 | `step west 0` | No movement or change in facing. |
 | `step east -1` after a valid move | Validation fails before the move. |
-| `if false { wait 5 }` before `start` | Validation fails even though the branch cannot run. |
+| `if true { wait 5 }` before `start` | Preflight waits at least 5 milliseconds, including in a requirements-only run. |
+| `if false { turn east }` before `start` | Validation fails even though the branch cannot run. |
 | `if !exists push0 \|\| push0.coords != 13,7 { exit }` with no block | Successful early exit without a missing-property error. |
 | `if push0.coords != 13,7 {}` with no block | Runtime error at the property read. |
 | `if true \|\| false && false { speak "yes" }` | One interrupting request for “yes”. |

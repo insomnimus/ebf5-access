@@ -158,6 +158,7 @@ package {
                     if (!at("{") && !(at("nl") && lexer.tokens[index + 1].kind == "{")) throw e;
                 }
                 var test:Object = span("if", begin);
+                test.safe = true;
                 test.condition = condition;
                 test.body = body();
                 tests.push(test);
@@ -254,6 +255,8 @@ package {
             if (!at("id") && !at("keyword")) fail("Expected a command or if.");
             var first:Object = take();
             var node:Object = span(first.value, first);
+            // New commands require an explicit opt-in to run before start.
+            node.safe = false;
             switch (node.kind) {
                 case "move":
                     space();
@@ -280,10 +283,12 @@ package {
                     }
                     break;
                 case "wait":
+                    node.safe = true;
                     space();
                     node.milliseconds = integer("a wait duration in milliseconds", 0, 60000);
                     break;
                 case "speak": case "fatal":
+                    node.safe = true;
                     space();
                     if (node.kind == "speak") {
                         node.queue = accept("flag");
@@ -292,20 +297,25 @@ package {
                     node.text = text();
                     break;
                 case "assert":
+                    node.safe = true;
                     space();
                     node.condition = group();
                     requireBoolean(node.condition);
                     break;
                 case "assert-has":
+                    node.safe = true;
                     item(node);
                     break;
                 case "assert-on":
+                    node.safe = true;
                     space();
                     node.target = reference();
                     space();
                     node.coords = coordinate();
                     break;
-                case "exit": break;
+                case "exit":
+                    node.safe = true;
+                    break;
                 default:
                     report(first, "Expected an executable Rep command or if.");
                     throw new SyntaxError();
@@ -316,8 +326,9 @@ package {
                     space();
                     node.message = text();
                 }
-            } else if (preflight && node.kind != "exit" && node.kind != "speak" && node.kind != "fatal") {
-                report(first, "Move this command after start. Only checks, speech, fatal and exit are allowed in preflight.");
+            }
+            if (preflight && !node.safe) {
+                report(first, "Move this command after start. Commands that can change game state are unsafe in preflight.");
             }
             node.end = previous.end;
             return node;

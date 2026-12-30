@@ -77,7 +77,6 @@ class RepTests(unittest.TestCase):
     def test_arguments(self):
         noop, = self.valid(script("activate player"))["actions"]
         self.assertEqual((noop["kind"], noop["target"]["kind"]), ("activate", "player"))
-        self.invalid(script(checks="activate player"))
         self.valid(script('assert (true) "message"'))
         self.invalid(script("assert(true)"))
         self.invalid(script('assert(true)"message"'))
@@ -112,10 +111,23 @@ class RepTests(unittest.TestCase):
             with self.subTest(line=line):
                 self.invalid(script(line))
 
+    def test_preflight_safety(self):
+        checks = ('assert (true)\nassert-has apple\nassert-on player 1,2\n'
+                  'speak "check"\nwait 5\nexit\nfatal "stop"')
+        program = self.valid(script(checks=f"if true {{\n{checks}\n}}"))
+        test, = program["preflight"][0]["tests"]
+        self.assertTrue(test["safe"])
+        self.assertTrue(all(node["safe"] for node in test["body"]))
+        for line in ("move 1,2", "step west 0", "turn east", "activate", "activate player"):
+            with self.subTest(line=line):
+                node, = self.valid(script(line))["actions"]
+                self.assertFalse(node["safe"])
+                error, = self.invalid(script(checks=f"if false {{ if true {{ {line} }} }}"))
+                self.assertIn("after start", error["message"])
+
     def test_phases(self):
         self.valid(script())
-        for source in [script(checks="if false { if true { wait 5 } }"),
-                       script() + "\nexit", HEADER + "end", HEADER + "start",
+        for source in [script() + "\nexit", HEADER + "end", HEADER + "start",
                        script().replace('name "Macro"', 'name " "'), "map 1\nstart\nend"]:
             self.invalid(source)
         duplicate, = self.invalid("map 2\n" + script())

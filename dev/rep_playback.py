@@ -51,13 +51,13 @@ class Playback(unittest.TestCase):
         return [(s["text"], s["interrupt"]) for s in request("speech", since=self.cursor)["lines"]]
 
     def test_requirements(self):
-        self.load('fatal "body"', 'speak -q "check"', "actions")
+        self.load('fatal "body"', 'wait 5\nspeak -q "check"', "actions")
         action("rep.check")
         until("ready")
         action("rep.run")
         until("failed")
-        self.assertEqual(self.lines(), [("Test", True), ("check", False), ("Ready", False),
-                                      ("Test", True), ("check", False), ("body", True)])
+        preflight = [("Test", True), ("Wait 5 milliseconds", False), ("check", False)]
+        self.assertEqual(self.lines(), preflight + [("Ready", False)] + preflight + [("body", True)])
         self.load('fatal "body"', "if true { exit }")
         action("rep.check")
         until("exited")
