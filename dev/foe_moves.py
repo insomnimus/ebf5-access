@@ -52,6 +52,9 @@ def collect():
             key = f"foes::{path.stem}.{move}"
             assert key not in moves, key
             moves[key] = classify(body) if f"self.{move}();" in timeline else None
+    for bomb in ("BombAcid", "BombEarthquake", "BombNuke", "BombShockwave"):
+        moves[f"foes::{bomb}.special1"] = "ticksDown"
+        moves[f"foes::{bomb}.special2"] = "explodes"
     # Guard against both export format changes and overly broad new rules.
     expected = {
         "DogFriend.attack2": "attack",

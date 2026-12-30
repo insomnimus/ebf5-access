@@ -223,7 +223,8 @@ package {
                 name = locale.text("combat.voodoo");
             move = name;
             var key:String = unit.isPlayer || hint == "attack" ? "combat.attacks" : "combat.acts";
-            if (hint == "buffAllies" || hint == "healSelf") key = "combat." + hint;
+            if (hint == "buffAllies" || hint == "healSelf" || hint == "ticksDown" || hint == "explodes")
+                key = "combat." + hint;
             session.unknownCaster = !name && key == "combat.acts" ? unitId(unit) : null;
             if (starting && (counter || battle.counter || battle.foeCounter || globals.counter))
                 announce(locale.text("combat.counter"));
