@@ -1,0 +1,20 @@
+name "Reach the Greenwood Village shop chest"
+description "Pushes the block aside and leaves you facing the chest behind the item and food shops."
+map 177
+
+assert-on push0 12,4 "Leave and re-enter the map to reset the block."
+
+start
+move 13,4
+turn west
+activate
+assert-on push0 11,4
+move 12,4
+turn west
+activate
+assert-on push0 10,4
+
+move 11,4
+turn south
+speak -q "Block puzzle solved. Facing the chest."
+end
