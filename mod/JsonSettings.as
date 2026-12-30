@@ -13,7 +13,7 @@ package {
             log = record;
         }
 
-        public function load(defaults:Object, legacy:File = null):Object {
+        public function load(defaults:Object, legacy:File = null, labels:Boolean = false):Object {
             data = defaults;
             try {
                 var source:File = file.exists ? file : legacy;
@@ -24,7 +24,7 @@ package {
                     try { parsed = JSON.parse(stream.readUTFBytes(stream.bytesAvailable)); }
                     finally { stream.close(); }
                     if (!isMap(parsed)) throw new Error("Expected an object");
-                    if (legacy) {
+                    if (!labels) {
                         if ("bindings" in parsed && !isMap(parsed.bindings)) throw new Error("Invalid bindings");
                     } else {
                         for (var key:String in parsed)

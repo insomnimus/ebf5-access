@@ -54,7 +54,9 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances from the cursor in `nearestCursor` mode and from the player otherwise.
 
-Use the scanner item's `labelKey` for world label overrides in `overworld-name-overrides/mod.json`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Built-in values are localization keys and may include `{0}` for the default name. An optional argument after a colon fills `{1}`, as in `map.medals:20`. Build, start and reload copy this file to `.tools/dev/ebf5-access/overworld-name-overrides/mod.json`. Ship it at `ebf5-access/overworld-name-overrides/mod.json` beside the launcher. The dev host ignores older Local Store copies of `mod.json`. The `user.<code>.json` files hold literal names for each language (`en`, `es`, `pt`, `fr`, `de`, `pl`, `ru`, `zh-Hans`, `zh-Hant`, `vi`, `ko`, `ja`). Only the active language’s overrides take precedence over built-ins. The mod caches each file until reload. If `user.en.json` is missing, the mod copies `user.json` to it and keeps the original as a backup. Known exits resolve the destination map before applying any label specific to the exit. Interaction requirements are added after resolving the name.
+Build, start and reload copy `factory/` into `.tools/dev/ebf5-access/`. Watch also tracks factory JSON changes. Ship the same `factory/` directory under `ebf5-access/` beside the launcher. Leave `user/` intact on updates.
+
+Use the scanner item's `labelKey` in `factory/overworld-name-overrides/<code>.json` or `user/overworld-name-overrides/<code>.json`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Both files map keys to strings such as `"Outside {0}"` or `"Game console"`. The optional `{0}` inserts the default name. User entries take precedence within the active language (`en`, `es`, `pt`, `fr`, `de`, `pl`, `ru`, `zh-Hans`, `zh-Hant`, `vi`, `ko`, `ja`). Reload after manual edits. Known exits resolve the destination map before applying any label specific to the exit. Interaction requirements are added after resolving the name.
 
 The `state.cursor` object reports the cursor coordinates, tile ID, occupancy, follow setting, successful sound count and most recent sample number (1–2 for open tiles, 1–3 for occupied tiles).
 
@@ -66,10 +68,7 @@ From the title screen with default bindings, run `python -B dev/dialogue.py` to 
 
 Use `input mod.open` or `key 121 --alt` to toggle the mod menu. The inspector reports `mod.capture` while waiting for a key and `mod.confirm` while waiting for Enter or Escape. For example, `key 75 --ctrl --alt --shift` sends Ctrl+Alt+Shift+K.
 
-The dev host keeps player data under `%APPDATA%\org.ebf5access.dev\Local Store`. Back up this folder with the game closed. Cleaning the build directory leaves it intact.
-
-- `#SharedObjects\Game.swf` contains manual saves, autosave, options and miscellaneous game data.
-- `ebf5-access` contains `config.json` and the `overworld-name-overrides` folder. The dev mod imports missing `config.json` and legacy `user.json` files from `.tools/dev/ebf5-access/` on load. If neither location has a config, it imports the older `ebf5-access.json` from Local Store when available.
+The dev host keeps game saves and options in `%APPDATA%\org.ebf5access.dev\Local Store\#SharedObjects\Game.swf`. Back up `.tools/dev/ebf5-access/user/` before cleaning the build directory. It contains `config.json` and `overworld-name-overrides/`. Missing files are imported from the previous `ebf5-access/` in Local Store, then from the old layout beside the launcher. The oldest `ebf5-access.json` in Local Store remains a config fallback.
 
 When the wrapper probe fails, the development SWF loads `EBF5options.sol` once and applies saved fullscreen mode to the AIR stage. To check persistence, change music to a distinctive value and toggle fullscreen in Options. Restart the host and verify both settings and the actual window mode. A mod reload alone keeps the running game in memory.
 

@@ -167,7 +167,11 @@ Press **Shift+K** to rename the selected scanner item or **Shift+M** to rename t
 
 Press **Ctrl+Shift+K** or **Ctrl+Shift+M** to reset the item or map. Reset removes only your label. Exits to a renamed map use its new name unless the exit has a label of its own.
 
-Under **Overworld → Custom Labels** in the hotkey menu, you can also assign keys to rename and reset the item at the cursor. The cursor and scanner share labels. Renaming or resetting a label affects only the current game language. Names persist across saves in separate files such as `user.en.json` and `user.es.json`. The mod copies existing `user.json` names to English if the English file is missing and keeps the original as a backup. Look for `ebf5-access/overworld-name-overrides/` under `%APPDATA%\org.ebf5access.dev\Local Store` for dev builds and beside the launcher for release builds.
+Under **Overworld → Custom Labels** in the hotkey menu, you can also assign keys to rename and reset the item at the cursor. The cursor and scanner share labels. Renaming or resetting a label affects only the current game language. Names persist across saves.
+
+The `ebf5-access` folder next to the executable contains two folders. Back up `user/` to keep your settings, key bindings (`user/config.json`) and custom names (`user/overworld-name-overrides/en.json`, `es.json`, etc.). Updates can replace `factory/` without touching your files. Both folders use the same label format. For example, `"map:21": "Outside {0}"` inserts the default map name at `{0}`. Resetting a name restores the factory label or, if none exists, the game’s default name.
+
+The mod imports previous settings and names when the corresponding user file is missing. It leaves the originals in place and uses the old `user.json` for English only if there is no English file.
 
 ### Overworld pages
 

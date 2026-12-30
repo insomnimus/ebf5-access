@@ -49,9 +49,9 @@ function Build-Swf($Source, $Name, $Library) {
 
 function Update-Mod {
 	if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
-	$labels = "$dir/ebf5-access/overworld-name-overrides"
-	New-Item -ItemType Directory -Force $labels | Out-Null
-	Copy-Item overworld-name-overrides/mod.json "$labels/mod.json" -Force
+	$root = "$dir/ebf5-access"
+	New-Item -ItemType Directory -Force $root | Out-Null
+	Copy-Item factory $root -Recurse -Force
 	if ($Action -in 'reload', 'watch') {
 		python dev/client.py reload
 		if ($LASTEXITCODE) { throw 'Reload failed' }
@@ -61,7 +61,7 @@ function Update-Mod {
 if ($Action -eq 'watch') {
 	$previous = ''
 	while ($true) {
-		$stamp = (Get-ChildItem mod, extra-sounds, overworld-name-overrides -Recurse -File -Include *.as, *.mp3, *.wav, mod.json | ForEach-Object {
+		$stamp = (Get-ChildItem mod, extra-sounds, factory -Recurse -File -Include *.as, *.mp3, *.wav, *.json | ForEach-Object {
 				"$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
 			}) -join ','
 

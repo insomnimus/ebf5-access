@@ -64,12 +64,8 @@ package {
         }
 
         public function resolve(key:String, fallback:String):String {
-            var custom:String = config.userLabels(locale.languageCode).data[key];
-            var builtIn:String = config.modLabels[key];
-            if (custom || !builtIn) return custom || fallback;
-            var separator:int = builtIn.indexOf(":");
-            if (separator < 0) return locale.format(builtIn, fallback);
-            return locale.format(builtIn.substring(0, separator), fallback, builtIn.substr(separator + 1));
+            var label:String = config.label(locale.languageCode, key);
+            return label ? label.split("{0}").join(fallback) : fallback;
         }
 
         public static function isMusicSwitch(ref:Object):Boolean {

@@ -9,51 +9,51 @@ package {
         private var file:JsonSettings;
         private var data:Object;
         private var bridge:Object;
-        private var labelFolder:File;
+        private var factoryLabels:Object;
         private var labelsByLanguage:Object;
-        private var log:Function;
-        public var modLabels:Object;
 
         public function ModConfig() {}
 
         public function load(record:Function):void {
-            // Keep release settings beside the launcher, outside the app: sandbox.
+            // Resolve native paths outside the app: sandbox.
             var root:File = new File(File.applicationDirectory.nativePath).resolvePath("ebf5-access");
-            var builtIn:JsonSettings = new JsonSettings(root.resolvePath("overworld-name-overrides/mod.json"), record);
-            modLabels = builtIn.load({});
-            if (NativeApplication.nativeApplication.applicationID == "org.ebf5access.dev") {
-                var previous:File = root;
-                root = File.applicationStorageDirectory.resolvePath("ebf5-access");
-                for each (var path:String in ["config.json", "overworld-name-overrides/user.json"]) {
-                    var target:File = root.resolvePath(path);
-                    var source:File = previous.resolvePath(path);
-                    if (!target.exists && source.exists) {
-                        target.parent.createDirectory();
-                        source.copyTo(target);
-                    }
-                }
+            var user:File = root.resolvePath("user");
+            var factory:File = root.resolvePath("factory");
+            var previous:File = NativeApplication.nativeApplication.applicationID == "org.ebf5access.dev"
+                ? File.applicationStorageDirectory.resolvePath("ebf5-access") : root;
+
+            function oldFile(path:String):File {
+                var source:File = previous.resolvePath(path);
+                return source.exists ? source : root.resolvePath(path);
             }
-            file = new JsonSettings(root.resolvePath("config.json"), record);
-            data = file.load({}, File.applicationStorageDirectory.resolvePath("ebf5-access.json"));
-            log = record;
-            labelFolder = root.resolvePath("overworld-name-overrides");
+
+            file = new JsonSettings(user.resolvePath("config.json"), record);
+            var legacy:File = oldFile("config.json");
+            if (!legacy.exists) legacy = File.applicationStorageDirectory.resolvePath("ebf5-access.json");
+            data = file.load({}, legacy);
+
+            // Import every language so a backup of user/ includes all custom names.
+            factoryLabels = {};
             labelsByLanguage = {};
-            // Keep the original as a backup. An empty English file also counts as migrated.
-            var legacy:File = labelFolder.resolvePath("user.json");
-            var english:File = labelFolder.resolvePath("user.en.json");
-            if (legacy.exists && !english.exists) {
-                try { legacy.copyTo(english); }
-                catch (error:Error) { log("Migrating " + legacy.nativePath + ": " + error); }
+            for each (var code:String in Localization.CODES) {
+                var path:String = "overworld-name-overrides/" + code + ".json";
+                var labels:JsonSettings = new JsonSettings(user.resolvePath(path), record);
+                legacy = oldFile("overworld-name-overrides/user." + code + ".json");
+                if (code == "en" && !legacy.exists) legacy = oldFile("overworld-name-overrides/user.json");
+                labels.load({}, legacy, true);
+                labelsByLanguage[code] = labels;
+
+                var stock:File = factory.resolvePath(path);
+                factoryLabels[code] = stock.exists ? new JsonSettings(stock, record).load({}, null, true) : {};
             }
         }
 
         public function userLabels(code:String):JsonSettings {
-            if (!labelsByLanguage[code]) {
-                var labels:JsonSettings = new JsonSettings(labelFolder.resolvePath("user." + code + ".json"), log);
-                labels.load({});
-                labelsByLanguage[code] = labels;
-            }
             return labelsByLanguage[code];
+        }
+
+        public function label(code:String, key:String):String {
+            return userLabels(code).data[key] || factoryLabels[code][key];
         }
 
         public function attachCheats(gameBridge:Object):void {

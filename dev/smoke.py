@@ -79,7 +79,7 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
                 cues[cue] += 1
             self.assertEqual(request("state")["cues"], cues)
         self.assertEqual(request("state")["errors"], state["errors"])
-        self.check_bindings(screenshot.parent / "ebf5-access" / "config.json")
+        self.check_bindings(Path(".tools/dev/ebf5-access/user/config.json"))
 
     def check_bindings(self, config):
         if config.exists() and json.loads(config.read_text(encoding="utf-8")).get("bindings"):
