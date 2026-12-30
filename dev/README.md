@@ -93,6 +93,35 @@ The example selects English and skips the intro. Each menu announces focus autom
 
 The host captures the latest 500 announcement requests across reloads. Pass the previous response's `next` as `--since` to read only new requests. A positive `dropped` counts overwritten entries. Cursors belong to one host session. The `sent` flag confirms a pipe write, not audible playback. Check `log` for Prism errors. Use the same callback passed into `AccessMod.start` for all future speech so tests observe it.
 
+## Running Rep scripts
+
+Load a [Rep](../REP.md) file from the client, then start playback on the matching idle overworld. Loading validates the whole script and keeps it in memory until another load or mod reload. A failed load clears the previous script. Only the client reads the file. The JSON request, including the escaped source, must fit in the host's 4096-byte limit.
+
+```powershell
+python dev/client.py rep.load example.rep --verbosity actions
+python dev/client.py input rep.check
+python dev/client.py rep.status
+```
+
+Choose `quiet`, `actions` (default) or `verbose` at load time. In Python, use `request("rep.load", source=source, filename="example.rep", verbosity="verbose")`. Check `request("rep.status")` for the state, next or pending statement, and errors. The following actions are rebindable under Overworld, Rep macros.
+
+| Default | Input action | Effect |
+| --- | --- | --- |
+| Ctrl+F5 | `rep.run` | Start a full run with fresh preflight checks |
+| Ctrl+F6 | `rep.debug` | Start paused before the first statement |
+| Ctrl+F7 | `rep.advance` | Execute one statement or one reached branch test |
+| Ctrl+F8 | `rep.pause` | Pause at the next statement boundary |
+| Ctrl+F9 | `rep.resume` | Continue automatically |
+| Ctrl+F10 | `rep.cancel` | Cancel, also available through Stop movement (G) |
+| Ctrl+F11 | `rep.check` | Run preflight only |
+| Ctrl+F12 | `rep.error` | Read the next diagnostic, cycling through the list |
+
+During playback the state is `running`, `paused` or `busy`. Wait for a pending action to finish before advancing again. A successful requirements check returns `ready`. Other outcomes are `completed`, `exited`, `failed` and `cancelled`. A menu, dialogue, combat, manual movement, mouse press, map change or reload cancels playback. The current native step may finish.
+
+For in-mod callers, use the existing `MenuDriver.rep` instance. Call `load(source, filename, verbosity)` then `start(stepping, requirementsOnly)`. The menu calls `tick()` each frame. `step()` advances a paused interpreter and returns whether execution has ended. Asynchronous work continues on subsequent frames. Script failures are reported through speech and `inspect().errors`. Use `RepHandles` to supply a different world adapter.
+
+Run `python -B dev/rep_playback.py` on an idle English overworld with default bindings. The walking case runs on map 177 at 13,4 and returns to that position. Other cases stay on the current tile.
+
 ## Control commands
 
 Run `python -B dev/rep.py` against a loaded mod to check the Rep syntax examples, validation and diagnostics. The Python client accepts `request("rep.parse", filename="example.rep", source=source)` within the normal request size limit. This parses text in memory and checks item names against the game's item definitions. It never runs the macro.

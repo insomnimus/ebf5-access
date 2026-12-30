@@ -20,6 +20,7 @@ package {
         private var dialogue:Dialogue;
         public var cursor:MapCursor;
         public var scanner:MapScanner;
+        public var rep:RepInterpreter;
         private var world:Overworld;
         public var combat:Combat;
         private var buffers:ItemBuffers;
@@ -47,6 +48,7 @@ package {
             options = domain.getDefinition("Options");
             sounds = new InterfaceSounds(options);
             locale = new Localization(options, domain.getDefinition("text.SetStrings"));
+            rep = new RepInterpreter(new RepWorld(game, domain, locale, config), locale, speak);
             bindings = new KeyBindings(config);
             overlay = new ModMenu(locale, bindings, speak, config);
             dialogue = new Dialogue(domain, locale, automaticSpeech);
@@ -73,6 +75,8 @@ package {
                 return;
             }
             var state:GameState = new GameState(game);
+            // Cancel before announcing the newly opened dialogue or panel.
+            if (rep.active && !state.allowsMovement) rep.cancel();
             var current:MovieClip = state.current;
             var textbox:MovieClip = state.textbox;
             var hud:MovieClip = state.hud;
@@ -288,6 +292,7 @@ package {
         }
 
         public function tick():void {
+            rep.tick();
             world.tick(options.sound);
             // Speak after automatic focus changes, in the order the game awarded them.
             for (var i:int = 0; i < pendingMedals.length; i++)
@@ -349,7 +354,7 @@ package {
                 return true;
             }
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
-            return editor != null || modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
+            return (action && action.indexOf("rep.") == 0) || editor != null || modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
                    (world.active && world.mode != "overworld");
         }
@@ -393,6 +398,7 @@ package {
                 buffers.clear();
                 var depth:int = overlay.depth;
                 var focus:int = overlay.focus;
+                rep.cancel();
                 overlay.input(action, destination);
                 if (depth != overlay.depth) sounds.play(overlay.depth > depth ? "menuOpen" : "menuClose");
                 else if (focus != overlay.focus) sounds.play("selection");
@@ -412,6 +418,14 @@ package {
                 return keyboard ? null : inspect();
             }
             if (world.active) {
+                if (action.indexOf("rep.") == 0) {
+                    world.release();
+                    rep.input(action);
+                    return keyboard ? null : inspect();
+                }
+                if (action.indexOf("overworld.") == 0 && action != "overworld.mapName" ||
+                    action == "cursor.walk" || action == "scanner.walk" || action.indexOf("labels.") == 0)
+                    rep.cancel();
                 if (action.indexOf("labels.") == 0) {
                     world.release();
                     var target:Object = scanner.labelTarget(action);

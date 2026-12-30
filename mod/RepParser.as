@@ -8,6 +8,7 @@ package {
         private var index:int;
         private var preflight:Boolean;
         private var depth:int;
+        private var mapDeclaration:Object;
 
         // Pass a case-sensitive item catalog predicate when the game is available.
         public function parse(source:String, file:String = "<input>", knownItem:Function = null):Object {
@@ -27,7 +28,7 @@ package {
             if (!at("eof")) report(token, "Expected only comments or whitespace after end.");
             errors.sortOn("start", Array.NUMERIC);
             return {errors:errors, program:errors.length ? null :
-                {filename:file, source:source, header:header, preflight:checks,
+                {filename:file, source:source, header:header, mapDeclaration:mapDeclaration, preflight:checks,
                  start:start, actions:actions, end:end}};
         }
 
@@ -99,8 +100,10 @@ package {
                 else seen[key] = field;
                 try {
                     space();
-                    if (key == "map") header.map = integer("map number", 0);
-                    else header[key] = text(key == "description");
+                    if (key == "map") {
+                        header.map = integer("map number", 0);
+                        mapDeclaration = span("map", field);
+                    } else header[key] = text(key == "description");
                     expect("nl", "a line break after " + key);
                 } catch (e:SyntaxError) { recover(); }
             }

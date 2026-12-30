@@ -5,7 +5,7 @@ package {
         private static const DIRECTIONS:Array = ["east","ne","north","nw","west","sw","south","se"];
         private static const ADJACENT:Array = [3,5,7,8,9,13,15,21,22,23,25,26,30,31,32,33,34,35,54,55,56,59];
         // Side offsets and the direction to face from each adjacent tile.
-        private static const APPROACH:Array = [[1,0,"left"],[-1,0,"right"],[0,1,"up"],[0,-1,"down"]];
+        internal static const APPROACH:Array = [[1,0,"left"],[-1,0,"right"],[0,1,"up"],[0,-1,"down"]];
         private var maps:Object;
         private var options:Object;
         private var locale:Localization;

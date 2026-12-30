@@ -399,7 +399,7 @@ package {
         }
 
         // These objects still register in objectData after their tile is cleared.
-        private static const REMOVABLE:Object = {
+        internal static const REMOVABLE:Object = {
             "key block":9, torch:15, rock:21, tree:22, pedestal:23, crystal:54, snow:55, dirt:56
         };
 

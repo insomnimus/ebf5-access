@@ -5,7 +5,6 @@ package {
     import flash.text.TextField;
     import flash.text.TextFieldType;
     import flash.utils.getQualifiedClassName;
-    import flash.utils.describeType;
 
     public class AccessMod extends Sprite {
         public function AccessMod() {}
@@ -45,6 +44,7 @@ package {
                 game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
             }
             game.stage.addEventListener(Event.DEACTIVATE, clearHeld);
+            game.stage.addEventListener(MouseEvent.MOUSE_DOWN, onMouse, true, 1000);
             game.addEventListener(Event.ENTER_FRAME, onFrame);
             // Transfer ownership only after the candidate has initialized successfully.
             events = new GameEvents();
@@ -62,16 +62,20 @@ package {
                     game.stage.removeEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture);
                     game.stage.removeEventListener(KeyboardEvent.KEY_UP, onRelease, capture);
                 }
+                game.stage.removeEventListener(MouseEvent.MOUSE_DOWN, onMouse, true);
                 game.stage.removeEventListener(Event.DEACTIVATE, clearHeld);
             }
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
             if (footsteps) footsteps.dispose();
             if (menu) {
+                menu.rep.cancel();
                 menu.sounds.dispose();
                 menu.cursor.dispose();
                 menu.scanner.dispose();
             }
         }
+
+        private function onMouse(e:MouseEvent):void { menu.rep.cancel(); }
 
         private function clearHeld(e:Event):void { held = {}; menu.release(); }
 
@@ -178,14 +182,12 @@ package {
 
         public function command(req:Object):Object {
             switch (req.cmd) {
-                case "rep.parse":
+                case "rep.status": return menu.rep.inspect();
+                case "rep.parse": case "rep.load":
                     if (!(req.source is String)) throw new Error("Missing Rep source");
-                    var ids:Object = {};
-                    for each (var field:XML in describeType(domain.getDefinition("Items")).variable) {
-                        if (String(field.@type) == "Item") ids["$" + field.@name] = true;
-                    }
-                    return new RepParser().parse(req.source, req.filename || "<input>",
-                        function(id:String):Boolean { return ids["$" + id] === true; });
+                    if (req.cmd == "rep.parse") return menu.rep.parse(req.source, req.filename || "<input>");
+                    menu.rep.load(req.source, req.filename || "<input>", req.verbosity || "actions");
+                    return menu.rep.inspect();
                 case "gui": return menu.inspect();
                 case "events": return events.read(uint(req.since));
                 case "input":

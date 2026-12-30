@@ -199,6 +199,14 @@ package {
             }
         }
 
+        internal static function tap(map:Object, code:uint):void {
+            try {
+                map.keyDown(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code));
+            } finally {
+                map.keyUp(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code));
+            }
+        }
+
         private function perform(entry:Object, volume:int):void {
             var map:Object = hud.maps;
             if (entry.group == "cursor" || entry.group == "scanner" || entry.id == "overworld.interactTarget") {
@@ -223,11 +231,7 @@ package {
             var walking:Boolean = entry.group == "movement" && !map.busy && !player.busy;
             var x:int = player.X;
             var y:int = player.Y;
-            try {
-                map.keyDown(new KeyboardEvent(KeyboardEvent.KEY_DOWN, true, false, 0, code));
-            } finally {
-                map.keyUp(new KeyboardEvent(KeyboardEvent.KEY_UP, true, false, 0, code));
-            }
+            tap(map, code);
             // The game changes coordinates immediately on success. Use its
             // result so equipment and directional restrictions apply too.
             if (!walking || map.player != player) return;

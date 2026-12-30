@@ -1,6 +1,7 @@
 """Send one command to the local EBF5 development host."""
 import argparse
 import json
+from pathlib import Path
 import socket
 import sys
 from time import monotonic, sleep
@@ -40,8 +41,11 @@ def wait(screen, timeout=10):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("status", "state", "log", "reload", "quit", "gui", "screenshot"):
+    for name in ("rep.status", "status", "state", "log", "reload", "quit", "gui", "screenshot"):
         sub.add_parser(name)
+    rep = sub.add_parser("rep.load", help="Load a local Rep script without running it")
+    rep.add_argument("file", type=Path)
+    rep.add_argument("--verbosity", choices=("quiet", "actions", "verbose"), default="actions")
     sub.add_parser("input").add_argument("action")
     sub.add_parser("speech").add_argument("--since", type=int, default=0)
     sub.add_parser("events").add_argument("--since", type=int, default=0)
@@ -64,7 +68,13 @@ if __name__ == "__main__":
     key.add_argument("--shift", action="store_true")
     try:
         args = parser.parse_args()
-        result = wait(args.screen, args.timeout) if args.cmd == "wait" else request(**vars(args))
+        if args.cmd == "rep.load":
+            result = request(args.cmd, filename=args.file.name, source=args.file.read_text(encoding="utf-8"),
+                             verbosity=args.verbosity)
+        elif args.cmd == "wait":
+            result = wait(args.screen, args.timeout)
+        else:
+            result = request(**vars(args))
         sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps(result, indent=2, ensure_ascii=False))
     except (OSError, ValueError, RuntimeError) as error:

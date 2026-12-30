@@ -1,6 +1,6 @@
 # Rep language specification
 
-Rep (RepLang, from *replay* or *repeat*) describes keyboard-accessible overworld macros for EBF5 Access. This is the v1 design for implementers and macro authors. The interpreter and recorder are planned.
+Rep (RepLang, from *replay* or *repeat*) describes keyboard-accessible overworld macros for EBF5 Access. This is the v1 design for implementers and macro authors. The reloadable mod implements parsing and playback. The recorder is planned. See [running Rep scripts](dev/README.md#running-rep-scripts) for controls.
 
 A Rep file describes one macro on one map. It can inspect the world, walk, interact and speak. It cannot change game data directly. There are no variables, loops, functions, jumps or embedded ActionScript.
 

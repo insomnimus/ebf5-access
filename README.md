@@ -102,7 +102,7 @@ You hear the action when you commit an attack, skill, tactic or summon. Enemy at
 
 ## Overworld
 
-The [Rep language specification](REP.md) describes the planned overworld macro system for recording and replaying puzzle solutions.
+The reloadable mod can [run and step through](dev/README.md#running-rep-scripts) overworld puzzle macros written in [Rep](REP.md). Recording is planned.
 
 Press **Z** to hear the current map’s name.
 
