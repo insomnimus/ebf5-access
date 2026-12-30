@@ -102,6 +102,8 @@ You hear the action when you commit an attack, skill, tactic or summon. Enemy at
 
 ## Overworld
 
+The [Rep language specification](REP.md) describes the planned overworld macro system for recording and replaying puzzle solutions.
+
 Press **Z** to hear the current map’s name.
 
 Press **W** to move north, **S** south, **D** east and **A** west. Press **G** to stop auto-walking after the current step and cancel any pending interaction or exit. Press **Space** to interact with the object in front of you. Press **Ctrl+Enter** to approach an object and interact with it or take an exit. The last cursor or scanner command determines the target. The cursor is the default. Both shortcuts announce “Interacting with” and the object name as soon as the interaction is possible. Footsteps mark each step and a bump indicates a blocked move.
