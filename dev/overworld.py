@@ -61,6 +61,34 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 request("input", action="search.cancel")
             request("input", action="ui.back")
 
+    def test_world_map(self):
+        wait("overworld")
+        player = request("state")["player"]
+        view = request("input", action="overworld.map")
+        try:
+            x, y = view["x"], view["y"]
+            self.assertIn(f"; you're here, {x},{y}", view["items"][0]["label"])
+            self.assertEqual(view["category"], "questMarkers")
+            for key, dx, dy in [(37 if x > 1 else 39, -1 if x > 1 else 1, 0),
+                                (38 if y > 1 else 40, 0, -1 if y > 1 else 1)]:
+                self.assertEqual(request("key", code=key)["leaked"], [])
+                moved = request("gui")
+                self.assertEqual((moved["x"], moved["y"]), (x + dx, y + dy))
+                self.assertNotIn("; you're here", moved["items"][0]["label"])
+                self.assertEqual(request("input", action="worldMap.center"), view)
+            goal = request("input", action="worldMap.goal")
+            self.assertIn(", story objective", goal["items"][0]["label"])
+            scanned = request("input", action="worldMap.nextCategory")
+            self.assertEqual(scanned["category"], "userMarkers")
+            self.assertEqual(scanned["items"], goal["items"])
+            cursor = request("speech")["next"]
+            request("input", action="worldMap.coordinates")
+            line, = request("speech", since=cursor)["lines"]
+            self.assertEqual(line["text"], f"{goal['x']},{goal['y']}")
+        finally:
+            request("input", action="ui.back")
+        self.assertEqual(request("state")["player"], player)
+
     def test_map_name(self):
         self.assertIn("overworld.mapName", wait("overworld")["actions"])
         name = request("state")["scanner"]["mapName"]
@@ -1001,6 +1029,9 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
             if name == "Items":
                 self.assertEqual(view["tab"], 1)
                 expected = "Food, tab 1 of 4" + ("" if view["items"] else ", No items")
+            elif name == "Map":
+                expected = view["items"][0]["label"]
+                self.assertIn("worldMap.goal", view["actions"])
             elif name == "Party":
                 first = view["items"][0]
                 expected = f"Active Party, {first['label']} {first['value']}, 1 of {len(view['items'])}"

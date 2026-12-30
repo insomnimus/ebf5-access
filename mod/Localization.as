@@ -6,6 +6,16 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
+                "worldMap":"World Map", "worldNavigation":"Navigation",
+                "connectedCursor":"Move cursor {0} if connected", "worldMap.goal":"Focus story objective",
+                "worldMap.nextQuest":"Next quest marker", "worldMap.previousQuest":"Previous quest marker",
+                "worldMap.nextMarker":"Next user marker", "worldMap.previousMarker":"Previous user marker",
+                "worldMap.create":"Create marker", "worldMap.remove":"Delete marker",
+                "worldMap.objective":"story objective", "worldMap.marker":"user marker",
+                "worldMap.quests":"quests: {0}", "worldMap.here":"you're here",
+                "worldMap.questMarkers":"Quest markers", "worldMap.userMarkers":"User markers",
+                "worldMap.deleted":"Marker deleted", "worldMap.blocked":"No connection",
+                "worldMap.unexplored":"Unexplored",
                 "combat.enemyId":"Unknown Enemy #{0}", "combat.scanned":"Scanned {0}",
                 "combat.captured":"Captured {0}", "combat.captureFailed":"Failed to capture {0}",
                 "combat.condition":"{0}: {1}",
@@ -211,6 +221,16 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
+                "worldMap":"Mapa del mundo", "worldNavigation":"Navegación",
+                "connectedCursor":"Mover el cursor hacia {0} si hay conexión", "worldMap.goal":"Ir al objetivo principal",
+                "worldMap.nextQuest":"Siguiente marcador de misión", "worldMap.previousQuest":"Marcador de misión anterior",
+                "worldMap.nextMarker":"Siguiente marcador personal", "worldMap.previousMarker":"Marcador personal anterior",
+                "worldMap.create":"Crear marcador", "worldMap.remove":"Eliminar marcador",
+                "worldMap.objective":"objetivo principal", "worldMap.marker":"marcador personal",
+                "worldMap.quests":"misiones: {0}", "worldMap.here":"estás aquí",
+                "worldMap.questMarkers":"Marcadores de misiones", "worldMap.userMarkers":"Marcadores personales",
+                "worldMap.deleted":"Marcador eliminado", "worldMap.blocked":"Sin conexión",
+                "worldMap.unexplored":"Sin explorar",
                 "combat.enemyId":"Enemigo desconocido #{0}", "combat.scanned":"Se ha escaneado a {0}",
                 "combat.captured":"Has capturado a {0}", "combat.captureFailed":"No has podido capturar a {0}",
                 "combat.condition":"{0}: {1}",
@@ -423,6 +443,16 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
+                "worldMap":"Mapa do mundo", "worldNavigation":"Navegação",
+                "connectedCursor":"Mover o cursor para {0} se houver conexão", "worldMap.goal":"Ir ao objetivo principal",
+                "worldMap.nextQuest":"Próximo marcador de missão", "worldMap.previousQuest":"Marcador de missão anterior",
+                "worldMap.nextMarker":"Próximo marcador pessoal", "worldMap.previousMarker":"Marcador pessoal anterior",
+                "worldMap.create":"Criar marcador", "worldMap.remove":"Excluir marcador",
+                "worldMap.objective":"objetivo principal", "worldMap.marker":"marcador pessoal",
+                "worldMap.quests":"missões: {0}", "worldMap.here":"você está aqui",
+                "worldMap.questMarkers":"Marcadores de missões", "worldMap.userMarkers":"Marcadores pessoais",
+                "worldMap.deleted":"Marcador excluído", "worldMap.blocked":"Sem conexão",
+                "worldMap.unexplored":"Inexplorado",
                 "combat.enemyId":"Inimigo desconhecido #{0}", "combat.scanned":"{0} foi analisado",
                 "combat.captured":"Você capturou {0}", "combat.captureFailed":"Não foi possível capturar {0}",
                 "combat.condition":"{0}: {1}",
@@ -635,6 +665,16 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
+                "worldMap":"Carte du monde", "worldNavigation":"Navigation",
+                "connectedCursor":"Déplacer le curseur vers {0} si le passage existe", "worldMap.goal":"Viser l’objectif principal",
+                "worldMap.nextQuest":"Marqueur de quête suivant", "worldMap.previousQuest":"Marqueur de quête précédent",
+                "worldMap.nextMarker":"Marqueur personnel suivant", "worldMap.previousMarker":"Marqueur personnel précédent",
+                "worldMap.create":"Créer un marqueur", "worldMap.remove":"Supprimer le marqueur",
+                "worldMap.objective":"objectif principal", "worldMap.marker":"marqueur personnel",
+                "worldMap.quests":"quêtes : {0}", "worldMap.here":"vous êtes ici",
+                "worldMap.questMarkers":"Marqueurs de quêtes", "worldMap.userMarkers":"Marqueurs personnels",
+                "worldMap.deleted":"Marqueur supprimé", "worldMap.blocked":"Aucun passage",
+                "worldMap.unexplored":"Inexploré",
                 "combat.enemyId":"Ennemi inconnu n°{0}", "combat.scanned":"Analyse de {0} terminée",
                 "combat.captured":"Vous avez capturé {0}", "combat.captureFailed":"Impossible de capturer {0}",
                 "combat.condition":"{0}: {1}",
@@ -847,6 +887,16 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
+                "worldMap":"Weltkarte", "worldNavigation":"Navigation",
+                "connectedCursor":"Cursor bei Verbindung nach {0} bewegen", "worldMap.goal":"Zum Hauptziel springen",
+                "worldMap.nextQuest":"Nächste Questmarkierung", "worldMap.previousQuest":"Vorherige Questmarkierung",
+                "worldMap.nextMarker":"Nächste eigene Markierung", "worldMap.previousMarker":"Vorherige eigene Markierung",
+                "worldMap.create":"Markierung setzen", "worldMap.remove":"Markierung löschen",
+                "worldMap.objective":"Hauptziel", "worldMap.marker":"eigene Markierung",
+                "worldMap.quests":"Quests: {0}", "worldMap.here":"du bist hier",
+                "worldMap.questMarkers":"Questmarkierungen", "worldMap.userMarkers":"Eigene Markierungen",
+                "worldMap.deleted":"Markierung gelöscht", "worldMap.blocked":"Keine Verbindung",
+                "worldMap.unexplored":"Unerforscht",
                 "combat.enemyId":"Unbekannter Gegner Nr. {0}", "combat.scanned":"{0} gescannt",
                 "combat.captured":"{0} gefangen", "combat.captureFailed":"{0} konnte nicht gefangen werden",
                 "combat.condition":"{0}: {1}",
@@ -1058,6 +1108,16 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
+                "worldMap":"Mapa świata", "worldNavigation":"Nawigacja",
+                "connectedCursor":"Przesuń kursor na {0}, jeśli jest przejście", "worldMap.goal":"Przejdź do głównego celu",
+                "worldMap.nextQuest":"Następny znacznik zadania", "worldMap.previousQuest":"Poprzedni znacznik zadania",
+                "worldMap.nextMarker":"Następny własny znacznik", "worldMap.previousMarker":"Poprzedni własny znacznik",
+                "worldMap.create":"Dodaj znacznik", "worldMap.remove":"Usuń znacznik",
+                "worldMap.objective":"cel fabularny", "worldMap.marker":"własny znacznik",
+                "worldMap.quests":"zadania: {0}", "worldMap.here":"jesteś tutaj",
+                "worldMap.questMarkers":"Znaczniki zadań", "worldMap.userMarkers":"Własne znaczniki",
+                "worldMap.deleted":"Usunięto znacznik", "worldMap.blocked":"Brak przejścia",
+                "worldMap.unexplored":"Nieodkryte",
                 "combat.enemyId":"Nieznany wróg nr {0}", "combat.scanned":"Zeskanowano {0}",
                 "combat.captured":"Schwytano {0}", "combat.captureFailed":"Nie udało się schwytać {0}",
                 "combat.condition":"{0}: {1}",
@@ -1269,6 +1329,16 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
+                "worldMap":"Карта мира", "worldNavigation":"Навигация",
+                "connectedCursor":"Переместить курсор на {0}, если есть проход", "worldMap.goal":"Перейти к сюжетной цели",
+                "worldMap.nextQuest":"Следующая метка задания", "worldMap.previousQuest":"Предыдущая метка задания",
+                "worldMap.nextMarker":"Следующая своя метка", "worldMap.previousMarker":"Предыдущая своя метка",
+                "worldMap.create":"Добавить метку", "worldMap.remove":"Удалить метку",
+                "worldMap.objective":"сюжетная цель", "worldMap.marker":"своя метка",
+                "worldMap.quests":"задания: {0}", "worldMap.here":"вы здесь",
+                "worldMap.questMarkers":"Метки заданий", "worldMap.userMarkers":"Свои метки",
+                "worldMap.deleted":"Метка удалена", "worldMap.blocked":"Нет прохода",
+                "worldMap.unexplored":"Не исследовано",
                 "combat.enemyId":"Неизвестный враг №{0}", "combat.scanned":"Сканирование завершено: {0}",
                 "combat.captured":"Поймано: {0}", "combat.captureFailed":"Не удалось поймать {0}",
                 "combat.condition":"{0}: {1}",
@@ -1479,6 +1549,16 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
+                "worldMap":"世界地图", "worldNavigation":"导航",
+                "connectedCursor":"有通路时向{0}移动光标", "worldMap.goal":"定位主线目标",
+                "worldMap.nextQuest":"下一个任务标记", "worldMap.previousQuest":"上一个任务标记",
+                "worldMap.nextMarker":"下一个个人标记", "worldMap.previousMarker":"上一个个人标记",
+                "worldMap.create":"添加标记", "worldMap.remove":"删除标记",
+                "worldMap.objective":"主线目标", "worldMap.marker":"个人标记",
+                "worldMap.quests":"任务：{0}", "worldMap.here":"你在这里",
+                "worldMap.questMarkers":"任务标记", "worldMap.userMarkers":"个人标记",
+                "worldMap.deleted":"已删除标记", "worldMap.blocked":"没有通路",
+                "worldMap.unexplored":"未探索",
                 "combat.enemyId":"未知敌人#{0}", "combat.scanned":"已扫描{0}",
                 "combat.captured":"已捕获{0}", "combat.captureFailed":"未能捕获{0}",
                 "combat.condition":"{0}：{1}",
@@ -1671,6 +1751,16 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
+                "worldMap":"世界地圖", "worldNavigation":"導覽",
+                "connectedCursor":"有通路時向{0}移動游標", "worldMap.goal":"定位主線目標",
+                "worldMap.nextQuest":"下一個任務標記", "worldMap.previousQuest":"上一個任務標記",
+                "worldMap.nextMarker":"下一個個人標記", "worldMap.previousMarker":"上一個個人標記",
+                "worldMap.create":"新增標記", "worldMap.remove":"刪除標記",
+                "worldMap.objective":"主線目標", "worldMap.marker":"個人標記",
+                "worldMap.quests":"任務：{0}", "worldMap.here":"你在這裡",
+                "worldMap.questMarkers":"任務標記", "worldMap.userMarkers":"個人標記",
+                "worldMap.deleted":"已刪除標記", "worldMap.blocked":"沒有通路",
+                "worldMap.unexplored":"未探索",
                 "combat.enemyId":"未知敵人#{0}", "combat.scanned":"已掃描{0}",
                 "combat.captured":"已捕獲{0}", "combat.captureFailed":"未能捕獲{0}",
                 "combat.condition":"{0}：{1}",
@@ -1863,6 +1953,16 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
+                "worldMap":"Bản đồ thế giới", "worldNavigation":"Điều hướng",
+                "connectedCursor":"Di chuyển con trỏ về hướng {0} nếu có đường", "worldMap.goal":"Đến mục tiêu chính",
+                "worldMap.nextQuest":"Dấu nhiệm vụ tiếp theo", "worldMap.previousQuest":"Dấu nhiệm vụ trước",
+                "worldMap.nextMarker":"Dấu cá nhân tiếp theo", "worldMap.previousMarker":"Dấu cá nhân trước",
+                "worldMap.create":"Tạo dấu", "worldMap.remove":"Xóa dấu",
+                "worldMap.objective":"mục tiêu chính", "worldMap.marker":"dấu cá nhân",
+                "worldMap.quests":"nhiệm vụ: {0}", "worldMap.here":"bạn ở đây",
+                "worldMap.questMarkers":"Dấu nhiệm vụ", "worldMap.userMarkers":"Dấu cá nhân",
+                "worldMap.deleted":"Đã xóa dấu", "worldMap.blocked":"Không có đường",
+                "worldMap.unexplored":"Chưa khám phá",
                 "combat.enemyId":"Kẻ địch chưa biết #{0}", "combat.scanned":"Đã quét {0}",
                 "combat.captured":"Đã bắt được {0}", "combat.captureFailed":"Không bắt được {0}",
                 "combat.condition":"{0}: {1}",
@@ -2070,6 +2170,16 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
+                "worldMap":"세계 지도", "worldNavigation":"탐색",
+                "connectedCursor":"길이 있으면 커서를 {0}쪽으로 이동", "worldMap.goal":"스토리 목표로 이동",
+                "worldMap.nextQuest":"다음 퀘스트 표시", "worldMap.previousQuest":"이전 퀘스트 표시",
+                "worldMap.nextMarker":"다음 사용자 표시", "worldMap.previousMarker":"이전 사용자 표시",
+                "worldMap.create":"표시 추가", "worldMap.remove":"표시 삭제",
+                "worldMap.objective":"스토리 목표", "worldMap.marker":"사용자 표시",
+                "worldMap.quests":"퀘스트: {0}", "worldMap.here":"현재 위치",
+                "worldMap.questMarkers":"퀘스트 표시", "worldMap.userMarkers":"사용자 표시",
+                "worldMap.deleted":"표시 삭제됨", "worldMap.blocked":"연결된 길 없음",
+                "worldMap.unexplored":"미탐험",
                 "combat.enemyId":"알 수 없는 적 #{0}", "combat.scanned":"{0} 스캔 완료",
                 "combat.captured":"{0} 포획 성공", "combat.captureFailed":"{0} 포획 실패",
                 "combat.condition":"{0}: {1}",
@@ -2265,6 +2375,16 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
+                "worldMap":"世界地図", "worldNavigation":"ナビゲーション",
+                "connectedCursor":"道があればカーソルを{0}へ移動", "worldMap.goal":"メイン目標へ移動",
+                "worldMap.nextQuest":"次のクエストマーカー", "worldMap.previousQuest":"前のクエストマーカー",
+                "worldMap.nextMarker":"次のユーザーマーカー", "worldMap.previousMarker":"前のユーザーマーカー",
+                "worldMap.create":"マーカーを追加", "worldMap.remove":"マーカーを削除",
+                "worldMap.objective":"メイン目標", "worldMap.marker":"ユーザーマーカー",
+                "worldMap.quests":"クエスト：{0}", "worldMap.here":"現在地",
+                "worldMap.questMarkers":"クエストマーカー", "worldMap.userMarkers":"ユーザーマーカー",
+                "worldMap.deleted":"マーカーを削除しました", "worldMap.blocked":"道がありません",
+                "worldMap.unexplored":"未探索",
                 "combat.enemyId":"未知の敵 #{0}", "combat.scanned":"{0}をスキャンしました",
                 "combat.captured":"{0}を捕獲しました", "combat.captureFailed":"{0}の捕獲に失敗しました",
                 "combat.condition":"{0}：{1}",
@@ -2531,6 +2651,9 @@ package {
         }
 
         public function text(key:String):String {
+            if (key == "worldMap.back") return text("ui.back");
+            if (/^worldMap\.(center|coordinates|toScanner)$/.test(key)) return text("cursor." + key.substr(9));
+            if (/^worldMap\.(next|previous)(Category)?$/.test(key)) return text("scanner." + key.substr(9));
             if (key == "combat.quick.attack") return strings.getSkillsFile().swordslash.name;
             if (key.indexOf("combat.quick.") == 0) return combatCommand(key.substr("combat.quick.".length));
             if (key == "cheats") return strings.getMenusFile().collect7.replace(/\s*[:：]\s*$/, "");

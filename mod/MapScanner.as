@@ -142,6 +142,10 @@ package {
             for (i = 0; i < items.length; i++) if (items[i].id == selected) index = i;
         }
 
+        public function worldMapName(x:int, y:int):String {
+            return labels.resolve(WorldLabels.mapKey(maps.mapMatrix[y][x]), nameAt(x, y));
+        }
+
         private function nameAt(x:int, y:int):String {
             // Map 50 shares its generic dungeon entrance label with maps 36 and 117.
             if (x == 8 && y == 5) return locale.mapName(mapData.MINESHAFT_MAZE);

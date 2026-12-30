@@ -194,6 +194,26 @@ To load a manual save or the autosave, choose **Continue** on the title screen a
 
 Change these shortcuts under **Alt+F10 → Key Bindings → Overworld**. Movement, Cursor, Scanner and Pages each have their own folder. To change Escape, use **Menus and menu-like screens → Cancel / Go back**.
 
+### World Map
+
+**Ctrl+M** opens the 11 by 10 grid at your location. Coordinates start at 1,1 in the northwest corner. Each cell represents one overworld screen. The cursor reads the area, story objective, personal marker, active quest givers, whether you're here, and coordinates. Unvisited areas are announced as unexplored.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Explore one cell north, west, east or south |
+| Shift + arrow keys | Follow a shared passage. Gates, equipment and other obstacles may still affect travel. |
+| C / G | Focus your location / the main story objective |
+| Y | Read cursor coordinates |
+| Q / Shift+Q | Select the next / previous quest star ready to turn in |
+| M / Shift+M | Select the next / previous user marker |
+| Ctrl+Page Up / Down | Switch scanner category |
+| Page Up / Down | Select the previous / next item in that category |
+| Home | Move the cursor to the selected scanner item |
+| Enter / Delete | Place a marker in an unmarked cell / remove a marker at the cursor |
+| Escape | Close the map |
+
+Scanning leaves the cursor in place. For example, press **Q**, then **Home** to inspect a quest giver's cell. Change these keys under **Alt+F10 → Key Bindings → World Map**. The arrow commands are in **Navigation**.
+
 ### Party
 
 **Ctrl+P** opens one list in formation order. The first three positions are active and the last two are backups. You hear the group on entry and whenever you cross the boundary. The first character leads on the map.

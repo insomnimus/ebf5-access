@@ -351,7 +351,7 @@ package {
             if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
             return editor != null || modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
                    action == "overworld.mapName" || action == "overworld.interact" ||
-                   (world.active && world.mode == "menus");
+                   (world.active && world.mode != "overworld");
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {

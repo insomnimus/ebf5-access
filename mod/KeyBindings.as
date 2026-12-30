@@ -2,7 +2,7 @@ package {
     import flash.events.KeyboardEvent;
 
     public class KeyBindings {
-        public static const MODES:Array = ["global", "menus", "dialogues", "combat", "overworld", "inventory"];
+        public static const MODES:Array = ["global", "menus", "dialogues", "combat", "overworld", "inventory", "worldMap"];
         public static const OPEN:String = "mod.open";
         public static const OPEN_KEY:String = "Alt+121"; // Alt+F10
 
@@ -146,6 +146,37 @@ package {
              menu:"players", open:"openPlayersMenu", label:"party"},
             {id:"overworld.quit", mode:"overworld", group:"pages", key:"Ctrl+81",
              menu:"quit", open:"openQuitMenu", label:"hud11"},
+            {id:"worldMap.north", mode:"worldMap", group:"worldNavigation", key:"38",
+             direction:"north", move:"step", dx:0, dy:-1},
+            {id:"worldMap.northConnected", mode:"worldMap", group:"worldNavigation", key:"Shift+38",
+             direction:"north", move:"connected", dx:0, dy:-1},
+            {id:"worldMap.west", mode:"worldMap", group:"worldNavigation", key:"37",
+             direction:"west", move:"step", dx:-1, dy:0},
+            {id:"worldMap.westConnected", mode:"worldMap", group:"worldNavigation", key:"Shift+37",
+             direction:"west", move:"connected", dx:-1, dy:0},
+            {id:"worldMap.east", mode:"worldMap", group:"worldNavigation", key:"39",
+             direction:"east", move:"step", dx:1, dy:0},
+            {id:"worldMap.eastConnected", mode:"worldMap", group:"worldNavigation", key:"Shift+39",
+             direction:"east", move:"connected", dx:1, dy:0},
+            {id:"worldMap.south", mode:"worldMap", group:"worldNavigation", key:"40",
+             direction:"south", move:"step", dx:0, dy:1},
+            {id:"worldMap.southConnected", mode:"worldMap", group:"worldNavigation", key:"Shift+40",
+             direction:"south", move:"connected", dx:0, dy:1},
+            {id:"worldMap.center", mode:"worldMap", key:"67"},
+            {id:"worldMap.goal", mode:"worldMap", key:"71"},
+            {id:"worldMap.coordinates", mode:"worldMap", key:"89"},
+            {id:"worldMap.toScanner", mode:"worldMap", key:"36"},
+            {id:"worldMap.nextQuest", mode:"worldMap", key:"81"},
+            {id:"worldMap.previousQuest", mode:"worldMap", key:"Shift+81"},
+            {id:"worldMap.nextMarker", mode:"worldMap", key:"77"},
+            {id:"worldMap.previousMarker", mode:"worldMap", key:"Shift+77"},
+            {id:"worldMap.nextCategory", mode:"worldMap", key:"Ctrl+34"},
+            {id:"worldMap.previousCategory", mode:"worldMap", key:"Ctrl+33"},
+            {id:"worldMap.next", mode:"worldMap", key:"34"},
+            {id:"worldMap.previous", mode:"worldMap", key:"33"},
+            {id:"worldMap.create", mode:"worldMap", key:"13"},
+            {id:"worldMap.remove", mode:"worldMap", key:"46"},
+            {id:"worldMap.back", mode:"worldMap", key:"27"},
             {id:"overworld.mapName", mode:"overworld", key:"90"},
             {id:"overworld.stop", mode:"overworld", key:"71"},
             {id:"overworld.interactTarget", mode:"overworld", key:"Ctrl+13"},

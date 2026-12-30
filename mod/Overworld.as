@@ -30,6 +30,7 @@ package {
         private var equips:EquipsPage;
         private var saves:SavePage;
         private var forge:ForgePage;
+        private var worldMap:WorldMapPage;
         private var detail:Object;
         private var repeating:Object;
         private var heldKey:uint;
@@ -54,6 +55,7 @@ package {
             saves = new SavePage(language, announce, cues);
             forge = new ForgePage(domain, language, announce, cues, buffers);
             scanner = reader;
+            worldMap = new WorldMapPage(domain, language, announce, reader);
             cursor = pointer;
             footsteps = sounds;
             locale = language;
@@ -67,7 +69,10 @@ package {
         }
 
         public function get active():Boolean { return hud != null; }
-        public function get mode():String { return state.mapRoot ? "menus" : "overworld"; }
+        public function get mode():String {
+            if (detail == worldMap) return "worldMap";
+            return state.mapRoot ? "menus" : "overworld";
+        }
 
         public function get treasureOpen():Boolean { return detail == treasure; }
 
@@ -92,10 +97,12 @@ package {
             }
             gallery = painting;
             detail = state.shop ? shop : state.mapRoot == "treasure" ? treasure : !page ? null : page.menu == "items" ? inventory :
+                     page.menu == "minimap" ? worldMap :
                      page.menu == "goals" ? info : page.menu == "stats" ? stats : page.menu == "equips" ? equips :
                      page.menu == "players" ? party : state.mapPath == "summons" ? summons :
                      page.menu == "skills" ? skills : page.menu == "forge" ? forge : page.menu == "save" ? saves : null;
             if (detail != party) party.leave(state);
+            worldMap.update(detail == worldMap ? hud : null, restore);
             info.update(detail == info ? state : null, restore);
             skills.update(detail == skills ? state : null, restore);
             summons.update(detail == summons ? state : null, restore);
