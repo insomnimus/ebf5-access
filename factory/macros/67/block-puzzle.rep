@@ -1,0 +1,153 @@
+name "Solve the Greenwood Village block puzzle"
+description "Solves the Greenwood Village block puzzle."
+map 67
+
+assert-on push0 13,10 "Leave and re-enter the map to reset the blocks."
+assert-on push1 15,10 "Leave and re-enter the map to reset the blocks."
+assert-on push2 14,9 "Leave and re-enter the map to reset the blocks."
+
+start
+# Move push2 to 17,4.
+move 14,10
+turn north
+activate
+assert-on push2 14,8
+move 14,9
+turn north
+activate
+assert-on push2 14,7
+move 14,8
+turn north
+activate
+assert-on push2 14,6
+move 15,6
+turn west
+activate
+assert-on push2 13,6
+move 14,6
+turn west
+activate
+assert-on push2 12,6
+move 12,7
+turn north
+activate
+assert-on push2 12,5
+move 11,5
+turn east
+activate
+assert-on push2 13,5
+move 13,6
+turn north
+activate
+assert-on push2 13,4
+move 13,5
+turn north
+activate
+assert-on push2 13,3
+move 13,4
+turn north
+activate
+assert-on push2 13,2
+move 12,2
+turn east
+activate
+assert-on push2 14,2
+move 13,2
+turn east
+activate
+assert-on push2 15,2
+move 15,1
+turn south
+activate
+assert-on push2 15,3
+move 15,2
+turn south
+activate
+assert-on push2 15,4
+move 14,4
+turn east
+activate
+assert-on push2 16,4
+move 15,4
+turn east
+activate
+assert-on push2 17,4
+
+# Move push1 to 15,6.
+move 14,10
+turn east
+activate
+assert-on push1 16,10
+move 16,11
+turn north
+activate
+assert-on push1 16,9
+move 16,10
+turn north
+activate
+assert-on push1 16,8
+move 17,8
+turn west
+activate
+assert-on push1 15,8
+move 16,8
+turn west
+activate
+assert-on push1 14,8
+move 14,9
+turn north
+activate
+assert-on push1 14,7
+move 14,8
+turn north
+activate
+assert-on push1 14,6
+move 13,6
+turn east
+activate
+assert-on push1 15,6
+
+# Move push0 to 13,4.
+move 14,10
+turn west
+activate
+assert-on push0 12,10
+move 12,11
+turn north
+activate
+assert-on push0 12,9
+move 13,9
+turn west
+activate
+assert-on push0 11,9
+move 11,10
+turn north
+activate
+assert-on push0 11,8
+move 11,9
+turn north
+activate
+assert-on push0 11,7
+move 11,8
+turn north
+activate
+assert-on push0 11,6
+move 10,6
+turn east
+activate
+assert-on push0 12,6
+move 12,7
+turn north
+activate
+assert-on push0 12,5
+move 11,5
+turn east
+activate
+assert-on push0 13,5
+move 13,6
+turn north
+activate
+assert-on push0 13,4
+
+speak -q "Block puzzle solved."
+end

@@ -188,6 +188,7 @@ package {
 
         public function command(req:Object):Object {
             switch (req.cmd) {
+                case "puzzle": return menu.puzzle();
                 case "rep.status": return menu.rep.inspect();
                 case "rep.parse": case "rep.load":
                     if (!(req.source is String)) throw new Error("Missing Rep source");

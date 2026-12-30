@@ -33,6 +33,11 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         public var rep:RepInterpreter;
+        private var settings:ModConfig;
+
+        public function puzzle():Object {
+            return new RepWorld(game, domain, locale, settings).snapshot();
+        }
         public var macros:MacroPanel;
         private var world:Overworld;
         public var combat:Combat;
@@ -56,6 +61,7 @@ package {
 
         public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, config:ModConfig, footsteps:Footsteps) {
             game = root;
+            settings = config;
             domain = gameDomain;
             announceSpeech = announce;
             options = domain.getDefinition("Options");

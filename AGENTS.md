@@ -112,6 +112,24 @@ Python automation can import `request` and `wait` from `dev/client.py`.
 - Check runtime diagnostics after changes.
 - Do not modify the user's actual saves during automated testing.
 
+# Overworld Puzzle Macros
+- Start with `python -B dev/puzzle.py` on an idle map. Use `--diff` after
+  interactions. See PUZZLES.md for solving, simulation and engine notes.
+- Read REP.md for syntax and dev/README.md under Running Rep scripts for
+  playback. Bundle UTF-8 scripts in `factory/macros/<map_id>/`. Use
+  `factory/macros/67/block-puzzle.rep` as a fresh-start example.
+- Use native instance names and anchor coordinates. Check every occupied
+  cell for shaped blocks. Use move for destinations, step for exact routes
+  and move, turn, bare activate for directional pushes.
+- Require the fresh puzzle layout before `start`. Use a short `assert-on`
+  per block. If a block has moved, ask the player to leave and re-enter
+  the map. Skip intermediate position checks for resuming unless requested.
+  Verify each consequential interaction before continuing.
+- Leave rewards, chests and combat to the player unless requested.
+- Dry-run drafts with `--simulate FILE`. Verify with rep.load, rep.check,
+  rep.run, rep.status, speech and the actual puzzle state on a test save.
+  Prefer existing Rep features over interpreter changes.
+
 # Hot Reloading
 - Changes under `mod/` support hot-reloading.
 - Changes to `dev/host/` require restarting the development host.

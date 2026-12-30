@@ -106,20 +106,8 @@ package {
                 var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
                 if (!ref || (name && ref.name !== name) || ref.X == null || ref.Y == null ||
                     maps.outOfGrid(ref.X, ref.Y)) continue;
-                var pos:int = index(point(ref));
-                var id:int = map.grid[pos];
-                var required:int = MapScanner.REMOVABLE[entry.type];
-                if (!required) required = GRID[entry.type];
-                if (entry.type == maps.CHEST && (ref.state != 0 || !ref.visible)) continue;
-                if (required && required != id) continue;
-                var parts:Array = [point(ref)];
-                if (entry.type == maps.PUSH_BLOCK && ref.shape) {
-                    parts = [];
-                    for (var y:int = 0; y < ref.shape.length; ++y)
-                        for (var x:int = 0; x < ref.shape[y].length; ++x)
-                            if (ref.shape[y][x] && map.grid[pos + 20*y + x] == 8)
-                                parts.push({x:ref.X + x, y:ref.Y + y});
-                }
+                var parts:Array = footprint(entry, ref);
+                if (!parts) continue;
                 if (!name) {
                     var match:Boolean = false;
                     for each (var part:Object in parts) if (index(part) == tile) match = true;
@@ -129,6 +117,79 @@ package {
                 found = {ref:ref, type:entry.type, parts:parts};
             }
             return found;
+        }
+
+        private function footprint(entry:Object, ref:Object):Array {
+            var pos:int = index(point(ref));
+            var id:int = map.grid[pos];
+            var required:int = MapScanner.REMOVABLE[entry.type];
+            if (!required) required = GRID[entry.type];
+            if (entry.type == maps.CHEST && (ref.state != 0 || !ref.visible)) return null;
+            if (required && required != id) return null;
+            var parts:Array = [point(ref)];
+            if (entry.type == maps.PUSH_BLOCK && ref.shape) {
+                parts = [];
+                for (var y:int = 0; y < ref.shape.length; ++y)
+                    for (var x:int = 0; x < ref.shape[y].length; ++x)
+                        if (ref.shape[y][x] && map.grid[pos + 20*y + x] == 8)
+                            parts.push({x:ref.X + x, y:ref.Y + y});
+            }
+            return parts;
+        }
+
+        // A separate, short-lived binding keeps inspection independent of playback.
+        public function snapshot():Object {
+            bind(data.mapNo);
+            var result:Object = {map:number, player:here, facing:player.facing, grid:map.grid.slice(0,240),
+                entities:[], goals:[], exits:[], reachable:[], links:[], inventory:{}};
+            var routes:RepRoutes = new RepRoutes(map, items, config);
+            var saved:Array = maps.blockData[number];
+            var seen:Array = [];
+            for each (var goal:Array in map.blockPuzzle) result.goals.push(goal[0] + 20*goal[1]);
+            for (var key:String in ids) result.inventory[key.substr(1)] = quantity(key.substr(1));
+            for each (var entry:Object in objects) {
+                if (entry.type == maps.SCENE) continue;
+                var ref:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
+                if (!ref || seen.indexOf(ref) >= 0 || ref.X == null || ref.Y == null ||
+                    maps.outOfGrid(ref.X, ref.Y)) continue;
+                var parts:Array = footprint(entry,ref);
+                if (!parts) continue;
+                seen.push(ref);
+                var item:Object = {name:ref.name, type:entry.type, tile:index(point(ref)), cells:[]};
+                for each (var part:Object in parts) item.cells.push(index(part));
+                if (entry.type == maps.PUSH_BLOCK || entry.type == maps.ICE_BLOCK) {
+                    var slot:Array = saved ? saved[ref.name.substring(4)] : null;
+                    item.fixed = Boolean(slot && slot[0] && (entry.type == maps.ICE_BLOCK || !ref.shape));
+                }
+                if (entry.type == maps.SWITCH && !WorldLabels.isMusicSwitch(ref)) item.flipped = ref.state == 1;
+                result.entities.push(item);
+            }
+            // Preserve directed traversal rules and boot requirements even after a push.
+            // Export the underlying push floor. Python overlays current footprints.
+            var floor:Array = result.grid.concat();
+            var i:int;
+            for (i = 0; i < 240; ++i) if (floor[i] == 8) floor[i] = 4;
+            for (i = 0; i < 240; ++i) {
+                var x:int = i%20, y:int = int(i/20);
+                var edge:String = x == 0 ? "left" : x == 19 ? "right" : y == 0 ? "up" : y == 11 ? "down" : "";
+                if (edge && map.isEdge(x,y,edge)) result.exits.push(i);
+                if (routes.path({x:x,y:y}) != null) result.reachable.push(i);
+                var links:Array = [];
+                if (floor[i] != 1) {
+                    for (var dir:String in DELTA) {
+                        var next:int = i + DELTA[dir];
+                        if (next >= 0 && next < 240 && Math.abs(next%20-x) <= 1 &&
+                            map.tryNode(floor[next],floor[i],dir)) links.push(next);
+                    }
+                }
+                result.links.push(links);
+                if (floor[i] == 44) {
+                    var tile:Object = {kind:"tile", coords:{x:x,y:y}};
+                    result.entities.push({type:"glow", tile:i, cells:[i],
+                        lit:property(tile,["lit"]), solved:property(tile,["solved"])});
+                }
+            }
+            return result;
         }
 
         public function position(t:Object):Object {
