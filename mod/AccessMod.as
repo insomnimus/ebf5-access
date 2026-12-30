@@ -5,6 +5,7 @@ package {
     import flash.text.TextField;
     import flash.text.TextFieldType;
     import flash.utils.getQualifiedClassName;
+    import flash.utils.describeType;
 
     public class AccessMod extends Sprite {
         public function AccessMod() {}
@@ -177,6 +178,14 @@ package {
 
         public function command(req:Object):Object {
             switch (req.cmd) {
+                case "rep.parse":
+                    if (!(req.source is String)) throw new Error("Missing Rep source");
+                    var ids:Object = {};
+                    for each (var field:XML in describeType(domain.getDefinition("Items")).variable) {
+                        if (String(field.@type) == "Item") ids["$" + field.@name] = true;
+                    }
+                    return new RepParser().parse(req.source, req.filename || "<input>",
+                        function(id:String):Boolean { return ids["$" + id] === true; });
                 case "gui": return menu.inspect();
                 case "events": return events.read(uint(req.since));
                 case "input":

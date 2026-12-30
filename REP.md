@@ -29,7 +29,7 @@ move 12,7
 turn east
 activate
 
-if !push0.coords == 14,7 {
+if push0.coords != 14,7 {
     fatal "The block did not reach 14,7."
 }
 speak -q "The block is in place."
@@ -60,6 +60,7 @@ Square brackets here indicate optional arguments. Each command occupies one logi
 | `activate` | Use the normal interaction directly ahead once, without walking or turning. |
 | `activate x,y` | Approach and interact with the target at this exact cell, including a particular occupied part of a large block. |
 | `activate object` | Resolve a named object, approach any valid interaction point and interact once. Track identity, not the contents of its old cell. |
+| `activate player` | Succeed immediately without walking, turning or interacting. This is a no-op that still counts as one command when stepping. |
 | `speak "text"` | Send one interrupting speech request through the mod speech callback. |
 | `speak -q "text"` or `speak --queue "text"` | Send one queued request. Only one flag is permitted, before the string. Speech does not delay execution. |
 | `wait milliseconds` | Accept 0 through 60,000 milliseconds inclusive. Reject values outside the range during validation. Zero completes immediately. Otherwise yield until at least the requested time has elapsed on a monotonic clock. Cancellation takes priority. |
@@ -75,7 +76,7 @@ Directions are `north`, `east`, `south` and `west`. All counts and durations are
 
 Use the same game behavior as the mod's interact and approach-and-interact actions. For targeted activation choose the shortest legal walking path to an interaction point. Prefer the current position when valid. For equal paths use the cursor's tie-breaking rule. Visit occupied cells in row order from top left and try standing east, west, south, then north of each cell. Replace an equally good candidate unless the new approach faces south. Recheck the target before committing. Never interact with a replacement object.
 
-Missing, ambiguous, unreachable or non-interactive targets fail. The player cannot activate themselves. For a walk-on target such as a glow tile, targeted activation means entering the tile through ordinary movement. Already standing on it cannot cause another entry and fails. Bare activation never simulates stepping onto a tile.
+The reserved target `player` bypasses target resolution and succeeds as a no-op. For other targets, missing, ambiguous, unreachable or non-interactive targets fail. For a walk-on target such as a glow tile, targeted activation means entering the tile through ordinary movement. Already standing on it cannot cause another entry and fails. Bare activation never simulates stepping onto a tile.
 
 An activation completes when the game has handled the interaction and settled. A handled interaction can leave the puzzle unchanged, for example when a key is missing or a push is obstructed. Check the result explicitly if it matters. Never retry a push or switch automatically.
 
@@ -188,14 +189,14 @@ assert (walkable 12,7)
 
 Conditions choose the first true branch. Evaluate only its body. If none match, run the optional final `else`. Nesting is permitted. Every condition must yield a Boolean. There is no implicit truthiness.
 
-From strongest binding to weakest, use property selection, equality `==` and inequality `!=`, prefix `!`, logical AND `&&`, logical OR `||`. Thus `!push0.coords == 14,7` means `!(push0.coords == 14,7)`, equivalent to `push0.coords != 14,7`. Negation requires a Boolean. Parenthesize a negated comparison operand, as in `(!switch0.flipped) == true`. Comparisons cannot chain. AND and OR evaluate left to right and skip an unnecessary right operand.
+From strongest binding to weakest, use property selection, prefix `!`, equality `==` and inequality `!=`, logical AND `&&`, logical OR `||`. Negation requires a Boolean. For example, `!switch0.flipped == true` means `(!switch0.flipped) == true`. Either comparison operand may be negated. To negate an entire comparison, enclose it in parentheses, as in `!(push0.coords == 14,7)`. Comparisons cannot chain. AND and OR evaluate left to right and skip an unnecessary right operand.
 
 Compare only like types. Coordinates are equal when both components match. Integers and Booleans compare by value. String equality is exact and case-sensitive, without normalization. Objects themselves cannot be compared. A type mismatch is an error, never a conversion.
 
 ## Lexical rules and grammar
 
 - Keywords, command names, predicates, directions, Boolean literals and flags are ASCII case-insensitive. Preserve case for game IDs, property names and string contents. The built-ins `player` and `tiles` are case-sensitive and reserved in object position. Always supply a coordinate index after `tiles`. Other bare object names refer to game entities.
-- Separate adjacent command words and arguments with spaces or tabs. Horizontal whitespace around punctuation and operators is optional. A coordinate is one argument even with spaces around the comma. Recognize multi-character operators and `--queue` as single tokens. A hyphen inside `has-item`, `assert-on` or `assert-has` belongs to the word.
+- Separate adjacent command words and arguments with spaces or tabs. Always separate successive arguments, even when the first ends in punctuation. For example, `assert (true) "message"` is valid and `assert(true)"message"` is invalid. Horizontal whitespace around punctuation and operators within an argument is optional. A coordinate is one argument even with spaces around the comma. Recognize multi-character operators and `--queue` as single tokens. A hyphen inside `has-item`, `assert-on` or `assert-has` belongs to the word.
 - Outside strings, `#` starts a comment through the end of the line. Ignore blank and comment-only lines. No line continuations or semicolons.
 - Use double quotes for text. Decode only `\"`, `\\`, `\n`, `\r` and `\t`. Reject unknown escapes, physical newlines inside strings and unclosed strings. No interpolation or shell expansion.
 - Integers use ASCII decimal digits with optional leading minus. Leading zeroes are decimal. Reject values outside signed 32-bit range before conversion. Apply stricter command and coordinate ranges afterward.
@@ -218,9 +219,9 @@ simple     = "move" coord | "step" direction [int] | "turn" direction
            | "speak" ["-q" | "--queue"] string | "fatal" string ;
 direction  = "north" | "east" | "south" | "west" ;
 expr       = andExpr {"||" andExpr} ;
-andExpr    = negation {"&&" negation} ;
-negation   = "!" negation | equality ;
-equality   = atom [("==" | "!=") atom] ;
+andExpr    = equality {"&&" equality} ;
+equality   = negation [("==" | "!=") negation] ;
+negation   = "!" negation | atom ;
 atom       = "(" expr ")" | predicate | property | coord | int
            | string | "true" | "false" ;
 predicate  = "exists" object | "walkable" coord | "has-item" id [int] ;
@@ -314,7 +315,9 @@ Use actions verbosity unless specified. Place each fragment in the action sectio
 | `assert-on push0 4,3` with anchor 3,3 and occupied offset 1,0 | Fails with actual anchor 3,3. |
 | `speak --queue "A # B" # note` | One request for “A # B” with interrupt false. |
 | `activate key0` after the key block disappeared | Fail without interacting with another object. |
-| `if !push0.coords == 14,7 {}` with anchor 14,7 | False. Moving the anchor to 13,7 makes it true. |
+| `activate player` | Succeed without movement, facing changes or interaction. |
+| `if !push0.coords == 14,7 {}` | Type error. The operand of `!` is a coordinate. |
+| `if !(push0.coords == 14,7) {}` with anchor 14,7 | False. Moving the anchor to 13,7 makes it true. |
 | `walkable 4,3` as a condition with open but isolated floor at 4,3 | False. No movement or change to path state. |
 | `assert-on push1 13,7` with no push1 | One failure identifying the absent block. |
 | `wait 0` and `wait 60000` | Both valid. Reject `wait -1` and `wait 60001` before execution. |

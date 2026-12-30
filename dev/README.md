@@ -95,6 +95,10 @@ The host captures the latest 500 announcement requests across reloads. Pass the 
 
 ## Control commands
 
+Run `python -B dev/rep.py` against a loaded mod to check the Rep syntax examples, validation and diagnostics. The Python client accepts `request("rep.parse", filename="example.rep", source=source)` within the normal request size limit. This parses text in memory and checks item names against the game's item definitions. It never runs the macro.
+
+The reply contains `errors` and `program`. Any error makes `program` null. A valid program contains the original source, header, preflight and action lists, and the two markers. Node offsets `start` and `end` are zero-based UTF-16 indices with an exclusive end. Lines and columns start at one. Branches contain ordered `tests` with individual header spans and bodies, plus an optional `otherwise` list.
+
 Prefix commands with `python dev/client.py`. Python automation can import `request` from client.py, as in smoke.py.
 
 | Command | Result |
