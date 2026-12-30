@@ -8,7 +8,7 @@ package {
             ENGLISH: {
                 "macros":"Macros", "overworld.macros":"Open mod macros panel",
                 "macroVerbosity":"Macro interpreter verbosity",
-                "macro.quiet":"Quiet", "macro.actions":"Verbose", "macro.verbose":"Debug",
+                "macro.quiet":"Quiet", "macro.default":"Default", "macro.actions":"Verbose", "macro.verbose":"Debug",
                 "macro.available":"Available", "macro.all":"All", "macro.errors":"Errors",
                 "macro.checking":"Checking requirements", "macro.unmet":"Requirements not met",
                 "macro.requirements":"Macro requirements not met",
@@ -226,7 +226,7 @@ package {
             SPANISH: {
                 "macros":"Macros", "overworld.macros":"Abrir el panel de macros del mod",
                 "macroVerbosity":"Nivel de detalle del intérprete de macros",
-                "macro.quiet":"Silencioso", "macro.actions":"Detallado", "macro.verbose":"Depuración",
+                "macro.quiet":"Silencioso", "macro.default":"Predeterminado", "macro.actions":"Detallado", "macro.verbose":"Depuración",
                 "macro.available":"Disponibles", "macro.all":"Todas", "macro.errors":"Errores",
                 "macro.checking":"Comprobando requisitos", "macro.unmet":"Requisitos no cumplidos",
                 "macro.requirements":"No se cumplen los requisitos de la macro",
@@ -451,7 +451,7 @@ package {
             PORTUGUESE: {
                 "macros":"Macros", "overworld.macros":"Abrir painel de macros do mod",
                 "macroVerbosity":"Nível de detalhes do interpretador de macros",
-                "macro.quiet":"Silencioso", "macro.actions":"Detalhado", "macro.verbose":"Depuração",
+                "macro.quiet":"Silencioso", "macro.default":"Padrão", "macro.actions":"Detalhado", "macro.verbose":"Depuração",
                 "macro.available":"Disponíveis", "macro.all":"Todas", "macro.errors":"Erros",
                 "macro.checking":"Verificando requisitos", "macro.unmet":"Requisitos não atendidos",
                 "macro.requirements":"Os requisitos da macro não foram atendidos",
@@ -676,7 +676,7 @@ package {
             FRENCH: {
                 "macros":"Macros", "overworld.macros":"Ouvrir le panneau des macros du mod",
                 "macroVerbosity":"Niveau de détail de l’interpréteur de macros",
-                "macro.quiet":"Discret", "macro.actions":"Détaillé", "macro.verbose":"Débogage",
+                "macro.quiet":"Discret", "macro.default":"Par défaut", "macro.actions":"Détaillé", "macro.verbose":"Débogage",
                 "macro.available":"Disponibles", "macro.all":"Toutes", "macro.errors":"Erreurs",
                 "macro.checking":"Vérification des conditions", "macro.unmet":"Conditions non remplies",
                 "macro.requirements":"Les conditions de la macro ne sont pas remplies",
@@ -901,7 +901,7 @@ package {
             GERMAN: {
                 "macros":"Makros", "overworld.macros":"Makrofenster der Mod öffnen",
                 "macroVerbosity":"Ausführlichkeit des Makrointerpreters",
-                "macro.quiet":"Still", "macro.actions":"Ausführlich", "macro.verbose":"Debug",
+                "macro.quiet":"Still", "macro.default":"Standard", "macro.actions":"Ausführlich", "macro.verbose":"Debug",
                 "macro.available":"Verfügbar", "macro.all":"Alle", "macro.errors":"Fehler",
                 "macro.checking":"Voraussetzungen werden geprüft", "macro.unmet":"Voraussetzungen nicht erfüllt",
                 "macro.requirements":"Voraussetzungen für das Makro nicht erfüllt",
@@ -1125,7 +1125,7 @@ package {
             POLISH: {
                 "macros":"Makra", "overworld.macros":"Otwórz panel makr moda",
                 "macroVerbosity":"Szczegółowość komunikatów interpretera makr",
-                "macro.quiet":"Cicho", "macro.actions":"Szczegółowo", "macro.verbose":"Debugowanie",
+                "macro.quiet":"Cicho", "macro.default":"Domyślnie", "macro.actions":"Szczegółowo", "macro.verbose":"Debugowanie",
                 "macro.available":"Dostępne", "macro.all":"Wszystkie", "macro.errors":"Błędy",
                 "macro.checking":"Sprawdzanie wymagań", "macro.unmet":"Wymagania niespełnione",
                 "macro.requirements":"Nie spełniono wymagań makra",
@@ -1349,7 +1349,7 @@ package {
             RUSSIAN: {
                 "macros":"Макросы", "overworld.macros":"Открыть панель макросов мода",
                 "macroVerbosity":"Подробность сообщений интерпретатора макросов",
-                "macro.quiet":"Тихо", "macro.actions":"Подробно", "macro.verbose":"Отладка",
+                "macro.quiet":"Тихо", "macro.default":"По умолчанию", "macro.actions":"Подробно", "macro.verbose":"Отладка",
                 "macro.available":"Доступные", "macro.all":"Все", "macro.errors":"Ошибки",
                 "macro.checking":"Проверка условий", "macro.unmet":"Условия не выполнены",
                 "macro.requirements":"Условия запуска макроса не выполнены",
@@ -1572,7 +1572,7 @@ package {
             CHIN_SIMP: {
                 "macros":"宏", "overworld.macros":"打开模组宏面板",
                 "macroVerbosity":"宏解释器播报级别",
-                "macro.quiet":"安静", "macro.actions":"详细", "macro.verbose":"调试",
+                "macro.quiet":"安静", "macro.default":"默认", "macro.actions":"详细", "macro.verbose":"调试",
                 "macro.available":"可用", "macro.all":"全部", "macro.errors":"错误",
                 "macro.checking":"正在检查条件", "macro.unmet":"条件未满足",
                 "macro.requirements":"未满足宏的运行条件",
@@ -1777,7 +1777,7 @@ package {
             CHIN_TRAD: {
                 "macros":"巨集", "overworld.macros":"開啟模組巨集面板",
                 "macroVerbosity":"巨集直譯器播報層級",
-                "macro.quiet":"安靜", "macro.actions":"詳細", "macro.verbose":"偵錯",
+                "macro.quiet":"安靜", "macro.default":"預設", "macro.actions":"詳細", "macro.verbose":"偵錯",
                 "macro.available":"可用", "macro.all":"全部", "macro.errors":"錯誤",
                 "macro.checking":"正在檢查條件", "macro.unmet":"條件未滿足",
                 "macro.requirements":"未滿足巨集的執行條件",
@@ -1982,7 +1982,7 @@ package {
             VIETNAMESE: {
                 "macros":"Macro", "overworld.macros":"Mở bảng macro của bản mod",
                 "macroVerbosity":"Mức thông báo của trình thông dịch macro",
-                "macro.quiet":"Yên lặng", "macro.actions":"Chi tiết", "macro.verbose":"Gỡ lỗi",
+                "macro.quiet":"Yên lặng", "macro.default":"Mặc định", "macro.actions":"Chi tiết", "macro.verbose":"Gỡ lỗi",
                 "macro.available":"Khả dụng", "macro.all":"Tất cả", "macro.errors":"Lỗi",
                 "macro.checking":"Đang kiểm tra điều kiện", "macro.unmet":"Chưa đủ điều kiện",
                 "macro.requirements":"Chưa đủ điều kiện chạy macro",
@@ -2202,7 +2202,7 @@ package {
             KOREAN: {
                 "macros":"매크로", "overworld.macros":"모드 매크로 패널 열기",
                 "macroVerbosity":"매크로 인터프리터 안내 수준",
-                "macro.quiet":"조용히", "macro.actions":"자세히", "macro.verbose":"디버그",
+                "macro.quiet":"조용히", "macro.default":"기본값", "macro.actions":"자세히", "macro.verbose":"디버그",
                 "macro.available":"사용 가능", "macro.all":"전체", "macro.errors":"오류",
                 "macro.checking":"조건 확인 중", "macro.unmet":"조건 미충족",
                 "macro.requirements":"매크로 실행 조건을 충족하지 않았습니다",
@@ -2410,7 +2410,7 @@ package {
             JAPANESE: {
                 "macros":"マクロ", "overworld.macros":"MODのマクロパネルを開く",
                 "macroVerbosity":"マクロインタープリターの読み上げレベル",
-                "macro.quiet":"静か", "macro.actions":"詳細", "macro.verbose":"デバッグ",
+                "macro.quiet":"静か", "macro.default":"デフォルト", "macro.actions":"詳細", "macro.verbose":"デバッグ",
                 "macro.available":"利用可能", "macro.all":"すべて", "macro.errors":"エラー",
                 "macro.checking":"条件を確認中", "macro.unmet":"条件未達成",
                 "macro.requirements":"マクロの実行条件を満たしていません",

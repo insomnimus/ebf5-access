@@ -183,7 +183,12 @@ Press **M** in the overworld. Use Tab and Shift+Tab to switch tabs or Ctrl+1 thr
 
 Let a macro finish without pressing keys, clicking or scrolling. Interacting cancels playback. A step already in motion may finish. Cancellation leaves previous actions in place.
 
-Choose **Alt+F10 → Mod Settings → Macros → Macro interpreter verbosity**. Quiet announces the start, outcome and errors. Verbose (default) adds action summaries and scripted speech. Debug reads source locations, commands and branch tests as they run.
+Choose **Alt+F10 → Mod Settings → Macros → Macro interpreter verbosity**.
+
+- **Quiet** announces the start, outcome and errors.
+- **Default** adds messages from `speak`. This is the initial setting.
+- **Verbose** also announces commands that can change game state (`move`, `step`, `turn` and `activate`).
+- **Debug** reads each executed source line once, including inline comments. It reads `speak` as source only.
 
 To install a [Rep](REP.md) script for map 21, for example, put the UTF-8 file in `ebf5-access/user/macros/21/` with a `.rep` extension and a `map 21` header. Bundled scripts use `ebf5-access/factory/macros/21/`. The mod reads both directories at startup and on [development reload](dev/README.md#running-rep-scripts). Recording is planned.
 

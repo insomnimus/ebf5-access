@@ -45,7 +45,7 @@ if __name__ == "__main__":
         sub.add_parser(name)
     rep = sub.add_parser("rep.load", help="Load a local Rep script without running it")
     rep.add_argument("file", type=Path)
-    rep.add_argument("--verbosity", choices=("quiet", "actions", "verbose"), default="actions")
+    rep.add_argument("--verbosity", choices=("quiet", "default", "actions", "verbose"), default="default")
     sub.add_parser("input").add_argument("action")
     sub.add_parser("speech").add_argument("--since", type=int, default=0)
     sub.add_parser("events").add_argument("--since", type=int, default=0)

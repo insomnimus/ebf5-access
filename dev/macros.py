@@ -26,7 +26,7 @@ def main():
         view = action(command)
     assert view["screen"] == "mod.macros"
     picker = action("ui.activate")
-    assert [row["label"] for row in picker["items"]] == ["Quiet", "Verbose", "Debug"]
+    assert [row["label"] for row in picker["items"]] == ["Quiet", "Default", "Verbose", "Debug"]
     level = picker["items"][picker["focused"]]
     action("ui.last" if picker["focused"] == 0 else "ui.first")
     assert action("ui.back")["items"][0]["value"] == level["label"]

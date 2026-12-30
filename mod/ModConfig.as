@@ -6,11 +6,11 @@ package {
     public class ModConfig {
         public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
         public static const FRONT_MODES:Array = ["frontOff", "frontStep", "frontStop", "frontBump"];
-        public static const MACRO_LEVELS:Array = ["quiet", "actions", "verbose"];
+        public static const MACRO_LEVELS:Array = ["quiet", "default", "actions", "verbose"];
         public var root:File;
 
         public function get macroVerbosity():String {
-            return MACRO_LEVELS.indexOf(data.macroVerbosity) >= 0 ? data.macroVerbosity : "actions";
+            return MACRO_LEVELS.indexOf(data.macroVerbosity) >= 0 ? data.macroVerbosity : "default";
         }
 
         private var file:JsonSettings;

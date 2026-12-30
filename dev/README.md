@@ -96,7 +96,7 @@ The host captures the latest 500 announcement requests across reloads. Pass the 
 
 Add bundled scripts to `factory/macros/<map_id>/` and run `./dev/dev.ps1 reload` to copy them into the development install. Personal scripts go in `.tools/dev/ebf5-access/user/macros/<map_id>/`. Use `python dev/client.py reload` after editing files in the install. Opening the panel rechecks the in-memory scripts for the current map. The Rep header determines which map a script runs on.
 
-Run `python -B dev/macros.py` from an idle English overworld with default bindings. It temporarily installs test files in both directories, reloads, removes the files and checks the in-memory catalog, preflight speech, tab navigation, cancellation and completion. It reloads again on exit. Use `overworld.macros` (M) to open the panel. Its screens are `macro.available`, `macro.all` and `macro.errors`. The picker labels Quiet, Verbose and Debug correspond to `quiet`, `actions` and `verbose` in the interpreter.
+Run `python -B dev/macros.py` from an idle English overworld with default bindings. It temporarily installs test files in both directories, reloads, removes the files and checks the in-memory catalog, preflight speech, tab navigation, cancellation and completion. It reloads again on exit. Use `overworld.macros` (M) to open the panel. Its screens are `macro.available`, `macro.all` and `macro.errors`. The picker labels Quiet, Default, Verbose and Debug correspond to `quiet`, `default`, `actions` and `verbose` in the interpreter.
 
 ### Developer playback controls
 
@@ -108,7 +108,7 @@ python dev/client.py input rep.check
 python dev/client.py rep.status
 ```
 
-Choose `quiet`, `actions` (default) or `verbose` at load time. In Python, use `request("rep.load", source=source, filename="example.rep", verbosity="verbose")`. Check `request("rep.status")` for the state, next or pending statement, and errors. The following actions are rebindable under Overworld → Macros. Use these controls for client-loaded scripts. During panel playback any player input cancels the run.
+Choose `quiet`, `default` (the fallback), `actions` or `verbose` at load time. In Python, use `request("rep.load", source=source, filename="example.rep", verbosity="verbose")`. Check `request("rep.status")` for the state, next or pending statement, and errors. The following actions are rebindable under Overworld → Macros. Use these controls for client-loaded scripts. During panel playback any player input cancels the run.
 
 | Default | Input action | Effect |
 | --- | --- | --- |

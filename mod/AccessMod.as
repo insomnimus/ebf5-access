@@ -192,7 +192,7 @@ package {
                 case "rep.parse": case "rep.load":
                     if (!(req.source is String)) throw new Error("Missing Rep source");
                     if (req.cmd == "rep.parse") return menu.rep.parse(req.source, req.filename || "<input>");
-                    menu.rep.load(req.source, req.filename || "<input>", req.verbosity || "actions");
+                    menu.rep.load(req.source, req.filename || "<input>", req.verbosity || "default");
                     return menu.rep.inspect();
                 case "gui": return menu.inspect();
                 case "events": return events.read(uint(req.since));

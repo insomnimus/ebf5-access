@@ -9,6 +9,8 @@ package {
         private var errors:Array = [];
         private var review:int;
         private var level:String;
+        private var debugLines:Array;
+        private var lastDebugLine:int;
         private var state:String = "empty";
         private var checking:Boolean;
         private var preview:Boolean;
@@ -37,7 +39,7 @@ package {
             return new RepParser().parse(source, filename, io.knownItem);
         }
 
-        public function load(source:String, filename:String = "<input>", verbosity:String = "actions"):void {
+        public function load(source:String, filename:String = "<input>", verbosity:String = "default"):void {
             loadParsed(parse(source, filename), verbosity);
         }
 
@@ -46,6 +48,7 @@ package {
             if (ModConfig.MACRO_LEVELS.indexOf(verbosity) < 0) throw new Error("Invalid Rep verbosity");
             program = result.program;
             level = verbosity;
+            debugLines = program && level == "verbose" ? program.source.split(/\r?\n/) : null;
             errors = result.errors;
             review = 0;
             state = program ? "loaded" : "invalid";
@@ -92,6 +95,7 @@ package {
             errors = [];
             review = 0;
             checking = requirementsOnly;
+            lastDebugLine = 0;
             single = stepping;
             state = "running";
             try {
@@ -206,21 +210,19 @@ package {
         }
 
         private function traceUnit(n:Object):void {
-            if (preview || level == "quiet") return;
-            if (level == "verbose") {
-                speak(locale.format("rep.line", String(n.line), String(n.column)) + ". " + source(n), false);
+            if (preview) return;
+            if (debugLines) {
+                if (lastDebugLine == n.line) return;
+                lastDebugLine = n.line;
+                speak(debugLines[n.line - 1], false);
                 return;
             }
+            if (level != "actions" || n.safe) return;
             var arg:String = "";
             switch (n.kind) {
-                case "if": case "speak": case "fatal": return;
                 case "turn": case "step":
                     arg = locale.text(n.direction);
                     break;
-                case "assert": arg = source(n.condition); break;
-                case "assert-on": arg = source(n.target) + " " + source(n.coords); break;
-                case "assert-has": arg = n.item + " " + n.amount; break;
-                case "wait": arg = String(n.milliseconds); break;
                 case "move": case "activate": if (n.target) arg = source(n.target); break;
             }
             var summary:String = locale.format("rep." + n.kind, arg, n.kind == "step" ? String(n.amount) : "");
@@ -234,7 +236,9 @@ package {
                     return;
                 case "exit": finish("exited"); return;
                 case "fatal": fail(n.text, n.text); return;
-                case "speak": if (preview || level != "quiet") speak(n.text, !n.queue); break;
+                case "speak":
+                    if (preview || level == "default" || level == "actions") speak(n.text, !n.queue);
+                    break;
                 case "assert":
                     if (!evaluate(n.condition)) { fail(locale.text("rep.failed"), n.message); return; }
                     break;

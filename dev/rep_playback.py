@@ -45,7 +45,8 @@ class Playback(unittest.TestCase):
     def load(self, body, checks="", level="quiet", offset=0):
         source = (f'name "Test"\ndescription ""\nmap {self.world["map"] + offset}\n'
                   f'{checks}\nstart\n{body}\nend')
-        return request("rep.load", source=source, filename="test.rep", verbosity=level)
+        options = {} if level is None else {"verbosity": level}
+        return request("rep.load", source=source, filename="test.rep", **options)
 
     def lines(self):
         return [(s["text"], s["interrupt"]) for s in request("speech", since=self.cursor)["lines"]]
@@ -56,11 +57,28 @@ class Playback(unittest.TestCase):
         until("ready")
         action("rep.run")
         until("failed")
-        preflight = [("Test", True), ("Wait 5 milliseconds", False), ("check", False)]
+        preflight = [("Test", True), ("check", False)]
         self.assertEqual(self.lines(), preflight + [("Ready", False)] + preflight + [("body", True)])
         self.load('fatal "body"', "if true { exit }")
         action("rep.check")
         until("exited")
+
+    def test_verbosity(self):
+        body = 'wait 0\nspeak "Hello" # greeting\nspeak -q "Queued"\nactivate player'
+        messages = [("Hello", True), ("Queued", False)]
+        for level, expected in (
+            ("quiet", []),
+            ("default", messages),
+            ("actions", messages + [("Activate player", False)]),
+            ("verbose", [(line, False) for line in body.splitlines()]),
+        ):
+            with self.subTest(level=level):
+                self.cursor = request("speech")["next"]
+                loaded = self.load(body, level=None if level == "default" else level)
+                self.assertEqual(loaded["verbosity"], level)
+                action("rep.run")
+                until("completed")
+                self.assertEqual(self.lines(), [("Test", True)] + expected + [("Macro completed", False)])
 
     def test_validation(self):
         self.assertEqual(self.load("if false { wait -1 }\nassert-has NoSuchItem")["state"], "invalid")
@@ -74,17 +92,17 @@ class Playback(unittest.TestCase):
         self.assertNotIn(("preflight", True), self.lines())
 
     def test_keyboard_step(self):
-        self.load('if false { exit } else if true { activate player } else { exit }\nwait 0',
-                  "assert (true)", "verbose")
+        branch = "if false { exit } else if true { activate player } else { exit }"
+        self.load(branch + "\nwait 0", "assert (true)", "verbose")
         request("key", code=117, ctrl=True)
         for text in ("assert (true)", "if false", "else if true", "activate player", "wait 0"):
             self.assertEqual(until("paused")["next"]["excerpt"], text)
             request("key", code=118, ctrl=True)
         until("completed")
         lines = self.lines()
-        self.assertEqual(len(lines), 7)
+        self.assertEqual(len(lines), 5)
         self.assertTrue(all(not interrupt for _, interrupt in lines[1:]))
-        self.assertFalse(any("exit" in text for text, _ in lines))
+        self.assertEqual([text for text, _ in lines[1:-1]], ["assert (true)", branch, "wait 0"])
 
     def test_predicates(self):
         p = self.world["player"]
@@ -107,8 +125,7 @@ activate player''')
         action("rep.run")
         error, = until("failed")["errors"]
         self.assertIn("2147483647", error["reason"])
-        self.assertEqual(self.lines(), [("Test", True), ("Check inventory apple 2147483647", False),
-                                      ("bring more", True)])
+        self.assertEqual(self.lines(), [("Test", True), ("bring more", True)])
         self.load('assert (NoSuchEntity.coords != 0,0) "do not speak"')
         action("rep.run")
         error, = until("failed")["errors"]
@@ -128,8 +145,7 @@ activate player''')
             self.load("")
         request("key", code=71)
         until("cancelled")
-        self.assertEqual(self.lines(), [("Test", True), ("Wait 250 milliseconds", False),
-                                      ("Wait 60000 milliseconds", False), ("Macro cancelled", True)])
+        self.assertEqual(self.lines(), [("Test", True), ("Macro cancelled", True)])
 
     def test_activation_errors(self):
         self.load('activate NoSuchEntity\nfatal "late"')
