@@ -1,0 +1,44 @@
+name "Clear the path to Chest 2"
+description "Enter from the upper path outside Matt's house. Pushes both blocks and leaves you facing Chest 2. If Matt speaks, finish the dialogue and run again."
+map 21
+
+assert (walkable 4,3) "Go east to Outside Matt's House, walk to 0,1, then go west and run the macro again."
+assert (exists chest2) "Chest 2 is already open."
+
+# Accept each intermediate position so a cancelled run can resume.
+assert (push3.coords == 4,7 || push3.coords == 3,7 || push3.coords == 2,7) "Leave and re-enter the map to reset Block 2."
+assert (push2.coords == 4,4 || push2.coords == 4,5 || push2.coords == 4,6) "Leave and re-enter the map to reset Block 1."
+
+start
+# Slide the horizontal block clear of column 4.
+if push3.coords == 4,7 {
+    move 6,7
+    turn west
+    activate
+    assert-on push3 3,7
+}
+if push3.coords == 3,7 {
+    move 5,7
+    turn west
+    activate
+    assert-on push3 2,7
+}
+
+# Push the tall block south until the passage opens on row 5.
+if push2.coords == 4,4 {
+    move 4,3
+    turn south
+    activate
+    assert-on push2 4,5
+}
+if push2.coords == 4,5 {
+    move 4,4
+    turn south
+    activate
+    assert-on push2 4,6
+}
+
+move 1,5
+turn south
+speak -q "Chest 2 is directly ahead."
+end
