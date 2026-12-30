@@ -102,7 +102,7 @@ You hear the action when you commit an attack, skill, tactic or summon. Enemy at
 
 ## Overworld
 
-The reloadable mod can [run and step through](dev/README.md#running-rep-scripts) overworld puzzle macros written in [Rep](REP.md). Recording is planned.
+Press **M** to open the [Macros panel](#macros).
 
 Press **Z** to hear the current map’s name.
 
@@ -172,6 +172,20 @@ Under **Overworld → Custom Labels** in the hotkey menu, you can also assign ke
 The `ebf5-access` folder next to the executable contains two folders. Back up `user/` to keep your settings, key bindings (`user/config.json`) and custom names (`user/overworld-name-overrides/en.json`, `es.json`, etc.). Updates can replace `factory/` without touching your files. Both folders use the same label format. For example, `"map:21": "Outside {0}"` inserts the default map name at `{0}`. Resetting a name restores the factory label or, if none exists, the game’s default name.
 
 The mod imports previous settings and names when the corresponding user file is missing. It leaves the originals in place and uses the old `user.json` for English only if there is no English file.
+
+### Macros
+
+Press **M** in the overworld. Use Tab and Shift+Tab to switch tabs or Ctrl+1 through Ctrl+3 to jump to one. Use Up, Down, Home and End to browse, Enter to activate and Escape to close.
+
+- **Available** lists macros for this map. Opening the panel checks their requirements silently. A check that includes a wait can take time. On **Ready**, Enter closes the panel and runs the macro with fresh checks. On **Requirements not met**, Enter reads the messages captured during the check.
+- **All** lists valid macros with their map names, including custom labels. You can run a macro here if it’s ready on the current map.
+- **Errors** lists files the mod couldn’t read or parse. Press Enter to hear the diagnostics.
+
+Let a macro finish without pressing keys, clicking or scrolling. Interacting cancels playback. A step already in motion may finish. Cancellation leaves previous actions in place.
+
+Choose **Alt+F10 → Mod Settings → Macros → Macro interpreter verbosity**. Quiet announces the start, outcome and errors. Verbose (default) adds action summaries and scripted speech. Debug reads source locations, commands and branch tests as they run.
+
+To install a [Rep](REP.md) script for map 21, for example, put the UTF-8 file in `ebf5-access/user/macros/21/` with a `.rep` extension and a `map 21` header. Bundled scripts use `ebf5-access/factory/macros/21/`. The mod reads both directories at startup and on [development reload](dev/README.md#running-rep-scripts). Recording is planned.
 
 ### Overworld pages
 

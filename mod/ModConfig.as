@@ -6,6 +6,13 @@ package {
     public class ModConfig {
         public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
         public static const FRONT_MODES:Array = ["frontOff", "frontStep", "frontStop", "frontBump"];
+        public static const MACRO_LEVELS:Array = ["quiet", "actions", "verbose"];
+        public var root:File;
+
+        public function get macroVerbosity():String {
+            return MACRO_LEVELS.indexOf(data.macroVerbosity) >= 0 ? data.macroVerbosity : "actions";
+        }
+
         private var file:JsonSettings;
         private var data:Object;
         private var bridge:Object;
@@ -16,7 +23,7 @@ package {
 
         public function load(record:Function):void {
             // Resolve native paths outside the app: sandbox.
-            var root:File = new File(File.applicationDirectory.nativePath).resolvePath("ebf5-access");
+            root = new File(File.applicationDirectory.nativePath).resolvePath("ebf5-access");
             var user:File = root.resolvePath("user");
             var factory:File = root.resolvePath("factory");
             var previous:File = NativeApplication.nativeApplication.applicationID == "org.ebf5access.dev"

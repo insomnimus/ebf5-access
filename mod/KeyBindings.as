@@ -178,6 +178,7 @@ package {
             {id:"worldMap.remove", mode:"worldMap", key:"46"},
             {id:"worldMap.back", mode:"worldMap", key:"27"},
             {id:"overworld.mapName", mode:"overworld", key:"90"},
+            {id:"overworld.macros", mode:"overworld", group:"rep", key:"77"},
             {id:"rep.run", mode:"overworld", group:"rep", key:"Ctrl+116"},
             {id:"rep.debug", mode:"overworld", group:"rep", key:"Ctrl+117"},
             {id:"rep.advance", mode:"overworld", group:"rep", key:"Ctrl+118"},

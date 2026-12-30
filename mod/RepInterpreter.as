@@ -11,6 +11,9 @@ package {
         private var level:String;
         private var state:String = "empty";
         private var checking:Boolean;
+        private var preview:Boolean;
+        private var installed:Boolean;
+
         private var single:Boolean;
         private var pc:Object;
         private var pending:String;
@@ -27,14 +30,20 @@ package {
             return state == "running" || state == "paused" || state == "busy";
         }
 
+        public function get waiting():Boolean { return pending != null; }
+        public function get playingInstalled():Boolean { return active && installed; }
+
         public function parse(source:String, filename:String):Object {
             return new RepParser().parse(source, filename, io.knownItem);
         }
 
         public function load(source:String, filename:String = "<input>", verbosity:String = "actions"):void {
+            loadParsed(parse(source, filename), verbosity);
+        }
+
+        private function loadParsed(result:Object, verbosity:String):void {
             if (active) throw new Error("Rep already running");
-            if (["quiet","actions","verbose"].indexOf(verbosity) < 0) throw new Error("Invalid Rep verbosity");
-            var result:Object = parse(source, filename);
+            if (ModConfig.MACRO_LEVELS.indexOf(verbosity) < 0) throw new Error("Invalid Rep verbosity");
             program = result.program;
             level = verbosity;
             errors = result.errors;
@@ -62,8 +71,20 @@ package {
             return next;
         }
 
+        public function startInstalled(parsed:Object, verbosity:String, previewOnly:Boolean = false):void {
+            loadParsed(parsed, verbosity);
+            installed = true;
+            preview = previewOnly;
+            begin(false, previewOnly);
+        }
+
         public function start(stepping:Boolean = false, requirementsOnly:Boolean = false):void {
             if (active) throw new Error("Rep already running");
+            installed = preview = false;
+            begin(stepping, requirementsOnly);
+        }
+
+        private function begin(stepping:Boolean, requirementsOnly:Boolean):void {
             if (!program) {
                 speak(errors.length ? errors[0].message : locale.text("rep.empty"), true);
                 return;
@@ -76,7 +97,7 @@ package {
             try {
                 io.bind(program.header.map);
                 pc = link(program.preflight, checking ? null : link(program.actions, null));
-                speak(program.header.name, true);
+                if (!preview) speak(program.header.name, true);
                 boundary();
             } catch (e:Error) { fail(e.message); }
         }
@@ -126,6 +147,7 @@ package {
             pending = null;
             pc = evaluating = null;
             io.release();
+            if (preview && !message) return;
             speak(message || locale.text("rep." + outcome), outcome == "failed" || outcome == "cancelled");
         }
 
@@ -184,7 +206,7 @@ package {
         }
 
         private function traceUnit(n:Object):void {
-            if (level == "quiet") return;
+            if (preview || level == "quiet") return;
             if (level == "verbose") {
                 speak(locale.format("rep.line", String(n.line), String(n.column)) + ". " + source(n), false);
                 return;
@@ -212,7 +234,7 @@ package {
                     return;
                 case "exit": finish("exited"); return;
                 case "fatal": fail(n.text, n.text); return;
-                case "speak": if (level != "quiet") speak(n.text, !n.queue); break;
+                case "speak": if (preview || level != "quiet") speak(n.text, !n.queue); break;
                 case "assert":
                     if (!evaluate(n.condition)) { fail(locale.text("rep.failed"), n.message); return; }
                     break;

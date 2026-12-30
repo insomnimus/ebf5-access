@@ -43,7 +43,14 @@ package {
             } else if (id == "settings") {
                 items.push({id:"overworldSettings", label:locale.text("overworld"), role:"button", value:""});
                 items.push({id:"combatSettings", label:locale.text("combat"), role:"button", value:""});
+                button("macros");
                 if (config.cheatsAvailable) button("cheats");
+            } else if (id == "macros") {
+                items.push({id:"macroVerbosity", label:locale.text("macroVerbosity"), role:"picker",
+                            value:locale.text("macro." + config.macroVerbosity)});
+            } else if (id == "macroVerbosity") {
+                for each (var level:String in ModConfig.MACRO_LEVELS)
+                    items.push({id:level, label:locale.text("macro." + level), role:"choice", value:""});
             } else if (id == "cheats") {
                 items.push({id:"disableIceSlipping", label:locale.text("disableIceSlipping"), role:"checkbox",
                             value:locale.text(config.disableIceSlipping ? "checked" : "unchecked")});
@@ -102,6 +109,7 @@ package {
             var index:int = 0;
             if (id == "scannerSort") index = ModConfig.SCANNER_SORTS.indexOf(config.scannerSort);
             if (id == "announceFront") index = ModConfig.FRONT_MODES.indexOf(config.announceFront);
+            if (id == "macroVerbosity") index = ModConfig.MACRO_LEVELS.indexOf(config.macroVerbosity);
             stack.push({id:id, index:index});
             refresh();
         }
@@ -173,7 +181,7 @@ package {
             } else if (action == "ui.activate") {
                 var item:Object = items[page.index];
                 if (item.role == "text") refresh();
-                else if (page.id == "scannerSort" || page.id == "announceFront") {
+                else if (page.id == "scannerSort" || page.id == "announceFront" || page.id == "macroVerbosity") {
                     var setting:String = page.id;
                     stack.pop();
                     refresh(config.save(setting, item.id) ? "" : locale.text("settingError") + " ");

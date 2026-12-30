@@ -197,6 +197,13 @@ package {
             335:[0,0], 336:[2,0], 337:[9,3], 338:[9,3], 339:[9,3]
         };
 
+        public function macroMapName(id:int):String {
+            if (id == mapData.mapNo) return currentName();
+            var fallback:String = id == 17 ? locale.mapName(mapData.WARP_ZONE)
+                : id == 310 ? locale.mapName(mapData.THE_SEA) : String(id);
+            return destinationName(id, fallback);
+        }
+
         private function destinationName(id:int, fallback:String):String {
             if (id <= 0) return fallback;
             var coords:Array = INTERIORS[id];

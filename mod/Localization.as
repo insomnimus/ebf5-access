@@ -6,7 +6,14 @@ package {
     public class Localization {
         private static const messages:Object = {
             ENGLISH: {
-                "rep":"Rep macros", "rep.run":"Run macro",
+                "macros":"Macros", "overworld.macros":"Open mod macros panel",
+                "macroVerbosity":"Macro interpreter verbosity",
+                "macro.quiet":"Quiet", "macro.actions":"Verbose", "macro.verbose":"Debug",
+                "macro.available":"Available", "macro.all":"All", "macro.errors":"Errors",
+                "macro.checking":"Checking requirements", "macro.unmet":"Requirements not met",
+                "macro.requirements":"Macro requirements not met",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Run macro",
                 "rep.debug":"Start single-stepping", "rep.advance":"Advance one statement",
                 "rep.pause":"Pause macro", "rep.resume":"Resume macro",
                 "rep.cancel":"Cancel macro", "rep.check":"Check requirements",
@@ -217,7 +224,14 @@ package {
                 locked:"locked", unlocked:"unlocked", position:"{current} of {total}"
             },
             SPANISH: {
-                "rep":"Macros Rep", "rep.run":"Ejecutar macro",
+                "macros":"Macros", "overworld.macros":"Abrir el panel de macros del mod",
+                "macroVerbosity":"Nivel de detalle del intérprete de macros",
+                "macro.quiet":"Silencioso", "macro.actions":"Detallado", "macro.verbose":"Depuración",
+                "macro.available":"Disponibles", "macro.all":"Todas", "macro.errors":"Errores",
+                "macro.checking":"Comprobando requisitos", "macro.unmet":"Requisitos no cumplidos",
+                "macro.requirements":"No se cumplen los requisitos de la macro",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Ejecutar macro",
                 "rep.debug":"Iniciar paso a paso", "rep.advance":"Avanzar una instrucción",
                 "rep.pause":"Pausar macro", "rep.resume":"Reanudar macro",
                 "rep.cancel":"Cancelar macro", "rep.check":"Comprobar requisitos",
@@ -435,7 +449,14 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             PORTUGUESE: {
-                "rep":"Macros Rep", "rep.run":"Executar macro",
+                "macros":"Macros", "overworld.macros":"Abrir painel de macros do mod",
+                "macroVerbosity":"Nível de detalhes do interpretador de macros",
+                "macro.quiet":"Silencioso", "macro.actions":"Detalhado", "macro.verbose":"Depuração",
+                "macro.available":"Disponíveis", "macro.all":"Todas", "macro.errors":"Erros",
+                "macro.checking":"Verificando requisitos", "macro.unmet":"Requisitos não atendidos",
+                "macro.requirements":"Os requisitos da macro não foram atendidos",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Executar macro",
                 "rep.debug":"Iniciar passo a passo", "rep.advance":"Avançar uma instrução",
                 "rep.pause":"Pausar macro", "rep.resume":"Retomar macro",
                 "rep.cancel":"Cancelar macro", "rep.check":"Verificar requisitos",
@@ -653,7 +674,14 @@ package {
                 locked:"bloqueada", unlocked:"desbloqueada", position:"{current} de {total}"
             },
             FRENCH: {
-                "rep":"Macros Rep", "rep.run":"Exécuter la macro",
+                "macros":"Macros", "overworld.macros":"Ouvrir le panneau des macros du mod",
+                "macroVerbosity":"Niveau de détail de l’interpréteur de macros",
+                "macro.quiet":"Discret", "macro.actions":"Détaillé", "macro.verbose":"Débogage",
+                "macro.available":"Disponibles", "macro.all":"Toutes", "macro.errors":"Erreurs",
+                "macro.checking":"Vérification des conditions", "macro.unmet":"Conditions non remplies",
+                "macro.requirements":"Les conditions de la macro ne sont pas remplies",
+                "macro.item":"{0}, {1} : {2}",
+                "rep.run":"Exécuter la macro",
                 "rep.debug":"Démarrer en pas à pas", "rep.advance":"Avancer d’une instruction",
                 "rep.pause":"Suspendre la macro", "rep.resume":"Reprendre la macro",
                 "rep.cancel":"Annuler la macro", "rep.check":"Vérifier les prérequis",
@@ -871,7 +899,14 @@ package {
                 locked:"verrouillée", unlocked:"déverrouillée", position:"{current} sur {total}"
             },
             GERMAN: {
-                "rep":"Rep-Makros", "rep.run":"Makro ausführen",
+                "macros":"Makros", "overworld.macros":"Makrofenster der Mod öffnen",
+                "macroVerbosity":"Ausführlichkeit des Makrointerpreters",
+                "macro.quiet":"Still", "macro.actions":"Ausführlich", "macro.verbose":"Debug",
+                "macro.available":"Verfügbar", "macro.all":"Alle", "macro.errors":"Fehler",
+                "macro.checking":"Voraussetzungen werden geprüft", "macro.unmet":"Voraussetzungen nicht erfüllt",
+                "macro.requirements":"Voraussetzungen für das Makro nicht erfüllt",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Makro ausführen",
                 "rep.debug":"Einzelschritte starten", "rep.advance":"Eine Anweisung ausführen",
                 "rep.pause":"Makro pausieren", "rep.resume":"Makro fortsetzen",
                 "rep.cancel":"Makro abbrechen", "rep.check":"Voraussetzungen prüfen",
@@ -1088,7 +1123,14 @@ package {
                 locked:"gesperrt", unlocked:"freigeschaltet", position:"{current} von {total}"
             },
             POLISH: {
-                "rep":"Makra Rep", "rep.run":"Uruchom makro",
+                "macros":"Makra", "overworld.macros":"Otwórz panel makr moda",
+                "macroVerbosity":"Szczegółowość komunikatów interpretera makr",
+                "macro.quiet":"Cicho", "macro.actions":"Szczegółowo", "macro.verbose":"Debugowanie",
+                "macro.available":"Dostępne", "macro.all":"Wszystkie", "macro.errors":"Błędy",
+                "macro.checking":"Sprawdzanie wymagań", "macro.unmet":"Wymagania niespełnione",
+                "macro.requirements":"Nie spełniono wymagań makra",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Uruchom makro",
                 "rep.debug":"Uruchom krokowo", "rep.advance":"Wykonaj jedną instrukcję",
                 "rep.pause":"Wstrzymaj makro", "rep.resume":"Wznów makro",
                 "rep.cancel":"Anuluj makro", "rep.check":"Sprawdź wymagania",
@@ -1305,7 +1347,14 @@ package {
                 locked:"zablokowany", unlocked:"odblokowany", position:"{current} z {total}"
             },
             RUSSIAN: {
-                "rep":"Макросы Rep", "rep.run":"Запустить макрос",
+                "macros":"Макросы", "overworld.macros":"Открыть панель макросов мода",
+                "macroVerbosity":"Подробность сообщений интерпретатора макросов",
+                "macro.quiet":"Тихо", "macro.actions":"Подробно", "macro.verbose":"Отладка",
+                "macro.available":"Доступные", "macro.all":"Все", "macro.errors":"Ошибки",
+                "macro.checking":"Проверка условий", "macro.unmet":"Условия не выполнены",
+                "macro.requirements":"Условия запуска макроса не выполнены",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Запустить макрос",
                 "rep.debug":"Начать пошаговое выполнение", "rep.advance":"Выполнить одну команду",
                 "rep.pause":"Приостановить макрос", "rep.resume":"Продолжить макрос",
                 "rep.cancel":"Отменить макрос", "rep.check":"Проверить требования",
@@ -1521,7 +1570,14 @@ package {
                 locked:"заблокирована", unlocked:"разблокирована", position:"{current} из {total}"
             },
             CHIN_SIMP: {
-                "rep":"Rep 宏", "rep.run":"运行宏",
+                "macros":"宏", "overworld.macros":"打开模组宏面板",
+                "macroVerbosity":"宏解释器播报级别",
+                "macro.quiet":"安静", "macro.actions":"详细", "macro.verbose":"调试",
+                "macro.available":"可用", "macro.all":"全部", "macro.errors":"错误",
+                "macro.checking":"正在检查条件", "macro.unmet":"条件未满足",
+                "macro.requirements":"未满足宏的运行条件",
+                "macro.item":"{0}，{1}：{2}",
+                "rep.run":"运行宏",
                 "rep.debug":"开始单步执行", "rep.advance":"执行下一条语句",
                 "rep.pause":"暂停宏", "rep.resume":"继续宏",
                 "rep.cancel":"取消宏", "rep.check":"检查条件",
@@ -1719,7 +1775,14 @@ package {
                 locked:"未解锁", unlocked:"已解锁", position:"第{current}项，共{total}项"
             },
             CHIN_TRAD: {
-                "rep":"Rep 巨集", "rep.run":"執行巨集",
+                "macros":"巨集", "overworld.macros":"開啟模組巨集面板",
+                "macroVerbosity":"巨集直譯器播報層級",
+                "macro.quiet":"安靜", "macro.actions":"詳細", "macro.verbose":"偵錯",
+                "macro.available":"可用", "macro.all":"全部", "macro.errors":"錯誤",
+                "macro.checking":"正在檢查條件", "macro.unmet":"條件未滿足",
+                "macro.requirements":"未滿足巨集的執行條件",
+                "macro.item":"{0}，{1}：{2}",
+                "rep.run":"執行巨集",
                 "rep.debug":"開始單步執行", "rep.advance":"執行下一條指令",
                 "rep.pause":"暫停巨集", "rep.resume":"繼續巨集",
                 "rep.cancel":"取消巨集", "rep.check":"檢查條件",
@@ -1917,7 +1980,14 @@ package {
                 locked:"未解鎖", unlocked:"已解鎖", position:"第{current}項，共{total}項"
             },
             VIETNAMESE: {
-                "rep":"Macro Rep", "rep.run":"Chạy macro",
+                "macros":"Macro", "overworld.macros":"Mở bảng macro của bản mod",
+                "macroVerbosity":"Mức thông báo của trình thông dịch macro",
+                "macro.quiet":"Yên lặng", "macro.actions":"Chi tiết", "macro.verbose":"Gỡ lỗi",
+                "macro.available":"Khả dụng", "macro.all":"Tất cả", "macro.errors":"Lỗi",
+                "macro.checking":"Đang kiểm tra điều kiện", "macro.unmet":"Chưa đủ điều kiện",
+                "macro.requirements":"Chưa đủ điều kiện chạy macro",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"Chạy macro",
                 "rep.debug":"Bắt đầu từng bước", "rep.advance":"Thực hiện một lệnh",
                 "rep.pause":"Tạm dừng macro", "rep.resume":"Tiếp tục macro",
                 "rep.cancel":"Hủy macro", "rep.check":"Kiểm tra yêu cầu",
@@ -2130,7 +2200,14 @@ package {
                 locked:"chưa mở khóa", unlocked:"đã mở khóa", position:"{current} trên {total}"
             },
             KOREAN: {
-                "rep":"Rep 매크로", "rep.run":"매크로 실행",
+                "macros":"매크로", "overworld.macros":"모드 매크로 패널 열기",
+                "macroVerbosity":"매크로 인터프리터 안내 수준",
+                "macro.quiet":"조용히", "macro.actions":"자세히", "macro.verbose":"디버그",
+                "macro.available":"사용 가능", "macro.all":"전체", "macro.errors":"오류",
+                "macro.checking":"조건 확인 중", "macro.unmet":"조건 미충족",
+                "macro.requirements":"매크로 실행 조건을 충족하지 않았습니다",
+                "macro.item":"{0}, {1}: {2}",
+                "rep.run":"매크로 실행",
                 "rep.debug":"단계별 실행 시작", "rep.advance":"한 명령 실행",
                 "rep.pause":"매크로 일시 정지", "rep.resume":"매크로 계속",
                 "rep.cancel":"매크로 취소", "rep.check":"요구 사항 확인",
@@ -2331,7 +2408,14 @@ package {
                 locked:"잠김", unlocked:"잠금 해제됨", position:"총 {total}개 중 {current}번째"
             },
             JAPANESE: {
-                "rep":"Rep マクロ", "rep.run":"マクロを実行",
+                "macros":"マクロ", "overworld.macros":"MODのマクロパネルを開く",
+                "macroVerbosity":"マクロインタープリターの読み上げレベル",
+                "macro.quiet":"静か", "macro.actions":"詳細", "macro.verbose":"デバッグ",
+                "macro.available":"利用可能", "macro.all":"すべて", "macro.errors":"エラー",
+                "macro.checking":"条件を確認中", "macro.unmet":"条件未達成",
+                "macro.requirements":"マクロの実行条件を満たしていません",
+                "macro.item":"{0}、{1}：{2}",
+                "rep.run":"マクロを実行",
                 "rep.debug":"ステップ実行を開始", "rep.advance":"次の命令を実行",
                 "rep.pause":"マクロを一時停止", "rep.resume":"マクロを再開",
                 "rep.cancel":"マクロをキャンセル", "rep.check":"必要条件を確認",
@@ -2603,6 +2687,7 @@ package {
         }
 
         public function text(key:String):String {
+            if (key == "rep") return text("macros");
             if (key == "worldMap.back") return text("ui.back");
             if (/^worldMap\.(center|coordinates|toScanner)$/.test(key)) return text("cursor." + key.substr(9));
             if (/^worldMap\.(next|previous)(Category)?$/.test(key)) return text("scanner." + key.substr(9));

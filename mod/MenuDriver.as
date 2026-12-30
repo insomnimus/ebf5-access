@@ -7,7 +7,19 @@ package {
     public class MenuDriver {
         private var game:MovieClip;
         private var domain:ApplicationDomain;
-        private var speak:Function;
+        private var announceSpeech:Function;
+        private var cancelledThisFrame:Boolean;
+
+        private function speak(text:String, interrupt:Boolean = true):void {
+            announceSpeech(text, interrupt && !cancelledThisFrame);
+        }
+
+        // Let the response to the same input follow the cancellation announcement.
+        public function cancelPlayback():void {
+            if (!rep.active) return;
+            rep.cancel();
+            cancelledThisFrame = true;
+        }
         private var options:Object;
         private var pendingMedals:Array = [];
         private var locale:Localization;
@@ -21,6 +33,7 @@ package {
         public var cursor:MapCursor;
         public var scanner:MapScanner;
         public var rep:RepInterpreter;
+        public var macros:MacroPanel;
         private var world:Overworld;
         public var combat:Combat;
         private var buffers:ItemBuffers;
@@ -44,7 +57,7 @@ package {
         public function MenuDriver(root:MovieClip, gameDomain:ApplicationDomain, announce:Function, config:ModConfig, footsteps:Footsteps) {
             game = root;
             domain = gameDomain;
-            speak = announce;
+            announceSpeech = announce;
             options = domain.getDefinition("Options");
             sounds = new InterfaceSounds(options);
             locale = new Localization(options, domain.getDefinition("text.SetStrings"));
@@ -54,6 +67,7 @@ package {
             dialogue = new Dialogue(domain, locale, automaticSpeech);
             cursor = new MapCursor(domain, locale, speak, config, footsteps);
             scanner = new MapScanner(domain, locale, speak, config, cursor);
+            macros = new MacroPanel(game, domain, locale, speak, config, scanner, rep, sounds);
             buffers = new ItemBuffers(domain, locale, speak);
             combat = new Combat(domain, locale, automaticSpeech, sounds, buffers, config);
             world = new Overworld(locale, speak, footsteps, cursor, scanner, domain, sounds, buffers);
@@ -69,6 +83,14 @@ package {
         public function update(refresh:Boolean = false, restore:Boolean = false):void {
             var languageChanged:Boolean = locale.selectLanguage(options.language);
             if (languageChanged) search = null;
+            if (macros.active) {
+                if (macros.valid) {
+                    if (languageChanged) macros.refresh();
+                    return;
+                }
+                macros.close();
+                search = null;
+            }
             if (overlay.active) {
                 world.release();
                 if (languageChanged) overlay.refresh();
@@ -76,7 +98,7 @@ package {
             }
             var state:GameState = new GameState(game);
             // Cancel before announcing the newly opened dialogue or panel.
-            if (rep.active && !state.allowsMovement) rep.cancel();
+            if (!state.allowsMovement) cancelPlayback();
             var current:MovieClip = state.current;
             var textbox:MovieClip = state.textbox;
             var hud:MovieClip = state.hud;
@@ -248,6 +270,7 @@ package {
         }
 
         private function currentView():Object {
+            if (macros.active) return macros.inspect();
             if (overlay.active) return overlay.inspect();
             if (world.active) return world.inspect();
             if (dialogue.active) return {screen:"dialogue", focused:0, actions:actions(),
@@ -292,12 +315,14 @@ package {
         }
 
         public function tick():void {
+            if (macros.active) macros.tick(!search);
             rep.tick();
             world.tick(options.sound);
             // Speak after automatic focus changes, in the order the game awarded them.
             for (var i:int = 0; i < pendingMedals.length; i++)
                 automaticSpeech(locale.format("medalUnlocked", pendingMedals[i]), i == 0);
             pendingMedals.length = 0;
+            cancelledThisFrame = false;
         }
 
         public function get enteringText():Boolean { return editor != null || search != null; }
@@ -339,10 +364,11 @@ package {
                 else textKey = true;
                 return true;
             }
-            var modal:Boolean = overlay.active;
+            var modal:Boolean = overlay.active || macros.active;
             var mode:String = dialogue.active && !world.treasureOpen ? "dialogues" : combat.menuOpen ? "menus" : combat.active ? "combat" :
                               world.active ? world.mode : index >= 0 ? "menus" : "global";
             var action:String = modal ? overlay.keyAction(key) : bindings.lookup(mode, key);
+            if (!action && (key || rep.playingInstalled)) cancelPlayback();
             if (!modal && dialogue.active && world.treasureOpen && !action)
                 action = bindings.lookup("dialogues", key);
             // Advance can share the default Activate key even on read-only rewards.
@@ -353,14 +379,21 @@ package {
                 input(action, true, code);
                 return true;
             }
-            if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 || overlay.actions().indexOf(action) >= 0)) input(action, true, code);
+            if (action && (!modal || Buffers.ACTIONS.indexOf(action) >= 0 ||
+                           (macros.active ? macros.actions() : overlay.actions()).indexOf(action) >= 0))
+                input(action, true, code);
             return (action && action.indexOf("rep.") == 0) || editor != null || modal || mode == "dialogues" || combat.active || page == "combat.victory" || world.handlesRepeat(action) || action == KeyBindings.OPEN ||
-                   action == "overworld.mapName" || action == "overworld.interact" ||
+                   action == "overworld.macros" || action == "overworld.mapName" || action == "overworld.interact" ||
                    (world.active && world.mode != "overworld");
         }
 
         public function input(action:String, keyboard:Boolean = false, code:uint = 0):Object {
             update(!search);
+            var playbackControl:Boolean = action.indexOf("rep.") == 0;
+            if (rep.playingInstalled || !playbackControl) {
+                cancelPlayback();
+                if (playbackControl) return keyboard ? null : inspect();
+            }
             if (editor) throw new Error("Use keyboard input while editing text");
             combat.events.queued = false;
             var destination:int = -1;
@@ -394,11 +427,17 @@ package {
                 buffers.input(action);
                 return keyboard ? null : inspect();
             }
+            if (macros.active) {
+                if (action != KeyBindings.OPEN) {
+                    macros.input(action, destination);
+                    return keyboard ? null : inspect();
+                }
+                macros.close();
+            }
             if (overlay.active || action == KeyBindings.OPEN) {
                 buffers.clear();
                 var depth:int = overlay.depth;
                 var focus:int = overlay.focus;
-                rep.cancel();
                 overlay.input(action, destination);
                 if (depth != overlay.depth) sounds.play(overlay.depth > depth ? "menuOpen" : "menuClose");
                 else if (focus != overlay.focus) sounds.play("selection");
@@ -418,14 +457,17 @@ package {
                 return keyboard ? null : inspect();
             }
             if (world.active) {
-                if (action.indexOf("rep.") == 0) {
+                if (playbackControl) {
                     world.release();
                     rep.input(action);
                     return keyboard ? null : inspect();
                 }
-                if (action.indexOf("overworld.") == 0 && action != "overworld.mapName" ||
-                    action == "cursor.walk" || action == "scanner.walk" || action.indexOf("labels.") == 0)
-                    rep.cancel();
+                if (action == "overworld.macros") {
+                    world.release();
+                    buffers.clear();
+                    macros.open();
+                    return keyboard ? null : inspect();
+                }
                 if (action.indexOf("labels.") == 0) {
                     world.release();
                     var target:Object = scanner.labelTarget(action);

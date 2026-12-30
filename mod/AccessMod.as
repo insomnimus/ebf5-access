@@ -18,6 +18,8 @@ package {
         private var footsteps:Footsteps;
         private var maps:Object;
         private var options:Object;
+        private static const MOUSE_INPUT:Array = [MouseEvent.MOUSE_DOWN, MouseEvent.RIGHT_MOUSE_DOWN,
+                                                   MouseEvent.MIDDLE_MOUSE_DOWN, MouseEvent.MOUSE_WHEEL];
         private var held:Object = {};
         private var textInput:TextField;
 
@@ -32,6 +34,7 @@ package {
             var config:ModConfig = new ModConfig();
             config.load(log);
             menu = new MenuDriver(game, domain, speak, config, footsteps);
+            menu.macros.load();
             // AIR translates layout and composition for focused input fields.
             textInput = new TextField();
             textInput.type = TextFieldType.INPUT;
@@ -44,7 +47,8 @@ package {
                 game.stage.addEventListener(KeyboardEvent.KEY_UP, onRelease, capture, 1000);
             }
             game.stage.addEventListener(Event.DEACTIVATE, clearHeld);
-            game.stage.addEventListener(MouseEvent.MOUSE_DOWN, onMouse, true, 1000);
+            for each (var mouseType:String in MOUSE_INPUT)
+                game.stage.addEventListener(mouseType, onMouse, true, 1000);
             game.addEventListener(Event.ENTER_FRAME, onFrame);
             // Transfer ownership only after the candidate has initialized successfully.
             events = new GameEvents();
@@ -62,12 +66,14 @@ package {
                     game.stage.removeEventListener(KeyboardEvent.KEY_DOWN, capture ? onCapture : onKey, capture);
                     game.stage.removeEventListener(KeyboardEvent.KEY_UP, onRelease, capture);
                 }
-                game.stage.removeEventListener(MouseEvent.MOUSE_DOWN, onMouse, true);
+                for each (var mouseType:String in MOUSE_INPUT)
+                    game.stage.removeEventListener(mouseType, onMouse, true);
                 game.stage.removeEventListener(Event.DEACTIVATE, clearHeld);
             }
             if (game) game.removeEventListener(Event.ENTER_FRAME, onFrame);
             if (footsteps) footsteps.dispose();
             if (menu) {
+                menu.macros.close(false);
                 menu.rep.cancel();
                 menu.sounds.dispose();
                 menu.cursor.dispose();
@@ -75,7 +81,7 @@ package {
             }
         }
 
-        private function onMouse(e:MouseEvent):void { menu.rep.cancel(); }
+        private function onMouse(e:MouseEvent):void { menu.cancelPlayback(); }
 
         private function clearHeld(e:Event):void { held = {}; menu.release(); }
 
