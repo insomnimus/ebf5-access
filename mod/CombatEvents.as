@@ -345,6 +345,8 @@ package {
                 case "healResolved":
                     item = result(unit);
                     if ("beforeHeal" in item) {
+                        // A completed heal can restore zero HP, including absorbed hits at full HP.
+                        item.hasHeal = true;
                         item.healing += Math.max(0, row.hp - item.beforeHeal);
                         item.resolvedHeal = true;
                         delete item.beforeHeal;
@@ -365,6 +367,7 @@ package {
                     if ([1,2,4,7,8,9].indexOf(row.style) < 0) return;
                     item = result(unit);
                     if (row.style == 2) {
+                        item.hasHeal = true;
                         if (!item.resolvedHeal) item.healing += Math.abs(row.amount);
                         item.resolvedHeal = false;
                     }
@@ -511,7 +514,7 @@ package {
                 parts.push(item.misses == 1 ? locale.text("combat.miss") : locale.format("combat.misses", String(item.misses)));
             }
             if (item.ticks) parts = parts.concat(item.ticks);
-            if (item.healing) parts.push(locale.format("combat.healed", String(item.healing)));
+            if (item.hasHeal || item.healing) parts.push(locale.format("combat.healed", String(item.healing)));
             parts = parts.concat(item.effects);
             if (item.weather) {
                 if (config.announceWeatherEffects) parts = parts.concat(item.weather.effects);

@@ -30,6 +30,7 @@ package {
         private var numbers:Object;
         private var mapData:Object;
         private var area:String;
+        private var mazeIndex:int = -1;
         private var footprints:Object;
         private var tracked:Array = [];
         private var glowTiles:Object;
@@ -70,8 +71,10 @@ package {
                 if (map && !map.stage) dispose();
                 return;
             }
-            var entered:Boolean = next != map;
+            var room:int = mapData.mapNo == 207 ? mapData.MY * 9 + mapData.MX : -1;
+            var entered:Boolean = next != map || room != mazeIndex;
             if (entered) {
+                mazeIndex = room;
                 map = next;
                 identities = new Dictionary(true);
                 numbers = {};
@@ -158,9 +161,26 @@ package {
         }
 
         private function currentName():String {
+            if (mapData.mapNo == 207) return mazeName(mapData.MX, mapData.MY);
             var coords:Array = maps.minimapCoords;
             var name:String = nameAt(coords[0], coords[1]) || locale.mapName(mapData.area);
             return labels.resolve(WorldLabels.mapKey(mapData.mapNo), name);
+        }
+
+        // Map 207 reuses one timeline for the entire wrapping 9 by 9 grid.
+        private static function mazeCoordinate(x:int, y:int):String {
+            return "ABCDEFGHI".charAt(x) + (y + 1);
+        }
+
+        private function roomKey():String {
+            if (mapData.mapNo == 207) return "map:207:" + mazeCoordinate(mapData.MX, mapData.MY);
+            return WorldLabels.mapKey(mapData.mapNo);
+        }
+
+        private function mazeName(x:int, y:int):String {
+            var coordinate:String = mazeCoordinate(x, y);
+            var name:String = labels.resolve("map:207", locale.mapName(mapData.MINESHAFT_MAZE));
+            return labels.resolve("map:207:" + coordinate, locale.format("map.mazeRoom", name, coordinate));
         }
 
         // Interior maps set their minimap location only after entry in MapData.
@@ -181,8 +201,10 @@ package {
             if (id <= 0) return fallback;
             var coords:Array = INTERIORS[id];
             var name:String;
-            // Freezeflame's seven rooms are outside the minimap name grid.
+            // The entrance and side rooms set MX and MY to their return ladder.
+            if (id == 207) return mazeName(mapData.MX, mapData.MY);
             if (id >= 200 && id <= 206) name = locale.mapName(mapData.FREEZEFLAME_DUNGEON);
+            else if (id >= 208 && id <= 210) name = locale.mapName(mapData.MINESHAFT_MAZE);
             else if (id == 333) name = locale.mapName(mapData.RAINBOW_RIVER);
             else if (coords) name = nameAt(coords[0], coords[1]);
             else {
@@ -213,8 +235,12 @@ package {
         private function exitName(edge:String):String {
             var x:int = maps.mapX;
             var y:int = maps.mapY;
-            // Maps.nextMap uses special routing for the maze, glitch maps and sea.
-            if (!(x == 14 && y == 1) && !(y == 6 && x >= 11 && x <= 16) && y < 10) {
+            if (mapData.mapNo == 207) {
+                x = mapData.MX + (edge == "left" ? -1 : edge == "right" ? 1 : 0);
+                y = mapData.MY + (edge == "up" ? -1 : edge == "down" ? 1 : 0);
+                return mazeName((x + 9) % 9, (y + 9) % 9);
+            }
+            if (!(y == 6 && x >= 11 && x <= 16) && y < 10) {
                 x += edge == "left" ? -1 : edge == "right" ? 1 : 0;
                 y += edge == "up" ? -1 : edge == "down" ? 1 : 0;
                 var row:Array = maps.mapMatrix[y];
@@ -544,7 +570,7 @@ package {
         public function labelTarget(action:String):Object {
             if (!map || !map.stage || !map.player || maps.outOfGrid(map.player.X, map.player.Y)) return null;
             if (action.indexOf("Map") >= 0)
-                return {labelKey:WorldLabels.mapKey(mapData.mapNo), base:area, mapLabel:true};
+                return {labelKey:roomKey(), base:area, mapLabel:true};
             if (action.indexOf("Cursor") >= 0) {
                 var point:Object = cursor.labelPoint();
                 var item:Object = cursorItems[point.y * width + point.x];

@@ -157,6 +157,8 @@ The letter shortcuts announce the item's name, distance, direction and position 
 
 Items and categories cycle in both directions. The scanner keeps your selection as the list reorders. If the item disappears, select another before walking or interacting. If the category becomes empty, Page Down and Page Up announce its name and “empty” until you switch categories. Category cycling then skips it while it remains empty.
 
+In Mineshaft Maze, columns run from A to I going east and rows run from 1 to 9 going south. The entrance ladder is in E5. The scanner announces the destination of each exit, including paths that wrap around the grid. You can rename each room separately.
+
 ### Custom labels
 
 Press **Shift+K** to rename the selected scanner item or **Shift+M** to rename the current map. After you hear the current name, type a replacement. **Backspace** deletes the last character. **Enter** saves and **Escape** cancels. An empty name also cancels.
