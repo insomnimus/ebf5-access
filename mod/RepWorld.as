@@ -360,6 +360,15 @@ package {
             }
             if (uint(getTimer() - progress) >= 10000) throw new Error(locale.text("rep.timeout"));
             if (busy) return false;
+            // A puzzle can start a hidden chest's fall before Chest increments
+            // map.busy. Keep the triggering action pending across that gap.
+            if (animation) {
+                for each (var entry:Object in objects) {
+                    if (entry.type != maps.CHEST) continue;
+                    var chest:Object = entry.ref || (entry.mc ? map.getChildByName(entry.mc) : null);
+                    if (chest && chest.stage && chest.state == -1 && chest.isPlaying) return false;
+                }
+            }
             animation = null;
             if (here != expected) throw new Error(locale.format("rep.actual", player.X + "," + player.Y));
             return dispatch();
