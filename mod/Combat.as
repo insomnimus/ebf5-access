@@ -226,6 +226,9 @@ package {
                 if (mark.target) unitRow(mark.target, mark);
                 else groups.push(mark);
             }
+            // The game creates foes first, but allies are on the left.
+            if (groups.length == 2 && groups[0].type == 1 && groups[1].type == 2)
+                groups.reverse();
             // Some spells create the alternative group before the single targets.
             for each (mark in groups) {
                 var label:String = [null,menu.targetAllFoes,menu.targetAllPlayers,menu.targetAll][mark.type];
