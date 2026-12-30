@@ -92,7 +92,9 @@ package {
         }
 
         // State belongs to the interaction, even when the object has a custom name.
-        public function describe(value:int, name:String):String {
+        public function describe(value:int, name:String, ref:Object = null):String {
+            if (value == 9 && ref && ref.item && ref.item.name)
+                return name + " (" + ref.item.name + ")";
             if (value != 26) return name;
             var ladder:Object = items.stepladder;
             return locale.format(ladder.quantity ? "gap.use" : "gap.requires", name, ladder.name);

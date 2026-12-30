@@ -270,7 +270,7 @@ package {
                 if (link) name = destinationName(link[0], name);
             }
             var base:String = labels.resolve(key, name);
-            var description:String = labels.describe(value, base);
+            var description:String = labels.describe(value, base, ref);
             itemLabels[id] = {labelKey:key, base:base, fallback:name, cursorName:description, value:value};
             var item:Object = {id:id, labelKey:key, x:x, y:y, name:description, usable:usable, edge:edge, group:group, generic:generic};
             items.push(item);
@@ -408,7 +408,7 @@ package {
             var key:String = WorldLabels.keyAt(mapData.mapNo, x, y, ref);
             var base:String = labels.resolve(key, name || labels.tileName(value, ref));
             list.push({id:ref ? identity(ref, tile) : "tile" + value + "#" + tile,
-                       name:labels.describe(value, base)});
+                       name:labels.describe(value, base, ref)});
         }
 
         // Bridged gaps and defeated foes skip addObject on subsequent visits.
