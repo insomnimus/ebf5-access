@@ -25,7 +25,7 @@ Once you're done, press "esc" to return to the title screen.
 ## Starting a new game
 Choose "New Game" from the title screen. This will directly start a game.
 
-### Matt's House
+#### Matt's House
 The first thing you'll see is a dialogue (more like a monologue in this instance), of our protagonist, Matt, playing a videogame and thinking out loud about it.
 There are 11 scenes in this dialogue. Press enter to advance it. You can re-announce the current scene by pressing "r".
 
