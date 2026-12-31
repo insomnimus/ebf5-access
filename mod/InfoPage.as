@@ -108,19 +108,27 @@ package {
         }
 
         private function quests():void {
-            var active:int = 0;
+            var ready:Array = [];
+            var active:Array = [];
+            var completed:Array = [];
             for each (var npc:Object in domain.getDefinition("NPCs").questListForDisplay) {
                 if (!npc.flag2) continue;
+                if (!npc.flag) completed.push(npc);
+                else if (npc.checkQuest(false)) ready.push(npc);
+                else active.push(npc);
+            }
+            addQuests(ready, locale.text("questReady"));
+            addQuests(active);
+            addQuests(completed, locale.text("questDone"));
+            summary = locale.format("activeQuests", String(ready.length + active.length)) + ", " + hud.questsMenu.txt2.text + " " + hud.questsMenu.txt3.text;
+        }
+
+        private function addQuests(group:Array, status:String = ""):void {
+            for each (var npc:Object in group) {
                 var names:Object = labels.quest(npc);
-                var value:String = names.location;
-                if (!npc.flag) value += ", " + locale.text("questDone");
-                else {
-                    active++;
-                    if (npc.checkQuest(false)) value += ", " + locale.text("questReady");
-                }
+                var value:String = names.location + (status ? ", " + status : "");
                 add(npc.nameID, names.name, value, npc);
             }
-            summary = locale.format("activeQuests", String(active)) + ", " + hud.questsMenu.txt2.text + " " + hud.questsMenu.txt3.text;
         }
 
         private function requirements(npc:Object):void {

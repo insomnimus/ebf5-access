@@ -272,7 +272,7 @@ On the list or card, **Ctrl+Down** and **Ctrl+Up** read character details includ
 
 | Shortcut | Tab | What you can do |
 |---|---|---|
-| Ctrl+1 | Quests | Browse discovered quests by NPC and location. Listen for quests ready to turn in. Read requirements and owned quantities with Ctrl+Down. Enter plays the NPC's sound. |
+| Ctrl+1 | Quests | Browse discovered quests by NPC and location. Quests ready to turn in come first, followed by other active quests, then completed quests. Read requirements and owned quantities with Ctrl+Down. Enter plays the NPC's sound. |
 | Ctrl+2 | Bestiary | Browse all scanned foes in one list. Enter opens the monster's details. Up and Down read stats, descriptions, resistances and drop chances, also available through buffers. Previous and Next switch monsters. Escape returns to the focused portrait. |
 | Ctrl+3 | Medals | Browse locked, unlocked and aced medals. Ctrl+Down reads the unlock condition. Enter on an unlocked medal requests achievement sync. |
 | Ctrl+4 | Records | Read 13 statistics, including play time, steps and maximum damage. |
