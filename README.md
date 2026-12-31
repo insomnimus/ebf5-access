@@ -19,7 +19,7 @@ The mod supports every language the game supports:
 * Traditional Chinese (繁體中文)
 
 ## What's Accessible?
-Everything with a few minor things, which will be done soon.
+Everything with a few minor exceptions, which will be done soon.
 The list of things that are accessible include, but are not limited to:
 - Menus
 - Overworld: including helpers like a scanner and a cursor
