@@ -1,0 +1,38 @@
+name "Solve the Giant Trees block puzzle"
+description "Enter from the west. Pushes the block onto the X and leaves you facing the reward chest."
+map 80
+
+assert-on push0 2,6 "Leave and re-enter the map from the west to reset the block."
+assert (walkable 1,6) "Enter Giant Trees from the west to reach the left side of the block."
+
+start
+move 1,6
+turn east
+activate
+assert-on push0 3,6
+move 2,6
+turn east
+activate
+assert-on push0 4,6
+move 3,6
+turn east
+activate
+assert-on push0 5,6
+
+move 5,7
+turn north
+activate
+assert-on push0 5,5
+move 6,5
+turn west
+activate
+assert-on push0 4,5
+move 4,6
+turn north
+activate
+assert-on push0 4,4
+
+move 2,3
+turn north
+speak -q "Block puzzle solved. Facing the chest."
+end
