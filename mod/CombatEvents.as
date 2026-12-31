@@ -126,6 +126,9 @@ package {
                         row.element = args[0].element;
                         row.damageType = args[0].type;
                         row.counter = args[0].isCounter;
+                        if (args[0].statusOnly && !source.dead &&
+                            (args[0].statusEffect != status.NONE || args[0].buffEffect != status.NONE))
+                            row.effectAttempt = !isWeather();
                         unit = source;
                         if (args[0].bonus == statusDamage && !unit.dead)
                             row.tick = tickSource(unit, args[0]);
@@ -144,10 +147,7 @@ package {
                         row.effect = args[0];
                         // Skills.initWeather replaces doWeather's plain selection before
                         // applying conditions. Summons share the casters but use their own skill.
-                        row.weather = skills.user != null &&
-                            (skills.user == weather.weatherPlayer || skills.user == weather.weatherFoe) &&
-                            (battle.selectedSkill == spells.weatherPlaceholder ||
-                             getQualifiedClassName(battle.selectedSkill) == "Object");
+                        row.weather = isWeather();
                         if (kind == "buff") {
                             row.positive = args[2];
                             row.value = unit.buffs[args[0]] - 100;
@@ -167,6 +167,13 @@ package {
                 log("Combat " + kind + ": " + error);
                 throw error;
             }
+        }
+
+        private function isWeather():Boolean {
+            return skills.user != null &&
+                (skills.user == weather.weatherPlayer || skills.user == weather.weatherFoe) &&
+                (battle.selectedSkill == spells.weatherPlaceholder ||
+                 getQualifiedClassName(battle.selectedSkill) == "Object");
         }
 
         private function label(unit:Object):String {
@@ -317,6 +324,7 @@ package {
                     // Weather also visits dead foes after their name bars disappear.
                     item = result(unit);
                     item.aliveBeforeHit = !row.dead;
+                    item.effectAttempt = row.effectAttempt;
                     item.tick = row.tick;
                     item.hitType = row.damageType;
                     item.hitElement = row.element;
@@ -326,6 +334,8 @@ package {
                     return;
                 case "hitResolved":
                     item = result(unit);
+                    if (item.effectAttempt && !row.dead) item.effectResolved = true;
+                    delete item.effectAttempt;
                     delete item.tick;
                     delete item.hitType;
                     delete item.hitElement;
@@ -392,6 +402,7 @@ package {
                     break;
                 case "status":
                     item = result(unit);
+                    item.statusApplied = true;
                     if (/^critical/.test(row.effect)) effect = locale.text("combat.critical");
                     else if (row.effect == "surrender") effect = locale.text("combat.surrender");
                     else {
@@ -521,6 +532,9 @@ package {
                 else announceResult(item.name, item.weather.effects, false);
             }
             if (item.life) parts.push(item.life);
+            // Wait for the whole action. Some successful statuses are intentionally silent.
+            if (!parts.length && item.effectResolved && !item.statusApplied && !item.scanned)
+                parts.push(locale.text("combat.noEffect"));
             if (parts.length) announceResult(item.name, parts);
         }
 
