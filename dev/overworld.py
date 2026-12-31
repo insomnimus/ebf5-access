@@ -401,8 +401,8 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         if initial["map"] == 23:
             self.assertEqual(scanner["mapName"], "Hope Harbor Beach")
             # Three separate openings on the west edge, each multiple tiles wide.
-            west = sorted(name for name in labels.values() if name.startswith("Matt's House"))
-            self.assertEqual(west, [f"Matt's House {n}" for n in range(1, 4)])
+            west = sorted(name for name in labels.values() if name.startswith("Outside Matt's House"))
+            self.assertEqual(west, [f"Outside Matt's House {n}" for n in range(1, 4)])
         if scanner["items"]:
             size = len(scanner["items"])
             self.assertTrue(press(33).endswith(f", {size} of {size}"))

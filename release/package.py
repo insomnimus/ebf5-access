@@ -21,7 +21,9 @@ with zipfile.ZipFile(candidate, "w", zipfile.ZIP_DEFLATED, strict_timestamps=Fal
             if file.is_file() and (suffixes is None or file.suffix in suffixes):
                 add(file, name + "/" + file.relative_to(root).as_posix())
 
-    for path in ["README.md", "REP.md", "LICENSE"]:
+    add("README.md" if Path("README.md").is_file() else "readme-dev.md", "README.md")
+    tree(Path("guide"), "guide", {".md"})
+    for path in ["REP.md", "LICENSE"]:
         add(path, path)
     if Path("MANUAL.md").exists():
         add("MANUAL.md", "MANUAL.md")

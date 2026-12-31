@@ -473,8 +473,8 @@ package {
                     // their place by timeline ID without creating a scanner target.
                     var chestName:String = ref.secret || ref.alpha == 0 ? locale.text("secretChest") : locale.text("tile.chest");
                     reserve(reserved, ref, cx, cy, 5, chestName);
-                    if (ref.state == 1 && cells[cy * width + cx] == 5) covered[cy * width + cx] = true;
-                    if (ref.state == -1) add(1, ref, cx, cy, locale.text("hiddenChest"), false);
+                    if (cells[cy * width + cx] == 5) covered[cy * width + cx] = true;
+                    if (ref.state == -1) stateful.push({ref:ref, state:ref.state});
                     continue;
                 }
                 if (ref.X == null || ref.Y == null || maps.outOfGrid(ref.X, ref.Y)) continue;

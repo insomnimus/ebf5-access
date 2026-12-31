@@ -4,8 +4,8 @@ EBF5 Access is an accessibility mod for [Epic Battle Fantasy 5](https://store.st
 The goal is complete keyboard-only accessibility, including menus,
 dialogue, combat, inventory, exploration and overworld navigation.
 
-The mod is under active development. See README.md for current
-capabilities and repository structure.
+Read [readme-dev.md](readme-dev.md) for current capabilities, keyboard
+controls and repository structure. The root README.md is for players.
 
 # Game Facts
 - Install dir: `C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5`
@@ -25,7 +25,7 @@ capabilities and repository structure.
 - `speech/`: Native Rust speech helper using Prism.
 - `decompiled/`: Local decompiled game source, gitignored.
 - `.tools/`: Local dependencies and development runtime, gitignored.
-- `README.md`: Repository structure and development workflow.
+- `readme-dev.md`: Feature reference, repository structure and development workflow.
 - `RESEARCH.md`: Initial technical research.
 
 # Architecture

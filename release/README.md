@@ -38,7 +38,7 @@ Ship exactly these two files from `.tools/release/`:
   curl over HTTPS and the public releases API for `insomnimus/ebf5-access`.
 - `EBF5-Access.zip` is the archive for both installation modes. Keep this asset
   name across tags. It includes the patches, mod, factory files, speech runtime,
-  licenses, README and Rep guide. Add a root `MANUAL.md` when available.
+  licenses, README, the player guide in `guide/` and the Rep guide. Add a root `MANUAL.md` when available.
 
 ## Publishing
 

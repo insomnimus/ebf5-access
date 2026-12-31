@@ -24,10 +24,11 @@ use crate::patch::{
 	ORIGINALS,
 };
 
-const OWNED: [&str; 7] = [
+const OWNED: [&str; 8] = [
 	"AccessMod.swf",
 	"speech",
 	"factory",
+	"guide",
 	"licenses",
 	"LICENSE",
 	"README.md",
@@ -240,6 +241,8 @@ fn round_trip() -> Result<()> {
 	let root = Path::new(&dir);
 	fs::create_dir(root)?;
 	let game = Path::new(r"C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5");
+	let originals = game.join(MOD).join("originals");
+	let game = if originals.is_dir() { &originals } else { game };
 	for (name, _) in ORIGINALS {
 		fs::copy(game.join(name), root.join(name))?;
 	}
@@ -252,6 +255,8 @@ fn round_trip() -> Result<()> {
 	assert!(!root.join("ebf5-access/installed.json").exists());
 	fs::write(&wrapper, original)?;
 	change(root, Some(&bytes))?;
+	let guide = root.join("ebf5-access/guide/index.md");
+	assert_eq!(fs::read(&guide)?, fs::read("../guide/index.md")?);
 	let user = root.join("ebf5-access/user");
 	fs::create_dir(&user)?;
 	fs::write(user.join("test"), "keep")?;
@@ -266,6 +271,7 @@ fn round_trip() -> Result<()> {
 		println!("{} {}", name, fs::metadata(root.join(name))?.len());
 	}
 	change(root, None)?;
+	assert!(!guide.exists());
 	for (name, digest) in ORIGINALS {
 		assert_eq!(hash(&fs::read(root.join(name))?), digest);
 	}

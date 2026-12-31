@@ -98,7 +98,14 @@ New-Item -ItemType Directory -Force "$dir/META-INF/AIR" | Out-Null
 Copy-Item dev/application.xml "$dir/META-INF/AIR/application.xml"
 Copy-Item "$Game/Epic Battle Fantasy 5.exe" "$dir/AccessDev.exe"
 Copy-Item "$Game/Adobe AIR" $dir -Recurse -Force
-python -B instrumentation/prepare.py $Game
+# Setup patches the live SWF in place. prepare.py verifies the original hash.
+$originals = Join-Path $Game 'ebf5-access/originals'
+$source = if (Test-Path -LiteralPath "$originals/Epic Battle Fantasy 5.swf" -PathType Leaf) {
+	$originals
+} else {
+	$Game
+}
+python -B instrumentation/prepare.py $source
 if ($LASTEXITCODE) { throw 'Combat instrumentation failed' }
 $app = Start-Process -WindowStyle Hidden -FilePath "$dir/AccessDev.exe" -WorkingDirectory (Resolve-Path $dir) -PassThru
 for ($i = 0; $i -lt 60; $i++) {

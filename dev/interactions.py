@@ -22,10 +22,10 @@ class InteractionTest(unittest.TestCase):
         self.assertEqual(press(71), [])
         self.assertEqual(request("state")["player"], initial["player"])
         self.assertEqual(press(32), [])
-        for item in initial["scanner"]["items"]:
+        items = initial["scanner"]["items"]
+        self.assertNotIn("map:152:chest4", [item["labelKey"] for item in items])
+        for item in items:
             request("input", action="scanner.next")
-            if item["name"] == "Unrevealed chest":
-                self.assertEqual(press(32, ctrl=True), ["Can't interact with Unrevealed chest"])
             if item["name"] == "Game console":
                 break
         else:

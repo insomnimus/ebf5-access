@@ -14,6 +14,8 @@ The launcher copies the installed runtime and launcher to ignored `.tools/dev`, 
 
 ## Game instrumentation
 
+When the release is installed, both `start.ps1` and `dev/dev.ps1 start` use the original game SWF from `ebf5-access/originals` in the Steam folder. Without that backup they use the game SWF in the installation root. Both paths require the supported original hash. Only the copy under `.tools/dev` is instrumented.
+
 `itemObtained` records a positive inventory change with `source` (steal, drop, treasure or shop), `type`, `id`, localized `name` and `amount`. The patch observes quantity and ownership writes in the four grant methods, excluding initialization, save loading and forge previews. Shop and treasure menus keep their own announcements. Steals and drops are spoken with the combat results and included in the battle log.
 
 To check Steal Item, take separate speech and event cursors before committing the skill. On success expect one steal event before display style 75, then one matching item announcement with the damage when the action advances. If dialogue opens, advance it before checking speech. A miss should produce neither a steal event nor an item announcement. For treasure, verify that an already-owned equip or spell produces no new event.
