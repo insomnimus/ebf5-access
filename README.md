@@ -2,7 +2,22 @@
 
 EBF5 Access aims to make Epic Battle Fantasy 5 playable by blind players using a keyboard and screen reader. The development build supports language selection, skipping the intro, the title menu, Continue, Custom Game, Options, Medals, Credits, dialogue, Items, Stats, Equips, Forge, Save, basic overworld controls and player turns in combat.
 
-## Starting and reloading
+## Installing on Windows
+
+Install Epic Battle Fantasy 5 through Steam and close the game. Run
+`EBF5-Access-Setup.exe` from the [GitHub releases](https://github.com/insomnimus/ebf5-access/releases).
+Use Up and Down to choose an action and Enter to continue. Tab moves between controls.
+
+- **Install online** lists releases by version and publication date. Choose Latest or a specific version.
+- **Install offline** opens a file picker. Choose a trusted `EBF5-Access.zip` without extracting it. The package includes executable code.
+- **Uninstall** restores both original SWFs and keeps your settings and macros.
+
+Confirm the game folder, or choose No to browse for a different Steam library.
+Launch the game from Steam after setup finishes. Run setup again to update.
+Keep the backups in `ebf5-access/originals` until you uninstall. Personal files belong
+in `ebf5-access/user`. Updates replace the bundled `factory` directory.
+
+## Starting and reloading the development build
 
 After [development setup](dev/README.md), close the Steam game and run these commands from the project root in PowerShell 7. Speech requires the [speech helper](speech/README.md). Add `-CaptureOnly` to either startup command for silent testing.
 
@@ -361,7 +376,7 @@ The smoke test expects a fresh language picker and returns to the title menu. Ca
 | `speech/` | Run `./speech/build.ps1` and restart the host to stage the new executable and DLLs. |
 | Python client or tests | Rerun the script. Start a fresh session if the test depends on initial game state. |
 
-The development host loads the game SWF directly. The Steam version runs it through `wrapper.swf` and `wrapper.html`. Verify Steam features and `.meow` saves separately. The development host and control server are development tools only.
+The development host loads the game SWF directly. The release preserves Steam's original launcher and loads the game in an AIR viewport inside the patched wrapper. Verify Steam features and `.meow` saves separately. The development host and control server are development tools only. See [building releases](release/README.md).
 
 ## Local files excluded from Git
 

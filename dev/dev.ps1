@@ -1,5 +1,5 @@
 param(
-	[ValidateSet('start', 'build', 'reload', 'watch')]
+	[ValidateSet('start', 'build', 'reload', 'watch', 'release')]
 	[string]$Action = 'reload',
 	[string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
 	[switch]$CaptureOnly,
@@ -33,14 +33,14 @@ function Build-Swf($Source, $Name, $Library) {
 	$flags = @(
 		'-load-config=', '-theme=', '-compiler.fonts.local-fonts-snapshot=',
 		'-compiler.fonts.managers=', '-library-path=', '-target-player=11.1',
-		'-swf-version=32', '-debug=true',
+		'-swf-version=32', $(if ($Action -eq 'release') { '-debug=false' } else { '-debug=true' }),
 		"-compiler.external-library-path=.tools/ffdec/flashlib/$Library.swc",
 		"-output=$dir/$Name.new.swf"
 	)
 	if ($Name -eq 'AccessMod') {
 		python -B dev/prepare_sounds.py
 		if ($LASTEXITCODE) { throw 'Sound preparation failed' }
-		$flags += "-compiler.source-path+=$dir/generated"
+		$flags += "-compiler.source-path+=.tools/dev/generated"
 	}
 	java -jar $compiler @flags $Source
 	if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
@@ -74,6 +74,12 @@ if ($Action -eq 'watch') {
 	}
 }
 
+if ($Action -eq 'release') {
+	$dir = '.tools/release'
+	New-Item -ItemType Directory -Force $dir | Out-Null
+	Build-Swf mod/AccessMod.as AccessMod airglobal
+	return
+}
 Update-Mod
 if ($Action -eq 'reload') { return }
 if (!$SkipCompile) { Build-Swf dev/host/Host.as Host airglobal }

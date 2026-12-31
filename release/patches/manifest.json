@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "sources": {
+    "release/patches.py": "f5db2ac8070a70a79fd64c19677e5f8e6fa6023922c9d12d3bfdd82f0b14d2b5",
+    "instrumentation/access/Viewport.as": "789a4a48ea1de118d90ef6819f6850a0460a1d0a8f7eaa172a39d5895bcab178",
+    "instrumentation/AccessBridge.as": "c051b83cbfe881d3e17b968743eaa03b2b74eccebf6a99ab8a53205aa959d1dd",
+    "instrumentation/CombatHooks.java": "34c82fe0189541773baf70d21afa6f80f671a367f9b7b322f475f5b4991334f9",
+    "instrumentation/prepare.py": "5909c3fa71763eca31b6af1ab3ac4d98d574e29088f3bf88834bc8915d268afe"
+  },
+  "files": [
+    {
+      "name": "Epic Battle Fantasy 5.swf",
+      "original": "c480ff0f61feb48cf8815a00ba6a6ddd4bcca20eaeaa82158981d2c3b0ae2b92",
+      "patch": "beb0c0b3d671ba18edfe30e6b048fd572ea4c8464889efd304fe881a997784b1",
+      "output": "17fc7d09aa9f248c0be4aa83fb0d729d6c6736f266d4619187a096d904488668",
+      "size": 333405448
+    },
+    {
+      "name": "wrapper.swf",
+      "original": "49a8369e9706211870d16babcab66db6803a747c48bcd84fb61eb4cafdcca139",
+      "patch": "241933a9545b4bf5c554a210227c58f66d75603f880f15139a5f43142156475e",
+      "output": "c75679580d0543e73fede09d571b9ba9f2db3b43becec37b5245ac7e37016483",
+      "size": 12700
+    }
+  ]
+}

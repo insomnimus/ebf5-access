@@ -57,6 +57,11 @@ capabilities and repository structure.
   separate cursors. See dev/README.md for the capture-only combat tests.
 - Steam releases must preserve the original launcher and wrapper integration.
   The isolated dev host and server are development tools only.
+- After editing instrumentation or the patch generator, run
+  `./release/build.ps1 -RebuildPatches` against pristine Steam files and
+  include the regenerated `release/patches/` files with the changes.
+  See `release/README.md`. Keep one whole-file xdelta3 patch per original
+  SWF in manifest order. Recompress with zlib level 6 on install.
 
 # Development Workflow
 - Run commands from the repository root using PowerShell 7.
