@@ -1,0 +1,81 @@
+name "Solve the Four Switches block puzzle"
+description "Enter from Cursed Grove 2 at the lower west entrance. Places all three blocks on the marks."
+map 79
+assert-on push0 2,9 "Leave and re-enter from Cursed Grove 2 to reset the blocks."
+assert-on push1 9,9 "Leave and re-enter from Cursed Grove 2 to reset the blocks."
+assert-on push2 13,9 "Leave and re-enter from Cursed Grove 2 to reset the blocks."
+assert (walkable 1,9) "Enter from Cursed Grove 2 at the lower west entrance."
+
+start
+
+move 1,9
+turn east
+activate
+assert-on push0 3,9
+move 2,9
+turn east
+activate
+assert-on push0 4,9
+move 3,9
+turn east
+activate
+assert-on push0 5,9
+move 4,9
+turn east
+activate
+assert-on push0 6,9
+move 5,9
+turn east
+activate
+assert-on push0 7,9
+move 6,9
+turn east
+activate
+assert-on push0 8,9
+
+move 9,10
+turn north
+activate
+assert-on push1 9,8
+move 9,9
+turn north
+activate
+assert-on push1 9,7
+move 7,9
+turn east
+activate
+assert-on push0 9,9
+
+move 9,10
+turn north
+activate
+assert-on push0 9,8
+
+move 8,7
+turn east
+activate
+assert-on push1 10,7
+move 9,7
+turn east
+activate
+assert-on push1 11,7
+move 9,9
+turn north
+activate
+assert-on push0 9,7
+move 11,8
+turn north
+activate
+assert-on push1 11,6
+
+move 13,10
+turn north
+activate
+assert-on push2 13,8
+move 13,9
+turn north
+activate
+assert-on push2 13,7
+
+speak -q "Block puzzle solved."
+end

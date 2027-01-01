@@ -1,0 +1,30 @@
+name "Open the Four Switches spike passage"
+description "Sets the four switches and crosses the spikes to face the northeast chest."
+map 79
+
+assert (walkable 14,9) "Start on the south side of the spikes, near the switches."
+
+start
+# Leave the bottom switch off and the upper three on.
+if switch0.flipped {
+    activate switch0
+    assert (!switch0.flipped)
+}
+if !switch1.flipped {
+    activate switch1
+    assert (switch1.flipped)
+}
+if !switch2.flipped {
+    activate switch2
+    assert (switch2.flipped)
+}
+if !switch3.flipped {
+    activate switch3
+    assert (switch3.flipped)
+}
+
+assert (walkable 14,4) "The spike passage is still blocked."
+move 14,4
+turn west
+speak -q "Spike passage open."
+end
