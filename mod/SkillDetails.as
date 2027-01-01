@@ -117,14 +117,16 @@ package {
             effect = stats.buffEffect;
             if (!effect || effect == "none") return;
             prev = old && old.buffEffect == effect ? old : null;
+            var negative:Boolean = stats.buffDegree < 0;
+            var label:String = negative ? locale.text("debuff") : menu.buff;
             for each (var stat:String in (BUFFS[effect] || [effect])) {
-                var buff:String = menu.buff + " " + equipment.statName(stat) + " " + amount(stats, prev, "buffDegree", "%", true);
+                var buff:String = label + " " + equipment.statName(stat) + " " + amount(stats, prev, "buffDegree", "%", true);
                 if (stats.buffChance) buff += ", " + amount(stats, prev, "buffChance", "%");
                 if (help) {
                     // StatusIcon uses seven positive entries followed by seven negative ones.
                     var slot:int = buffInfo.BUFFS.indexOf(stat);
                     if (slot >= 0 && slot < 7) {
-                        var tip:Array = buffInfo.descriptions[slot + (stats.buffDegree < 0 ? 7 : 0)];
+                        var tip:Array = buffInfo.descriptions[slot + (negative ? 7 : 0)];
                         help[lines.length] = [tip[0] + ". " + tip[1]].concat(equipment.attributeHelp({buff:stat}));
                     }
                 }
