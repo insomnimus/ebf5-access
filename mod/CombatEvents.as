@@ -29,7 +29,9 @@ package {
         private var strings:Object;
         public function get queued():Boolean { return Boolean(session.queued); }
         public function set queued(value:Boolean):void { session.queued = value; }
-        public function get hasSelection():Boolean { return Boolean(move); }
+        public function selectionFallback(message:String):void {
+            if (!move) announce(message, config.announcePlayerActions);
+        }
 
         public function CombatEvents(domain:ApplicationDomain, reader:CombatDetails, language:Localization,
                                      announce:Function, config:ModConfig) {
@@ -110,6 +112,8 @@ package {
                         unit = args[0];
                         row.actor = unitId(battle.currentPlayer);
                         var selected:Object = source.selectedSkill;
+                        // All-target moves can have a null target, just like a forced Skip.
+                        row.manual = !(source.timesUp && selected == spells.skip);
                         if (args[1] && selected && "alternative" in selected && selected.alternative)
                             selected = selected.alternative;
                         row.move = selected ? selected.name : "";
@@ -220,7 +224,8 @@ package {
 
         // Selection, animation, cast and individual hits can all describe one action.
         // Keep the first announcement across reloads until the game advances.
-        private function begin(unit:Object, name:String = null, counter:Boolean = false, hint:String = null):void {
+        private function begin(unit:Object, name:String = null, counter:Boolean = false, hint:String = null,
+                               manual:Boolean = false):void {
             if (!unit) return;
             if (actor && session.unknownCaster != unitId(unit)) return;
             // Weather and summons can send hits via synthetic PlayerWeather/WeatherFoe units.
@@ -238,7 +243,8 @@ package {
             if (starting && (counter || battle.counter || battle.foeCounter || globals.counter))
                 announce(locale.text("combat.counter"));
             if (!session.unknownCaster)
-                announce(name ? locale.format("combat.uses", actor, name) : locale.format(key, actor));
+                announce(name ? locale.format("combat.uses", actor, name) : locale.format(key, actor),
+                         !manual || config.announcePlayerActions);
         }
 
         // A random animation may still lead to a named cast. Commit the fallback
@@ -285,7 +291,7 @@ package {
                     if (unit) announce(locale.format("combat.joins", label(unit)));
                     return;
                 case "select":
-                    if (row.move) begin(battle.currentPlayer, row.move);
+                    if (row.move) begin(battle.currentPlayer, row.move, false, null, row.manual);
                     return;
                 case "gearCast":
                     // A weapon can follow a hit without an intervening advance.
@@ -385,8 +391,10 @@ package {
                         if (!item.resolvedHeal) item.healing += Math.abs(row.amount);
                         item.resolvedHeal = false;
                     }
-                    else if (row.style == 4) item.misses = int(item.misses) + 1;
-                    else {
+                    else if (row.style == 4) {
+                        item.misses++;
+                        item.missAlly = item.hitAlly;
+                    } else {
                         if (row.style == 7 || row.style == 8)
                             effect = locale.text(row.style == 7 ? "combat.strong" : "combat.weak");
                         if (item.tick) {
@@ -467,6 +475,10 @@ package {
             results.length = 0;
         }
 
+        private function showHitCount(ally:Boolean):Boolean {
+            return ally ? config.announceAllyDamageHitCount : config.announceEnemyDamageHitCount;
+        }
+
         // Group at report time so a settings change applies to the whole action.
         private function damageGroups(hits:Array):Array {
             var groups:Array = [];
@@ -482,7 +494,7 @@ package {
                 var key:String = type + ":" + element;
                 var group:Object = byKey[key];
                 if (!group) {
-                    group = {type:type, element:element, damage:0, hits:0, effects:[]};
+                    group = {type:type, element:element, damage:0, hits:0, showHits:showHitCount(hit.ally), effects:[]};
                     byKey[key] = group;
                     groups.push(group);
                 }
@@ -521,13 +533,15 @@ package {
             var groups:Array = damageGroups(item.damageHits);
             for each (var group:Object in groups) {
                 parts = [damageText(group)];
-                if (group.hits > 1) parts.push(locale.format("combat.hits", String(group.hits)));
+                if (group.showHits && group.hits > 1) parts.push(locale.format("combat.hits", String(group.hits)));
                 parts = parts.concat(group.effects);
                 // Keep target-wide results on the last announcement only.
                 if (group != groups[groups.length - 1]) announceResult(item.name, parts);
             }
             if (!groups.length && item.misses && !item.ticks && !item.healing) {
-                parts.push(item.misses == 1 ? locale.text("combat.miss") : locale.format("combat.misses", String(item.misses)));
+                if (item.misses > 1 && showHitCount(item.missAlly))
+                    parts.push(locale.format("combat.misses", String(item.misses)));
+                else parts.push(locale.text("combat.miss"));
             }
             if (item.ticks) parts = parts.concat(item.ticks);
             if (item.hasHeal || item.healing) parts.push(locale.format("combat.healed", String(item.healing)));

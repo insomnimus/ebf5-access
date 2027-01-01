@@ -386,7 +386,7 @@ package {
                 MenuDriver.click(MovieClip(object));
                 if (!hud.commandMenu.visible) {
                     reset();
-                    if (!events.hasSelection) events.announce(message);
+                    events.selectionFallback(message);
                     return;
                 }
             }

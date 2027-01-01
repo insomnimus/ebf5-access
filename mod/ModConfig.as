@@ -92,6 +92,10 @@ package {
 
         public function toggleGround():Boolean { return save("skipGround", !skipGround); }
 
+        public function get announcePlayerActions():Boolean { return data.announcePlayerActions !== false; }
+        public function get announceAllyDamageHitCount():Boolean { return data.announceAllyDamageHitCount !== false; }
+        public function get announceEnemyDamageHitCount():Boolean { return data.announceEnemyDamageHitCount !== false; }
+
         public function get announceCombatItems():Boolean { return data.announceCombatItems !== false; }
 
         public function get announceWeatherEffects():Boolean { return data.announceWeatherEffects !== false; }

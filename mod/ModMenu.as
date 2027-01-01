@@ -74,6 +74,8 @@ package {
                             value:locale.text(config.announceCombatItems ? "checked" : "unchecked")});
                 items.push({id:"announceWeatherEffects", label:locale.text("announceWeatherEffects"), role:"checkbox",
                             value:locale.text(config.announceWeatherEffects ? "checked" : "unchecked")});
+                items.push({id:"announcePlayerActions", label:locale.text("announcePlayerActions"), role:"checkbox",
+                            value:locale.text(config.announcePlayerActions ? "checked" : "unchecked")});
                 button("enemyDamageVerbosity");
                 button("allyDamageVerbosity");
                 button("randomEffectAnnouncements");
@@ -84,7 +86,7 @@ package {
                             value:locale.text(config.announceGearEffects ? "checked" : "unchecked")});
             } else if (id == "enemyDamageVerbosity" || id == "allyDamageVerbosity") {
                 var side:String = id == "allyDamageVerbosity" ? "Ally" : "Enemy";
-                for each (var detail:String in ["Type", "Element"]) {
+                for each (var detail:String in ["Type", "Element", "HitCount"]) {
                     var key:String = "announce" + side + "Damage" + detail;
                     items.push({id:key, label:locale.text("announceDamage" + detail), role:"checkbox",
                                 value:locale.text(config[key] ? "checked" : "unchecked")});
