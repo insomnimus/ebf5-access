@@ -20,6 +20,8 @@ package {
         private var domain:ApplicationDomain;
         private var gameRoot:MovieClip;
         private var speech:Speech;
+        private var activity:File;
+        private var activitySize:Number;
 
         public function Host() {
             // The Steam viewport loads this SWF off-stage and calls start itself.
@@ -43,6 +45,9 @@ package {
         }
 
         private function initialize():void {
+            activity = directory.resolvePath("activity.jsonl");
+            activitySize = 0;
+            note("start", steam ? "Steam" : "isolated");
             speech = new Speech(record, fileBytes("capture-only").toString() == "True", directory);
             NativeApplication.nativeApplication.addEventListener(Event.EXITING, cleanup);
             loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, error);
@@ -50,6 +55,8 @@ package {
         }
 
         private function cleanup(e:Event = null):void {
+            if (gameRoot && gameRoot.stage)
+                gameRoot.stage.removeEventListener(KeyboardEvent.KEY_DOWN, navigation, true);
             if (server) {
                 server.close();
                 server = null;
@@ -69,7 +76,40 @@ package {
             return data;
         }
 
+        // Close each line before returning to AIR. A hung frame cannot flush a timer.
+        private function note(kind:String, value:String):void {
+            if (!activity) return;
+            try {
+                if (kind == "start" && activity.exists) activitySize = activity.size;
+                if (activitySize >= 1024 * 1024) {
+                    activity.moveTo(directory.resolvePath("activity.previous.jsonl"), true);
+                    activity = directory.resolvePath("activity.jsonl");
+                    activitySize = 0;
+                }
+                var stream:FileStream = new FileStream();
+                stream.open(activity, FileMode.APPEND);
+                try {
+                    var line:String = JSON.stringify({time:new Date().time, ms:getTimer(),
+                        generation:generation, kind:kind, value:value.substr(0, 2048)}) + "\n";
+                    stream.writeUTFBytes(line);
+                    activitySize += line.length;
+                } finally { stream.close(); }
+            } catch (ignored:Error) { activity = null; }
+        }
+
+        private function navigation(e:KeyboardEvent):void {
+            var code:uint = e.keyCode;
+            if (code == 13 || code == 27 || (code >= 33 && code <= 40))
+                note("navigation", String(code));
+        }
+
+        private function announce(text:String, interrupt:Boolean = true):void {
+            note(interrupt ? "speak" : "queue", text);
+            speech.speak(text, interrupt);
+        }
+
         private function record(message:String):void {
+            note("log", message);
             log.push({ms:getTimer(), message:message.substr(0, 2048)});
             if (log.length > 100) log.shift();
         }
@@ -82,6 +122,8 @@ package {
         private function ready(e:Event):void {
             domain = game.contentLoaderInfo.applicationDomain;
             gameRoot = MovieClip(game.content);
+            if (gameRoot.stage)
+                gameRoot.stage.addEventListener(KeyboardEvent.KEY_DOWN, navigation, true, 10000);
             server = new ControlServer(command);
             record("game initialized");
             reload(function(result:Object):void { record(JSON.stringify(result)); });
@@ -109,7 +151,7 @@ package {
                 case "speech": reply(speech.read(req.since == null ? 0 : Number(req.since))); return;
                 case "say":
                     if (!(req.text is String)) throw new Error("Missing speech text");
-                    speech.speak(req.text, !req.queue);
+                    announce(req.text, !req.queue);
                     reply({speech:speech.mode});
                     return;
                 case "log": reply(log); return;
@@ -157,7 +199,7 @@ package {
                 try {
                     var mod:Object = next.content;
                     if (!(mod.command is Function && mod.dispose is Function)) throw new Error("Bad mod contract");
-                    mod.start(gameRoot, domain, record, speech.speak);
+                    mod.start(gameRoot, domain, record, announce);
                 } catch (err:Error) { fail(err); return; }
                 detach();
                 var previous:Loader = active;

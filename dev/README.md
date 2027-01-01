@@ -12,6 +12,12 @@ python dev/client.py log
 
 The launcher copies the installed runtime and launcher to ignored `.tools/dev`, prepares an instrumented Game.swf there and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
 
+## Diagnosing freezes
+
+Both dev launch modes start a hidden 32-bit Windows PowerShell monitor after the host is ready. It checks the game window independently of the dev server. After two consecutive unresponsive checks it saves two native minidumps and thread reports two seconds apart under `.tools/dev/hangs/<timestamp>-<pid>/`. Leave the game open for about 20 seconds after a freeze to allow capture. The monitor rearms after the window responds and exits with the game. Check `.tools/dev/hang-monitor.err` for startup errors.
+
+The dev host records log messages, speech requests and navigation key codes (Enter, Escape, Page Up/Down, Home, End and arrows) in `.tools/dev/activity.jsonl`. It keeps one previous segment. The monitor copies both available segments into each incident folder. Read the previous segment first and look for the latest start marker. Dumps and speech can contain private data. Keep them local and delete old incident folders when finished. Direct Steam launches without the dev host do not run these diagnostics.
+
 ## Steam development
 
 Leave the EBF5 Access release installed. With the game closed, run `./start.ps1 -Steam -Compile` from the repository root. Omit `-Compile` to reuse the last build. Use `./reload.ps1 -Compile`, `./reload.ps1` or `./dev/dev.ps1 watch` as usual. Check for `"steam": true` in `python dev/client.py status`. Close the game normally. The dev server rejects `quit` in this mode.

@@ -31,6 +31,14 @@ if ($SkipCompile) {
 
 New-Item -ItemType Directory -Force $dir | Out-Null
 
+function Start-HangMonitor($ProcessId) {
+	# Match the AIR process architecture for native x86 thread contexts.
+	$ps32 = "$env:SystemRoot\SysWOW64\WindowsPowerShell\v1.0\powershell.exe"
+	Start-Process -WindowStyle Hidden -FilePath $ps32 -ArgumentList @(
+		'-NoProfile', '-NonInteractive', '-File', "`"$PSScriptRoot/hang-monitor.ps1`"", $ProcessId
+	) -RedirectStandardError "$dir/hang-monitor.err"
+}
+
 function Build-Swf($Source, $Name, $Library) {
 	$flags = @(
 		'-load-config=', '-theme=', '-compiler.fonts.local-fonts-snapshot=',
@@ -155,6 +163,7 @@ if ($Steam) {
 			[IO.File]::Move($backup, $mod, $true)
 		}
 	}
+	Start-HangMonitor (Get-Process 'Epic Battle Fantasy 5').Id
 	$status
 	return
 }
@@ -177,6 +186,7 @@ for ($i = 0; $i -lt 60; $i++) {
 	Start-Sleep -Milliseconds 500
 	$status = python dev/client.py status 2>$null
 	if (!$LASTEXITCODE -and ($status | ConvertFrom-Json).generation) {
+		Start-HangMonitor $app.Id
 		$status
 		return
 	}
