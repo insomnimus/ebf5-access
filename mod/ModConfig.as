@@ -93,8 +93,18 @@ package {
         public function get announceAttackSkills():Boolean { return data.announceAttackSkills !== false; }
         public function get announceGearEffects():Boolean { return data.announceGearEffects !== false; }
 
-        public function get announceDamageType():Boolean { return data.announceDamageType !== false; }
-        public function get announceDamageElement():Boolean { return data.announceDamageElement !== false; }
+        public function get announceEnemyDamageType():Boolean {
+            return ("announceEnemyDamageType" in data ? data.announceEnemyDamageType : data.announceDamageType) !== false;
+        }
+        public function get announceAllyDamageType():Boolean {
+            return ("announceAllyDamageType" in data ? data.announceAllyDamageType : data.announceDamageType) !== false;
+        }
+        public function get announceEnemyDamageElement():Boolean {
+            return ("announceEnemyDamageElement" in data ? data.announceEnemyDamageElement : data.announceDamageElement) !== false;
+        }
+        public function get announceAllyDamageElement():Boolean {
+            return ("announceAllyDamageElement" in data ? data.announceAllyDamageElement : data.announceDamageElement) !== false;
+        }
 
         public function get scannerSort():String {
             return SCANNER_SORTS.indexOf(data.scannerSort) >= 0 ? data.scannerSort : SCANNER_SORTS[0];

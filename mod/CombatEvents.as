@@ -122,7 +122,9 @@ package {
                         row.counter = args[0].isCounter;
                         break;
                     case "hit":
-                        row.actor = unitId(args[0].sender);
+                        var sender:Object = args[0].sender;
+                        row.actor = unitId(sender);
+                        row.ally = sender != null && sender.isPlayer && !(sender == weather.weatherPlayer && isWeather());
                         row.element = args[0].element;
                         row.damageType = args[0].type;
                         row.counter = args[0].isCounter;
@@ -326,6 +328,7 @@ package {
                     item.aliveBeforeHit = !row.dead;
                     item.effectAttempt = row.effectAttempt;
                     item.tick = row.tick;
+                    item.hitAlly = row.ally;
                     item.hitType = row.damageType;
                     item.hitElement = row.element;
                     if (!row.dead && !actor && row.actor && row.actor == unitId(skills.user) && skills.user != unit)
@@ -337,6 +340,7 @@ package {
                     if (item.effectAttempt && !row.dead) item.effectResolved = true;
                     delete item.effectAttempt;
                     delete item.tick;
+                    delete item.hitAlly;
                     delete item.hitType;
                     delete item.hitElement;
                     if (row.dead && item.aliveBeforeHit) {
@@ -390,7 +394,7 @@ package {
                             if (!item.ticks) item.ticks = [];
                             item.ticks.push(locale.format("combat.condition", name, locale.format("combat.damage", String(row.amount))));
                         } else {
-                            item.damageHits.push({amount:row.amount, damageType:item.hitType,
+                            item.damageHits.push({amount:row.amount, ally:item.hitAlly, damageType:item.hitType,
                                                   element:item.hitElement, effect:effect});
                             return;
                         }
@@ -469,11 +473,12 @@ package {
             var byKey:Object = {};
             for each (var hit:Object in hits) {
                 var type:String = "";
-                if (config.announceDamageType) {
+                if (hit.ally ? config.announceAllyDamageType : config.announceEnemyDamageType) {
                     if (hit.damageType == "attack") type = "damagePhysical";
                     if (hit.damageType == "magicAttack") type = "damageMagical";
                 }
-                var element:String = config.announceDamageElement && elements.indexOf(hit.element) >= 0 ? hit.element : "";
+                var showElement:Boolean = hit.ally ? config.announceAllyDamageElement : config.announceEnemyDamageElement;
+                var element:String = showElement && elements.indexOf(hit.element) >= 0 ? hit.element : "";
                 var key:String = type + ":" + element;
                 var group:Object = byKey[key];
                 if (!group) {

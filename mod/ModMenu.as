@@ -69,18 +69,21 @@ package {
                             value:locale.text(config.announceCombatItems ? "checked" : "unchecked")});
                 items.push({id:"announceWeatherEffects", label:locale.text("announceWeatherEffects"), role:"checkbox",
                             value:locale.text(config.announceWeatherEffects ? "checked" : "unchecked")});
-                button("damageVerbosity");
+                button("enemyDamageVerbosity");
+                button("allyDamageVerbosity");
                 button("randomEffectAnnouncements");
             } else if (id == "randomEffectAnnouncements") {
                 items.push({id:"announceAttackSkills", label:locale.text("announceAttackSkills"), role:"checkbox",
                             value:locale.text(config.announceAttackSkills ? "checked" : "unchecked")});
                 items.push({id:"announceGearEffects", label:locale.text("announceGearEffects"), role:"checkbox",
                             value:locale.text(config.announceGearEffects ? "checked" : "unchecked")});
-            } else if (id == "damageVerbosity") {
-                items.push({id:"announceDamageType", label:locale.text("announceDamageType"), role:"checkbox",
-                            value:locale.text(config.announceDamageType ? "checked" : "unchecked")});
-                items.push({id:"announceDamageElement", label:locale.text("announceDamageElement"), role:"checkbox",
-                            value:locale.text(config.announceDamageElement ? "checked" : "unchecked")});
+            } else if (id == "enemyDamageVerbosity" || id == "allyDamageVerbosity") {
+                var side:String = id == "allyDamageVerbosity" ? "Ally" : "Enemy";
+                for each (var detail:String in ["Type", "Element"]) {
+                    var key:String = "announce" + side + "Damage" + detail;
+                    items.push({id:key, label:locale.text("announceDamage" + detail), role:"checkbox",
+                                value:locale.text(config[key] ? "checked" : "unchecked")});
+                }
             } else if (id == "scannerSort" || id == "announceFront") {
                 var choices:Array = id == "scannerSort" ? ModConfig.SCANNER_SORTS : ModConfig.FRONT_MODES;
                 for each (var modeId:String in choices) button(modeId);
