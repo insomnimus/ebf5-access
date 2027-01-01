@@ -52,12 +52,25 @@ function Build-Swf($Source, $Name, $Library) {
 	[IO.File]::Move("$PWD/$dir/$Name.new.swf", "$PWD/$dir/$Name.swf", $true)
 }
 
-function Update-Mod {
-	if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
-	$root = "$dir/ebf5-access"
+function Copy-FactoryData($root) {
 	New-Item -ItemType Directory -Force $root | Out-Null
 	Copy-Item factory $root -Recurse -Force
+}
+
+function Update-Mod {
+	if (!$SkipCompile) { Build-Swf mod/AccessMod.as AccessMod airglobal }
+	Copy-FactoryData "$dir/ebf5-access"
 	if ($Action -in 'reload', 'watch') {
+		$status = python dev/client.py status
+		if ($LASTEXITCODE) { throw 'Could not identify the running dev host.' }
+		if (($status | ConvertFrom-Json).steam) {
+			# Reload has no -Game argument in the wrapper. Follow the running install.
+			$exe = (Get-Process 'Epic Battle Fantasy 5').Path
+			if (!$exe -or $exe.Count -ne 1) { throw 'Could not identify the running Steam game directory.' }
+			$install = Join-Path (Split-Path -LiteralPath $exe) 'ebf5-access'
+			if (!(Test-Path -LiteralPath "$install/installed.json")) { throw "Missing installation record in $install." }
+			Copy-FactoryData $install
+		}
 		python dev/client.py reload
 		if ($LASTEXITCODE) { throw 'Reload failed' }
 	}
@@ -66,7 +79,7 @@ function Update-Mod {
 if ($Action -eq 'watch') {
 	$previous = ''
 	while ($true) {
-		$stamp = (Get-ChildItem mod, extra-sounds, factory -Recurse -File -Include *.as, *.mp3, *.wav, *.json | ForEach-Object {
+		$stamp = (Get-ChildItem mod, extra-sounds, factory -Recurse -File -Include *.as, *.mp3, *.wav, *.json, *.rep | ForEach-Object {
 				"$($_.FullName):$($_.LastWriteTimeUtc.Ticks):$($_.Length)"
 			}) -join ','
 
@@ -128,6 +141,7 @@ if ($Steam) {
 	}
 	try {
 		[IO.File]::Replace($staged, $mod, $backup)
+		Copy-FactoryData $install
 		Start-Process -FilePath 'steam://rungameid/432350'
 		$status = python dev/client.py wait ready --timeout 60
 		if ($LASTEXITCODE -or !($status | ConvertFrom-Json).steam) {

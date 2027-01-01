@@ -18,6 +18,8 @@ Leave the EBF5 Access release installed. With the game closed, run `./start.ps1 
 
 Steam handles launch and achievements. This session uses real saves, installed settings, labels, macros and factory data. Use the isolated host for automation. Adding `-CaptureOnly` only silences speech. Changes to instrumentation require an updated installed release.
 
+Steam start, reload and watch copy the checkout’s `factory/` tree into the Steam installation’s `ebf5-access/factory/` before loading the mod, even when you skip compilation. Reload and watch detect Steam through the dev server. These changes persist after exit. Matching files are overwritten, extra files are retained and `user/` is untouched.
+
 The script checks both installed SWFs against the installer record and temporarily replaces `ebf5-access/AccessMod.swf` with the dev host. After startup or timeout it restores the installed mod. The running host reads the mod and speech helper from this checkout's `.tools/dev`. Normal Steam launches and release builds stay independent of the dev server.
 
 If PowerShell is killed during startup, close the game and check the installation's `ebf5-access` folder. If `AccessMod.swf` still matches `.tools/dev/Host.swf`, restore `AccessMod.swf.before-dev` over it. Remove any leftover `AccessMod.swf.dev-new` before retrying.
@@ -66,7 +68,7 @@ The persistent host owns the game Loader and TCP listener. Each rebuild gets a n
 
 The `state.scanner` object reports the active category, sorting mode, zero-based selection (-1 for none) and ordered items with stable IDs, coordinates and Manhattan distances from the cursor in `nearestCursor` mode and from the player otherwise.
 
-Build, start and reload copy `factory/` into `.tools/dev/ebf5-access/`. Watch also tracks factory JSON changes. Ship the same `factory/` directory under `ebf5-access/` beside the launcher. Leave `user/` intact on updates.
+Build, start and reload copy `factory/` into `.tools/dev/ebf5-access/`. Watch also tracks factory JSON and Rep script changes. Ship the same `factory/` directory under `ebf5-access/` beside the launcher. Leave `user/` intact on updates.
 
 Use the scanner item's `labelKey` in `factory/overworld-name-overrides/<code>.json` or `user/overworld-name-overrides/<code>.json`. Map keys use `map:21`, named objects use `map:21:push2`, and unnamed tiles use `map:21:tile:12,6`. The scanner's `id` remains separate for navigation and numbering. Both files map keys to strings such as `"Outside {0}"` or `"Game console"`. The optional `{0}` inserts the default name. User entries take precedence within the active language (`en`, `es`, `pt`, `fr`, `de`, `pl`, `ru`, `zh-Hans`, `zh-Hant`, `vi`, `ko`, `ja`). Reload after manual edits. Known exits resolve the destination map before applying any label specific to the exit. Interaction requirements are added after resolving the name.
 
