@@ -204,14 +204,14 @@ package {
         }
 
         private function medals():void {
-            for each (var icon:Object in gui.activeIcons) {
-                if (!icon || icon.parent != hud.medalsMenu) continue;
+            add("syncAll", locale.text("syncAll"), "", null, "button");
+            for each (var icon:Object in MenuDriver.orderedMedals(gui.activeIcons, hud.medalsMenu)) {
                 var medal:Object = icon.data;
                 var value:String = locale.text(medal.unlocked ? "unlocked" : "locked");
                 if (medal.aced) value += ", " + locale.text("aced");
                 add(medal.SID, medal.name, value, icon);
             }
-            summary = hud.medalsMenu.txt2.text + " " + hud.medalsMenu.txt3.text + "/" + rows.length;
+            summary = hud.medalsMenu.txt2.text + " " + hud.medalsMenu.txt3.text + "/" + (rows.length - 1);
             add("delete", hud.medalsMenu.txt4.text, "", null, "button");
         }
 
@@ -315,7 +315,8 @@ package {
                     else if (rows[index].id == "back") input("ui.back");
                     else focus();
                 } else if (tab == 2) showFoe(obj);
-                else if (tab == 3 && !obj) hud.medalsMenu.selectDelete();
+                else if (tab == 3 && rows[index].id == "syncAll") MenuDriver.syncMedals(data, locale, speak);
+                else if (tab == 3 && rows[index].id == "delete") hud.medalsMenu.selectDelete();
                 else if (tab == 3 && obj.data.unlocked && obj.onClick) obj.onClick(obj.data);
                 else if (tab == 5 && obj) {
                     hud.showCard(obj);

@@ -953,6 +953,11 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertEqual(act("search.finish")["focused"], 0)
             medals = act("tab.next")
             self.assertEqual(medals["tabName"], "Medals")
+            self.assertEqual(medals["items"][0]["id"], "syncAll")
+            statuses = [row["value"].startswith("unlocked") for row in medals["items"][1:-1]]
+            self.assertEqual(statuses, sorted(statuses, reverse=True))
+            if not request("status")["steam"]:
+                self.assertEqual(act("ui.activate"), medals)
             self.assertEqual(medals["items"][-1]["id"], "delete")
             delete = act("ui.last")
             prompt = act("ui.activate")

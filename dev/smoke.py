@@ -71,6 +71,17 @@ class DevHostTest(OptionsChecks, unittest.TestCase):
             cues = request("state")["cues"]
             request("key", code=13)
             self.assertEqual(wait(screen)["focused"], 0)
+            if screen == "medals" and not before["steam"]:
+                medals = request("gui")
+                self.assertEqual(medals["items"][0]["label"], "Sync All")
+                statuses = [", unlocked." in row["label"] for row in medals["items"] if row["id"].startswith("medal.")]
+                self.assertEqual(statuses, sorted(statuses, reverse=True))
+                unlocked = sum(statuses)
+                cursor = request("speech")["next"]
+                request("key", code=13)
+                line, = request("speech", since=cursor)["lines"]
+                self.assertEqual(line["text"], f"Medals requested for Steam sync: {unlocked}")
+                self.assertEqual(request("gui"), medals)
             request("key", code=40)
             self.assertEqual(request("gui")["focused"], 1)
             request("key", code=27)

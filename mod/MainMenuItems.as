@@ -107,7 +107,8 @@ package {
                 return;
             }
             if (page == "medals" && menu.icons) {
-                for each (var icon:MovieClip in menu.icons) {
+                add("syncAll", locale.text("syncAll"), null, "button");
+                for each (var icon:MovieClip in MenuDriver.orderedMedals(menu.icons)) {
                     var medal:Object = icon.data;
                     add("medal." + medal.SID, medal.name + ", " + locale.text(medal.unlocked ? "unlocked" : "locked") + ". " + medal.desc,
                         medal.unlocked ? icon : null);

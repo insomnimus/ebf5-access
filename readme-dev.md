@@ -281,6 +281,8 @@ On the list or card, **Ctrl+Down** and **Ctrl+Up** read character details includ
 | Ctrl+4 | Records | Read 13 statistics, including play time, steps and maximum damage. |
 | Ctrl+5 | Cards | Read the total and four collection bonuses on the first row. Browse collected cards and use buffers for their perks, elements and descriptions. Enter displays a card. |
 
+Both Medals lists show unlocked medals first, keeping the game's order within each group. Press **Home** then **Enter** on **Sync All** to request Steam achievement sync for every unlocked medal. The announced count covers requests sent, not confirmations from Steam.
+
 **Delete** at the end of Medals resets medal progress across saves, the endless battle score and some unlockable options. The confirmation opens on **No**. Press **Escape** to cancel.
 
 ### Items and buffers

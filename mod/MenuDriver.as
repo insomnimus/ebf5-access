@@ -316,6 +316,27 @@ package {
 
         public function release(code:uint = 0):void { world.release(code); }
         public function keyRepeated(code:uint):void { world.keyRepeated(code); }
+        public static function orderedMedals(icons:Array, parent:MovieClip = null):Array {
+            var unlocked:Array = [];
+            var locked:Array = [];
+            for each (var icon:Object in icons) {
+                if (!icon || (parent && icon.parent != parent)) continue;
+                if (icon.data.unlocked) unlocked.push(icon);
+                else locked.push(icon);
+            }
+            return unlocked.concat(locked);
+        }
+
+        public static function syncMedals(icons:Array, locale:Localization, speak:Function):void {
+            var count:int = 0;
+            for each (var icon:Object in icons) {
+                if (!icon || !icon.data.unlocked || !icon.onClick) continue;
+                icon.onClick(icon.data);
+                count++;
+            }
+            speak(locale.format("medalSyncRequested", String(count)), true);
+        }
+
         public function medalUnlocked(name:String):void {
             pendingMedals.push(name);
         }
@@ -503,7 +524,10 @@ package {
             if (item.role == "slider" && action in VOLUME_DELTAS) {
                 volume(id, VOLUME_DELTAS[action]);
             } else if (action == "ui.activate" || action == "ui.back") {
-                if (action == "ui.activate" && item.role == "editable") {
+                if (previous == "medals" && id == "syncAll") {
+                    syncMedals(panel.icons, locale, speak);
+                    return {activated:id, screen:previous};
+                } else if (action == "ui.activate" && item.role == "editable") {
                     editor = new TextEditor(list.targets[id], locale, speak);
                     editor.start();
                     return keyboard ? null : inspect();
