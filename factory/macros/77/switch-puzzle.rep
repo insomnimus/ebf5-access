@@ -1,0 +1,51 @@
+name "Solve the Five Switches puzzle"
+description "Reveals the hidden chest south of the switches, then crosses the spikes and faces the northwest chest."
+map 77
+
+assert (walkable 12,8) "Start on the side with the five switches."
+
+start
+# Stand clear of the spikes before changing their positions.
+move 12,8
+if switch0.flipped {
+    activate switch0
+    assert (!switch0.flipped)
+}
+if !switch1.flipped {
+    activate switch1
+    assert (switch1.flipped)
+}
+if !exists chest5 {
+    # Code Breaker requires only the second and fourth switches on.
+    if switch2.flipped {
+        activate switch2
+        assert (!switch2.flipped)
+    }
+    if !switch3.flipped {
+        activate switch3
+        assert (switch3.flipped)
+    }
+    if switch4.flipped {
+        activate switch4
+        assert (!switch4.flipped)
+    }
+}
+
+# Open the route through 9,7 and 8,5.
+if !switch4.flipped {
+    activate switch4
+    assert (switch4.flipped)
+}
+if switch3.flipped {
+    activate switch3
+    assert (!switch3.flipped)
+}
+if !switch2.flipped {
+    activate switch2
+    assert (switch2.flipped)
+}
+assert (walkable 8,3) "The spike passage is still blocked."
+move 8,3
+turn west
+speak -q "Spike passage open."
+end

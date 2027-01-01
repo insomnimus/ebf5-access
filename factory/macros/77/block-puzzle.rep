@@ -1,0 +1,14 @@
+name "Solve the Five Switches block puzzle"
+description "Pushes the block north from the southwest side to open the shortcut."
+map 77
+
+assert-on push0 5,8 "Leave and re-enter the map to reset the block."
+assert (walkable 5,9) "Enter from the southwest side of the map."
+
+start
+move 5,9
+turn north
+activate
+assert-on push0 5,7
+speak -q "Block puzzle solved."
+end
