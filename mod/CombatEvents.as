@@ -116,6 +116,8 @@ package {
                         row.manual = !(source.timesUp && selected == spells.skip);
                         if (args[1] && selected && "alternative" in selected && selected.alternative)
                             selected = selected.alternative;
+                        // Battle.selectedSkill can still be Capture during the next enemy attack.
+                        session.captureTarget = selected == spells.capture && unit && !unit.isPlayer ? unitId(unit) : null;
                         row.move = selected ? selected.name : "";
                         if (!selected && source.currentMenu == "equip")
                             row.move = strings.getMenusFile().commands5.replace(/^\s+|\s+$/g, "");
@@ -309,7 +311,8 @@ package {
                 case "animation":
                     if (!unit) return;
                     // All three capture boxes play evade on the escaping foe.
-                    if (row.move == "evade" && battle.selectedSkill == spells.capture && unit == battle.selectedTarget) {
+                    if (row.move == "evade" && session.captureTarget && row.unit == session.captureTarget) {
+                        session.captureTarget = null;
                         announce(locale.format("combat.captureFailed", label(unit)));
                     } else if (row.move == "die" || row.move == "revive") {
                         result(unit).life = locale.text(row.move == "die" ? "combat.defeated" : "combat.revived");
@@ -375,6 +378,7 @@ package {
                 case "display":
                     // Capture scans the foe and can clear its bar before the naming prompt.
                     if (row.style == damageNumber.CAUGHT) {
+                        session.captureTarget = null;
                         announce(locale.format("combat.captured", unit.fname || label(unit)));
                         return;
                     }
@@ -469,6 +473,7 @@ package {
             if (finished || results.length) commitFallback();
             if (finished) {
                 session.pending = null;
+                session.captureTarget = null;
                 actor = move = null;
             }
             for each (var item:Object in results) report(item);
@@ -560,6 +565,7 @@ package {
         public function clear():void {
             entries.length = 0;
             session.pending = null;
+            session.captureTarget = null;
             session.unknownCaster = null;
             actor = move = null;
             queued = idle = false;
