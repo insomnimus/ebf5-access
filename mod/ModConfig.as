@@ -7,7 +7,13 @@ package {
         public static const SCANNER_SORTS:Array = ["nearestCursor", "nearest", "alphabetical"];
         public static const FRONT_MODES:Array = ["frontOff", "frontStep", "frontStop", "frontBump"];
         public static const MACRO_LEVELS:Array = ["quiet", "default", "actions", "verbose"];
+        public static const SEASONS:Array = ["off", "lunar", "valentines", "easter", "halloween", "christmas"];
         public var root:File;
+        public var seasonChanged:Function;
+
+        public function get forceSeason():String {
+            return SEASONS.indexOf(data.forceSeason) >= 0 ? data.forceSeason : "off";
+        }
 
         public function get macroVerbosity():String {
             return MACRO_LEVELS.indexOf(data.macroVerbosity) >= 0 ? data.macroVerbosity : "default";
@@ -115,6 +121,7 @@ package {
         public function save(section:String, value:Object):Boolean {
             if (!file.setValue(section, value)) return false;
             data = file.data;
+            if (section == "forceSeason" && seasonChanged != null) seasonChanged(forceSeason);
             if (bridge && (section == "disableIceSlipping" || section == "disableConveyorMovement"))
                 attachCheats(bridge);
             return true;

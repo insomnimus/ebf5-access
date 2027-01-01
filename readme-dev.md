@@ -128,6 +128,8 @@ Press **W** to move north, **S** south, **D** east and **A** west. Press **G** t
 
 Under **Alt+F10 → Mod Settings → Cheats**, enable **Disable slipping on ice** to walk normally on ice without Spiked Boots. This setting is off by default and applies across saves. It does not add boots to your inventory.
 
+**Force game season** in the same menu defaults to **Off**, which uses the computer’s date. Choose Lunar New Year, Valentine’s Day, Easter, Halloween or Christmas without changing the system clock. The setting applies across saves. Valentine’s Day also activates Lunar New Year, as it does in the game. Re-enter the map to refresh seasonal NPCs.
+
 The overworld cursor announces conveyor belts by travel direction, such as **Track north**. In the same Cheats menu, **Disable forced movement on conveyor belts** lets you walk across them normally. It defaults to off, applies across saves and keeps the direction announcements enabled.
 
 Under **Alt+F10 → Mod Settings → Overworld → Announce what's in front of you**, choose when to hear the tile you face.

@@ -57,6 +57,11 @@ package {
                 if (config.conveyorsAvailable)
                     items.push({id:"disableConveyorMovement", label:locale.text("disableConveyorMovement"), role:"checkbox",
                                 value:locale.text(config.disableConveyorMovement ? "checked" : "unchecked")});
+                items.push({id:"forceSeason", label:locale.text("forceSeason"), role:"picker",
+                            value:locale.text("season." + config.forceSeason)});
+            } else if (id == "forceSeason") {
+                for each (var season:String in ModConfig.SEASONS)
+                    items.push({id:season, label:locale.text("season." + season), role:"choice", value:""});
             } else if (id == "overworldSettings") {
                 items.push({id:"cursorFollows", label:locale.text("followOn"), role:"checkbox",
                             value:locale.text(config.follows ? "checked" : "unchecked")});
@@ -113,6 +118,7 @@ package {
             if (id == "scannerSort") index = ModConfig.SCANNER_SORTS.indexOf(config.scannerSort);
             if (id == "announceFront") index = ModConfig.FRONT_MODES.indexOf(config.announceFront);
             if (id == "macroVerbosity") index = ModConfig.MACRO_LEVELS.indexOf(config.macroVerbosity);
+            if (id == "forceSeason") index = ModConfig.SEASONS.indexOf(config.forceSeason);
             stack.push({id:id, index:index});
             refresh();
         }
@@ -184,7 +190,7 @@ package {
             } else if (action == "ui.activate") {
                 var item:Object = items[page.index];
                 if (item.role == "text") refresh();
-                else if (page.id == "scannerSort" || page.id == "announceFront" || page.id == "macroVerbosity") {
+                else if (page.id == "scannerSort" || page.id == "announceFront" || page.id == "macroVerbosity" || page.id == "forceSeason") {
                     var setting:String = page.id;
                     stack.pop();
                     refresh(config.save(setting, item.id) ? "" : locale.text("settingError") + " ");

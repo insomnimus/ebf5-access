@@ -37,6 +37,7 @@ There are extra features.
 - Opt-in cheats
 	* If you hate overworld puzzles, there are cheats to bypass it (assuming the macro for that puzzle is missing).
 	* This includes, for example, disabling slipping on ice.
+	* Under **Alt+F10 → Mod Settings → Cheats → Force game season**, choose a holiday or select **Off** (default) to use the real date. Re-enter the map to refresh seasonal NPCs. Valentine’s Day also activates Lunar New Year.
 
 
 ## Installing & Updating

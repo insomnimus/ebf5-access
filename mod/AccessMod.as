@@ -15,6 +15,8 @@ package {
         private var previous:String;
         private var menu:MenuDriver;
         private var events:GameEvents;
+        private var config:ModConfig;
+        private var forcedDate:Date;
         private var footsteps:Footsteps;
         private var maps:Object;
         private var options:Object;
@@ -31,8 +33,10 @@ package {
             maps = domain.getDefinition("Maps");
             options = domain.getDefinition("Options");
             footsteps = new Footsteps();
-            var config:ModConfig = new ModConfig();
+            config = new ModConfig();
             config.load(log);
+            config.seasonChanged = applySeason;
+            if (config.forceSeason != "off") applySeason(config.forceSeason);
             menu = new MenuDriver(game, domain, speak, config, footsteps);
             menu.macros.load();
             // AIR translates layout and composition for focused input fields.
@@ -55,7 +59,45 @@ package {
             events.start(domain, menu, log, config);
         }
 
+        private function applySeason(season:String):void {
+            // Flags reuses this date on every map change. February 14 also falls
+            // inside the game's Lunar New Year window.
+            var flags:Object = domain.getDefinition("Flags");
+            var date:Date = new Date();
+            switch (season) {
+                case "lunar": date.setMonth(0, 25); break;
+                case "valentines": date.setMonth(1, 14); break;
+                case "easter": date.setMonth(3, 1); break;
+                case "halloween": date.setMonth(9, 31); break;
+                case "christmas": date.setMonth(11, 25); break;
+            }
+            flags.date = date;
+            forcedDate = season == "off" ? null : date;
+            flags.checkSeason();
+            log("Season " + season + " lunar=" + flags.LUNAR.quantity + " valentines=" + flags.VALENTINES.quantity +
+                " easter=" + flags.EASTER.quantity + " halloween=" + flags.HALLOWEEN.quantity +
+                " christmas=" + flags.CHRISTMAS.quantity);
+
+            // Equips.init builds a shared shop list once and also resets ownership.
+            // Update only its seasonal entries, preserving randomized shops.
+            var equips:Object = domain.getDefinition("Equips");
+            var shop:Array = equips.EQUIP_SHOP_1;
+            if (!shop || options.altEquipLocations) return;
+            var seasonal:Array = [equips.santahat, equips.hollyhairpin, equips.pumpkinhead,
+                                  equips.spiderbobble, equips.heartpendant, equips.slimestaff, equips.luckyfish];
+            for (var i:int = shop.length - 1; i >= 0; --i)
+                if (seasonal.indexOf(shop[i]) >= 0) shop.splice(i, 1);
+            if (flags.CHRISTMAS.quantity) shop.push(equips.santahat, equips.hollyhairpin);
+            if (flags.HALLOWEEN.quantity) shop.push(equips.pumpkinhead, equips.spiderbobble);
+            if (flags.VALENTINES.quantity) shop.push(equips.heartpendant);
+            if (flags.EASTER.quantity) shop.push(equips.slimestaff);
+            if (flags.LUNAR.quantity) shop.push(equips.luckyfish);
+        }
+
         public function dispose():void {
+            if (config) config.seasonChanged = null;
+            // The next generation starts before the old one is disposed.
+            if (forcedDate && domain.getDefinition("Flags").date === forcedDate) applySeason("off");
             if (textInput) {
                 textInput.removeEventListener(TextEvent.TEXT_INPUT, onText);
                 releaseTextInput();
