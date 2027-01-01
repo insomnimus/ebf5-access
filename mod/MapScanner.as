@@ -550,7 +550,8 @@ package {
                         : group == 3 && types[i] == maps.FOE
                         ? enemyLabel(ref) : labels.tileName(value, ref, types[i]);
                     if (types[i] == maps.WARP) name = warpCatName(ref, name);
-                    var named:Boolean = (value == 32 || value == 7) && ref && ref.data && ref.data.name;
+                    var named:Boolean = (value == 32 || value == 7) && ref && ref.data &&
+                        (types[i] == maps.NPCMC || ref.data.name);
                     var item:Object = add(group, ref, x, y, name, value != 4 && value != 42, value, !named);
                     if (value == 13 && types[i] == maps.SWITCH && !WorldLabels.isMusicSwitch(ref))
                         stateful.push({ref:ref, state:ref.state, lever:item});

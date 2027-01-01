@@ -4,6 +4,10 @@ package {
     // Keys match Options constants. The order of the language buttons differs
     // from the numeric IDs, especially for the East Asian languages.
     public class Localization {
+        public static function npcName(name:String):String {
+            return name && /\S/.test(name) ? name : "???";
+        }
+
         private static const messages:Object = {
             ENGLISH: {
                 "macros":"Macros", "overworld.macros":"Open mod macros panel",

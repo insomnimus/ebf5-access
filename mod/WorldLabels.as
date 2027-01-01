@@ -46,9 +46,10 @@ package {
 
         public function quest(npc:Object):Object {
             var slot:Array = QUEST_SLOTS[npc.nameID];
-            if (!slot) return {name:npc.name, location:npc.location};
+            var name:String = Localization.npcName(npc.name);
+            if (!slot) return {name:name, location:npc.location};
             var key:String = mapKey(slot[0]);
-            return {name:resolve(key + ":npc" + slot[1], npc.name), location:resolve(key, npc.location)};
+            return {name:resolve(key + ":npc" + slot[1], name), location:resolve(key, npc.location)};
         }
 
         // Timeline names follow moving objects. Generated Flash names do not
@@ -78,7 +79,7 @@ package {
             if (value == 32 || value == 7) {
                 if (type == maps.WARP) return locale.text("tile.warpCat");
                 if (type == maps.BUNNY) return locale.text("tile.bunny");
-                if (type == maps.NPCMC && ref && ref.data && ref.data.name) return ref.data.name;
+                if (type == maps.NPCMC && ref && ref.data) return Localization.npcName(ref.data.name);
             }
             if (value == 5 && ref && ref.secret) return locale.text("secretChest");
             if (value == 13 && type == maps.SWITCH && isMusicSwitch(ref))

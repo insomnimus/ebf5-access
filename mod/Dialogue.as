@@ -34,7 +34,8 @@ package {
             var portrait:Boolean = battle || next.currentFrame == 3;
             var text:String = portrait ? next.texter.fullText : next.box2.text;
             var number:int = portrait ? next.emo.playerNo : 0;
-            var name:String = !battle && portrait && next.emo.namebox && next.NpcData ? next.NpcData.name : "";
+            var name:String = !battle && portrait && next.emo.namebox && next.NpcData
+                ? Localization.npcName(next.NpcData.name) : "";
             var current:int = battle ? 0 : next.page;
             if (!restore && next == box && page == current && raw == text &&
                 number == player && name == npc) return;
