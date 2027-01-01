@@ -319,11 +319,13 @@ Press Enter to equip or Escape to cancel. From the slot list, Escape closes Equi
 
 Press **Ctrl+R** to open Categories. Choose one of the 12 categories, including three separate flair pages, and press **Enter** to move to the equipment list. Use **Ctrl+Up/Down** to read the focused item's description and stats in a single buffer.
 
-Press **Enter** on equipment to open Upgrading. Use **Up/Down** to review the current level, description, stats, effects and cost. A signed change follows each value that changes at the next level. Each material lists the required amount followed by how many you own in parentheses. **End** jumps to Upgrade. Press **Enter** to spend the materials. The button is disabled if you lack materials. Fully upgraded equipment ends with a completion message.
+Press **Enter** on equipment to open its upgrade preview. **Current level** shows the item's stats and effects. **Next level** shows the upgraded values, signed changes in parentheses and any new effects. Use **Tab** or **Shift+Tab** to switch, or **Ctrl+1** and **Ctrl+2** to jump directly. Each tab remembers your position.
+
+Use **Up/Down** to review the details. Both tabs end with the upgrade cost and **Upgrade** button. Each material lists the required amount followed by how many you own in parentheses. **End** jumps to Upgrade. Press **Enter** to spend the materials. The button is disabled if you lack materials. Fully upgraded equipment has only the current level and ends with a completion message.
 
 On an upgrade stat, resistance or effect, use **Ctrl+Down** and **Ctrl+Up** to read the game’s explanations. Accuracy and Evade share a battle tip about hit chance. Paired resistances list available status descriptions separately. Special effects include related skill or status descriptions when available.
 
-Forge starts with Categories alone. Choosing a different category replaces the equipment list and closes Upgrading. Choosing a different item resets Upgrading to the first line. **Tab** and **Shift+Tab** cycle through the currently open tabs and remember your position in each. **Ctrl+1** through **Ctrl+3** jump directly to them. **Escape** closes Forge from any tab.
+**Escape** returns from either preview tab to the selected equipment, then to the selected category, then to the overworld.
 
 ### Stats
 

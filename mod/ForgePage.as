@@ -22,7 +22,8 @@ package {
         private var rows:Array;
         private var help:Object;
         private var tab:int;
-        private var indices:Array;
+        private var index:int;
+        private var positions:Array;
 
         public function ForgePage(domain:ApplicationDomain, language:Localization, announce:Function,
                                   cues:InterfaceSounds, reader:ItemBuffers) {
@@ -58,7 +59,7 @@ package {
                 if (restore) show(tab);
                 return;
             }
-            if (opening) indices = [0,0,0,0];
+            var returning:Object = selected;
             icons = gui.activeIcons;
             selected = item;
             level = item ? item.level : 0;
@@ -68,35 +69,48 @@ package {
                 // Disabled icons still represent owned equipment that can be inspected.
                 for each (var icon:Object in icons)
                     if (icon && icon.parent == hud.forgeMenu) choices.push(icon.data);
-                indices[1] = hud.previousChoice - 1;
-                indices[2] = Math.max(0, choices.indexOf(item));
             }
-            indices[3] = 0;
-            show(item ? 3 : listOpen ? 2 : 1, opening);
+            positions = [0,0,0];
+            tab = item ? 1 : 0;
+            if (item) index = 0;
+            else if (listOpen) index = Math.max(0, choices.indexOf(returning));
+            else index = opening ? 0 : hud.previousChoice - 1;
+            show(tab, opening);
+        }
+
+        private function get tabCount():int {
+            return selected ? (selected.upgradable() ? 2 : 1) : 0;
         }
 
         private function tabName():String {
-            return locale.text(["","categories","equipmentList","upgrading"][tab]);
+            return tab ? locale.text(tab == 1 ? "currentLevel" : "nextLevel") : "";
         }
 
         private function show(number:int, opening:Boolean = false):void {
-            if (tab && tab != number) sounds.play("tabChange");
-            tab = number;
+            if (tab != number) {
+                positions[tab] = index;
+                sounds.play("tabChange");
+                tab = number;
+                index = positions[tab];
+            }
             rows = [];
             var menu:Object = strings.getMenusFile();
-            if (tab == 1) {
+            var prefix:String = opening ? locale.pageName("overworld.forge") + ", " : "";
+            if (!listOpen) {
+                prefix += locale.text("categories");
                 for (var i:int = 1; i <= 12; i++) {
                     var label:String = menu["forge" + (i == 12 ? 22 : i)];
                     rows.push({id:"category" + i, role:"choice", label:clean(label), value:""});
                 }
-            } else if (tab == 2) {
+            } else if (!selected) {
+                prefix += locale.text("equipmentList");
                 for each (var item:Object in choices)
                     rows.push({id:item.SID, role:"choice", label:item.name, value:equipment.level(item)});
             } else {
+                prefix += Tabs.label(locale, tabName(), tab, tabCount);
                 upgradeRows(menu);
             }
-            var prefix:String = opening ? locale.pageName("overworld.forge") + ", " : "";
-            focus(prefix + Tabs.label(locale, tabName(), tab, populated) + ", ");
+            focus(prefix + ", ");
         }
 
         private function clean(text:String):String {
@@ -110,14 +124,15 @@ package {
 
         private function upgradeRows(menu:Object):void {
             var canLevel:Boolean = selected.upgradable();
-            line("name", selected.name + ", " + equipment.level(selected));
+            var upcoming:Boolean = tab == 2;
+            line("name", selected.name + ", " + menu.level + " " + (upcoming ? level + 1 : level));
             // The game appends active specials to the flavour text in setEquipStrings.
             var effects:String = "";
             var i:int;
             for (i = 0; i < level; i++) effects += strings.getSpecialDesc(selected, i);
             line("description", selected.description.substr(0, selected.description.length - effects.length));
             help = {};
-            var attributes:Array = equipment.attributes(selected, canLevel);
+            var attributes:Array = equipment.attributes(selected, upcoming);
             for (i = 0; i < attributes.length; i++) {
                 line("attribute" + i, attributes[i].label);
                 help["attribute" + i] = equipment.attributeHelp(attributes[i]);
@@ -130,7 +145,7 @@ package {
                 line("complete", menu.forge21);
                 return;
             }
-            var added:String = strings.getSpecialDesc(selected, level);
+            var added:String = upcoming ? strings.getSpecialDesc(selected, level) : "";
             if (clean(added)) {
                 line("new", menu.forge16 + " " + added);
                 help["new"] = equipment.specialHelp(selected, level, level + 1);
@@ -153,53 +168,46 @@ package {
                 speak(prefix + locale.text("noItems"), true);
                 return;
             }
-            var index:int = indices[tab];
-            if (tab == 2) buffers.addItem(choices[index]);
-            if (tab == 3 && help[rows[index].id])
+            if (listOpen && !selected) buffers.addItem(choices[index]);
+            if (selected && help[rows[index].id])
                 buffers.add(locale.text("details"), help[rows[index].id]);
             MenuDriver.announceItem(locale, speak, rows, index, prefix);
         }
 
-        private function get populated():int {
-            return selected ? 3 : listOpen ? 2 : 1;
-        }
-
         public function actions():Array {
-            return ["mod.open","ui.back","ui.read","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.activate"]
-                   .concat(Tabs.ACTIONS.slice(0, populated + 2));
+            var result:Array = ["mod.open","ui.back","ui.read","ui.up","ui.down","ui.first","ui.last","ui.previous","ui.next","ui.activate"];
+            return selected ? result.concat(Tabs.ACTIONS.slice(0, tabCount + 2)) : result;
         }
 
         public function inspect():Object {
-            return {screen:"overworld.forge", tab:tab, tabCount:populated, tabName:tabName(), items:rows,
-                    focused:rows.length ? indices[tab] : -1, actions:actions()};
+            var suffix:String = selected ? ".list.detail" : listOpen ? ".list" : "";
+            return {screen:"overworld.forge" + suffix, tab:tab, tabCount:tabCount, tabName:tabName(), items:rows,
+                    focused:rows.length ? index : -1, actions:actions()};
         }
 
         public function input(action:String, destination:int = -1):void {
-            var index:int = indices[tab];
             if (action == "ui.back") {
-                hud.closeMenus();
-            } else if (Tabs.ACTIONS.indexOf(action) >= 0) {
-                var number:int = Tabs.destination(action, tab, populated);
-                if (number != tab || (populated == 1 && (action == "tab.next" || action == "tab.previous")))
-                    show(number);
+                if (selected) hud.forgeMenu2.visible = false;
+                else if (listOpen) {
+                    hud.forgeMenu.visible = false;
+                    gui.removeIcons();
+                } else hud.closeMenus();
+            } else if (selected && Tabs.ACTIONS.indexOf(action) >= 0) {
+                var number:int = Tabs.destination(action, tab, tabCount);
+                if (number != tab || tabCount == 1) show(number);
             } else if (!rows.length) {
                 if (MenuDriver.shouldRead(action, rows.length) || action == "ui.activate") focus();
             } else if (action == "ui.activate") {
-                // Re-entering the same selection preserves its child tabs and their focus.
-                // A new native selection rebuilds the dependent tabs in update().
-                if (tab == 1) {
-                    if (populated >= 2 && hud.previousChoice == index + 1) show(2);
-                    else hud.selectForge(index + 1);
-                } else if (tab == 2) {
-                    if (choices[index] == selected) show(3);
-                    else hud.selectForgeEquip(choices[index]);
-                } else if (rows[index].id == "upgrade" && !rows[index].disabled &&
+                if (!listOpen) hud.selectForge(index + 1);
+                else if (!selected) hud.selectForgeEquip(choices[index]);
+                else if (rows[index].id == "upgrade" && !rows[index].disabled &&
                            selected.upgradable() && selected.hasMaterials()) {
                     hud.forgeMenu2.p0.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_DOWN, true));
                 } else MenuDriver.announceItem(locale, speak, rows, index);
             } else {
-                indices[tab] = MenuDriver.move(action, index, rows.length, destination);
-                if (indices[tab] != index) {
+                var next:int = MenuDriver.move(action, index, rows.length, destination);
+                if (next != index) {
+                    index = next;
                     sounds.play("selection");
                     focus();
                 } else if (MenuDriver.shouldRead(action, rows.length))

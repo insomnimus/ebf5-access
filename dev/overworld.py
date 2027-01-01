@@ -1,4 +1,5 @@
 """Run on the English overworld with default bindings. Never confirm Save or Quit."""
+import re
 import unittest
 
 from client import request, wait
@@ -683,18 +684,11 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(len(categories["items"]), 12)
         self.assertEqual([row["label"] for row in categories["items"][-3:]],
                          ["Flair Page 1", "Flair Page 2", "Flair Page 3"])
-        changes = request("state")["cues"]["tabChange"]
-        for reverse in (False, True):
-            cursor = request("speech")["next"]
-            self.assertEqual(cycle(1, 1, reverse), categories)
-            line, = request("speech", since=cursor)["lines"]
-            self.assertEqual(line["text"], "Categories, tab 1 of 1, Swords, 1 of 12")
-            self.assertTrue(line["interrupt"])
-        self.assertEqual(request("state")["cues"]["tabChange"], changes)
         equipment = act("ui.activate")
-        cycle(1, 2)
-        cycle(2, 2, reverse=True)
-        self.assertEqual(equipment["tab"], 2)
+        for view in (categories, equipment):
+            self.assertEqual(view["tabCount"], 0)
+            self.assertFalse(any(action.startswith("tab.") for action in view["actions"]))
+        self.assertEqual(equipment["screen"], "overworld.forge.list")
         sword = equipment["items"][0]
         cursor = request("speech")["next"]
         act("buffer.next")
@@ -706,7 +700,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         self.assertEqual(lines[1]["text"], sword["label"] + ", Sword")
         self.assertEqual(lines[2]["text"], sword["label"])
         preview = act("ui.activate")
-        self.assertEqual(preview["tab"], 3)
+        self.assertEqual((preview["tab"], preview["tabName"]), (1, "Current level"))
         rows = preview["items"]
         self.assertEqual(rows[0]["label"], sword["label"] + ", " + sword["value"])
         for index, row in enumerate(rows):
@@ -725,14 +719,38 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                     self.assertTrue(line["text"].startswith("Chill."))
                     act("buffer.down")
                     self.assertTrue(request("speech", since=cursor)["lines"][-1]["text"].startswith("Freeze."))
-        act("ui.first")
-        self.assertEqual(act("tab.previous")["focused"], 0)
-        self.assertEqual(act("tab.3"), preview)
+        self.assertNotIn("new", [row["id"] for row in rows])
         if rows[-1]["id"] == "upgrade":
+            current = request("gui")
+            future = cycle(2, 2)
+            self.assertEqual(future["tabName"], "Next level")
+            level = int(sword["value"].split()[-1])
+            self.assertEqual(future["items"][0]["label"], f"{sword['label']}, Level {level + 1}")
+            # Compare simple percentage stats by name, including newly gained resistances.
+            def stats(items):
+                for row in items:
+                    if row["id"].startswith("attribute"):
+                        match = re.fullmatch(r"([^,]+) (-?\d+)%(.*)", row["label"])
+                        if match:
+                            yield match[1], int(match[2]), match[3]
+
+            before = {}
+            for name, value, suffix in stats(rows):
+                self.assertEqual(suffix, "")
+                before[name] = value
+            for name, value, suffix in stats(future["items"]):
+                delta = value - before.get(name, 0)
+                self.assertEqual(suffix, f" ({delta:+d}%)" if delta else "")
+            self.assertEqual(future["focused"], 0)
+            act("ui.down")
+            self.assertEqual(cycle(1, 2, reverse=True), current)
+            self.assertEqual(act("tab.2")["focused"], 1)
+            self.assertEqual(act("tab.1"), current)
             cost = next(i for i, row in enumerate(rows) if row["id"] == "cost")
-            self.assertEqual(rows[cost]["role"], "text")
+            self.assertEqual(future["items"][-len(rows[cost:]):], rows[cost:])
             for row in rows[cost + 1:-1]:
-                self.assertRegex(row["label"], r" Ã—\d+ \(\d+\)$")
+                self.assertRegex(row["label"], r" × \d+ \(\d+\)$")
+            act("ui.first")
             cursor = request("speech")["next"]
             button = act("ui.last")
             if rows[-1]["disabled"]:
@@ -741,31 +759,26 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 self.assertEqual(len(lines), 2)
                 for line in lines:
                     self.assertTrue(line["text"].startswith("Upgrade button disabled "))
-        previous = request("gui")
-        cycle(1, 3)
-        self.assertEqual(cycle(3, 3, reverse=True), previous)
-        act("tab.1")
-        self.assertEqual(act("ui.activate")["tab"], 2)
-        self.assertEqual(act("ui.activate"), previous)
-        if len(equipment["items"]) > 1:
             act("tab.2")
-            other = act("ui.down")["items"][1]
-            changed = act("ui.activate")
-            self.assertEqual(changed["focused"], 0)
-            self.assertEqual(changed["items"][0]["label"], other["label"] + ", " + other["value"])
-        self.assertEqual(act("tab.1")["focused"], 0)
-        act("ui.last")
-        self.assertEqual(act("ui.activate")["tab"], 2)
-        self.assertEqual(cycle(1, 2)["focused"], 11)
-        cycle(2, 2)
-        self.assertEqual(act("ui.back"), initial)
-        for tab in (1, 2, 3):
-            view = act("overworld.forge")
-            for _ in range(tab - 1):
-                view = act("ui.activate")
-            self.assertEqual(view["tab"], tab)
+        else:
+            self.assertEqual(preview["tabCount"], 1)
+            self.assertEqual(rows[-1]["id"], "complete")
+
+        def escape():
             self.assertEqual(request("key", code=27)["leaked"], [])
-            self.assertEqual(request("gui"), initial)
+            return request("gui")
+
+        self.assertEqual(escape(), equipment)
+        if len(equipment["items"]) > 1:
+            other = act("ui.down")
+            changed = act("ui.activate")
+            self.assertEqual((changed["focused"], changed["tab"]), (0, 1))
+            self.assertEqual(escape(), other)
+        self.assertEqual(escape(), categories)
+        last = act("ui.last")
+        self.assertEqual(act("ui.activate")["screen"], "overworld.forge.list")
+        self.assertEqual(escape(), last)
+        self.assertEqual(escape(), initial)
         self.assertEqual(request("state")["errors"], errors)
 
     def test_stats(self):
@@ -1041,7 +1054,7 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
                 first = view["items"][0]
                 expected = f"Active Party, {first['label']} {first['value']}, 1 of {len(view['items'])}"
             elif name == "Forge":
-                expected = "Forge, Categories, tab 1 of 1, Swords, 1 of 12"
+                expected = "Forge, Categories, Swords, 1 of 12"
             elif name == "Summons":
                 expected = ("Summons, Available summons, tab 1 of 2, Filter picker "
                             f"{view['items'][0]['value']}, 1 of {len(view['items'])}")

@@ -101,7 +101,7 @@ package {
 
         private function amount(value:Number, next:Number, unit:String = "%"):String {
             var delta:Number = next - value;
-            return value + unit + (delta ? (delta > 0 ? "+" : "") + delta + unit : "");
+            return next + unit + (delta ? " (" + (delta > 0 ? "+" : "") + delta + unit + ")" : "");
         }
 
         // Match Equip.getStat's fallback for effects with one value at all levels.
