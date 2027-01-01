@@ -187,7 +187,7 @@ Defeat the new wave of slimes, and see what rewards you earned. You automaticall
 > Note that you rapidly heal outside combat.
 
 #### Boss Battle?
-Notice that there's one enemy simply named "Enemy 2" in this map. There's a surprise there, so the mod doesn't name the enemy. Go interact with it. When you get close, Matt says something about an ambush. Keep going and interact.
+Notice that there's one enemy simply named "Ambush" in this map. There's a surprise there, so the mod doesn't name the enemy. Go interact with it. When you get close, Matt says something about an ambush. Keep going and interact.
 
 As always, Matt's teaching us how to play the game with dialogue. In this case, he's suggesting we scan this new enemy to learn about it. Do so by using "Scan Foes" (there's no resource limit to it; use as many times as you need).
 Turns out this is NoLegs, a cat with no limbs. Investigate its stats. Hmm, it's weak to water, do we have any water moves?
