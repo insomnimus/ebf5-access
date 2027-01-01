@@ -3,12 +3,14 @@ param(
 	[string]$Action = 'reload',
 	[string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Epic Battle Fantasy 5',
 	[switch]$CaptureOnly,
+	[switch]$Steam,
 	[switch]$SkipCompile
 )
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
 $dir = '.tools/dev'
 $compiler = '.tools/package/lib/flex_sdk/lib/mxmlc.jar'
+if ($Steam -and $Action -ne 'start') { throw '-Steam requires start.' }
 if ($Action -eq 'start' -and (Get-Process 'AccessDev', 'Epic Battle Fantasy 5' -ErrorAction SilentlyContinue)) {
 	throw 'Close the existing game before starting the dev host.'
 }
@@ -41,6 +43,9 @@ function Build-Swf($Source, $Name, $Library) {
 		python -B dev/prepare_sounds.py
 		if ($LASTEXITCODE) { throw 'Sound preparation failed' }
 		$flags += "-compiler.source-path+=.tools/dev/generated"
+	} elseif ($Name -eq 'Host') {
+		$path = (Resolve-Path $dir).Path.Replace('\', '/')
+		$flags += "-define=DEV::directory,`"$path`""
 	}
 	java -jar $compiler @flags $Source
 	if ($LASTEXITCODE) { throw "Compilation failed for $Name" }
@@ -82,7 +87,11 @@ if ($Action -eq 'release') {
 }
 Update-Mod
 if ($Action -eq 'reload') { return }
-if (!$SkipCompile) { Build-Swf dev/host/Host.as Host airglobal }
+if (!$SkipCompile -or ($Steam -and (!(Test-Path "$dir/host-root") -or
+	(Get-Content "$dir/host-root" -Raw) -ne $PWD.Path))) {
+	Build-Swf dev/host/Host.as Host airglobal
+	$PWD.Path | Set-Content "$dir/host-root" -NoNewline
+}
 if ($Action -eq 'build') { return }
 if (!$CaptureOnly) {
 
@@ -94,6 +103,47 @@ if (!$CaptureOnly) {
 	Copy-Item speech/target/release/ebf5-speech.exe, speech/target/release/*.dll "$dir/speech/"
 }
 $CaptureOnly.IsPresent.ToString() | Set-Content "$dir/capture-only" -NoNewline
+if ($Steam) {
+	$install = Join-Path $Game 'ebf5-access'
+	$mod = Join-Path $install 'AccessMod.swf'
+	$backup = "$mod.before-dev"
+	if (!(Test-Path "$install/installed.json") -or !(Test-Path $mod)) {
+		throw 'Install the EBF5 Access release in Steam first. -Steam uses its patched wrapper.'
+	}
+	$installed = Get-Content "$install/installed.json" -Raw | ConvertFrom-Json
+	foreach ($name in 'wrapper.swf', 'Epic Battle Fantasy 5.swf') {
+		if ((Get-FileHash -LiteralPath "$Game/$name").Hash -ne $installed.$name.installed) {
+			throw "Unexpected $name. Check the EBF5 Access installation before using -Steam."
+		}
+	}
+	# The viewport loads the host once. All subsequent generations come from .tools/dev.
+	$hostFile = (Resolve-Path "$dir/Host.swf").Path
+	$hostHash = (Get-FileHash $hostFile).Hash
+	$staged = "$mod.dev-new"
+	# Reserve the staging name before checking the backup so two starts cannot overwrite it.
+	[IO.File]::Copy($hostFile, $staged)
+	if (Test-Path $backup) {
+		[IO.File]::Delete($staged)
+		throw "Another start is pending or was interrupted. Check $backup before retrying."
+	}
+	try {
+		[IO.File]::Replace($staged, $mod, $backup)
+		Start-Process -FilePath 'steam://rungameid/432350'
+		$status = python dev/client.py wait ready --timeout 60
+		if ($LASTEXITCODE -or !($status | ConvertFrom-Json).steam) {
+			throw 'Steam host did not start. Check Steam, python dev/client.py log and port 48551.'
+		}
+	} finally {
+		if (Test-Path $backup) {
+			if ((Get-FileHash $mod).Hash -ne $hostHash) {
+				throw "Installed mod changed during startup. Preserved original at $backup."
+			}
+			[IO.File]::Move($backup, $mod, $true)
+		}
+	}
+	$status
+	return
+}
 New-Item -ItemType Directory -Force "$dir/META-INF/AIR" | Out-Null
 Copy-Item dev/application.xml "$dir/META-INF/AIR/application.xml"
 Copy-Item "$Game/Epic Battle Fantasy 5.exe" "$dir/AccessDev.exe"

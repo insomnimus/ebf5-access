@@ -12,9 +12,12 @@ package {
         private var record:Function;
         private var captureOnly:Boolean;
 
-        public function Speech(log:Function, silent:Boolean) {
+        private var directory:File;
+
+        public function Speech(log:Function, silent:Boolean, directory:File) {
             record = log;
             captureOnly = silent;
+            this.directory = directory;
         }
 
         public function get mode():String {
@@ -24,7 +27,7 @@ package {
 
         private function start():void {
             var info:NativeProcessStartupInfo = new NativeProcessStartupInfo();
-            info.executable = File.applicationDirectory.resolvePath("speech/ebf5-speech.exe");
+            info.executable = directory.resolvePath("speech/ebf5-speech.exe");
             info.workingDirectory = info.executable.parent;
             helper = new NativeProcess();
             helper.addEventListener(ProgressEvent.STANDARD_ERROR_DATA, stderr);

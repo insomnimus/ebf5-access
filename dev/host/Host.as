@@ -9,7 +9,9 @@ package {
 
     [SWF(width="1000", height="560", frameRate="30", backgroundColor="#000000")]
     public class Host extends Sprite {
-        private var game:Loader = new Loader();
+        private var game:Loader;
+        private var directory:File = File.applicationDirectory;
+        private var steam:Boolean;
         private var active:Loader;
         private var pending:Loader;
         private var generation:int;
@@ -20,16 +22,31 @@ package {
         private var speech:Speech;
 
         public function Host() {
-            speech = new Speech(record, fileBytes("capture-only").toString() == "True");
-            NativeApplication.nativeApplication.addEventListener(Event.EXITING, cleanup);
+            // The Steam viewport loads this SWF off-stage and calls start itself.
+            if (!stage) return;
+            game = new Loader();
+            initialize();
             stage.nativeWindow.addEventListener(Event.CLOSE, shutdown);
             game.contentLoaderInfo.addEventListener(Event.UNLOAD, shutdown);
-            loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, error);
-            game.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, error);
             game.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, error);
             game.contentLoaderInfo.addEventListener(Event.INIT, ready);
             addChild(game);
             game.load(new URLRequest("app:/Game.swf"), new LoaderContext(false, new ApplicationDomain()));
+        }
+
+        public function start(rootClip:MovieClip, gameDomain:ApplicationDomain, logFn:Function, speak:Function):void {
+            steam = true;
+            directory = new File(DEV::directory);
+            game = rootClip.loaderInfo.loader;
+            initialize();
+            ready(null);
+        }
+
+        private function initialize():void {
+            speech = new Speech(record, fileBytes("capture-only").toString() == "True", directory);
+            NativeApplication.nativeApplication.addEventListener(Event.EXITING, cleanup);
+            loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, error);
+            game.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, error);
         }
 
         private function cleanup(e:Event = null):void {
@@ -47,7 +64,7 @@ package {
         private function fileBytes(name:String):ByteArray {
             var stream:FileStream = new FileStream();
             var data:ByteArray = new ByteArray();
-            stream.open(File.applicationDirectory.resolvePath(name), FileMode.READ);
+            stream.open(directory.resolvePath(name), FileMode.READ);
             try { stream.readBytes(data); } finally { stream.close(); }
             return data;
         }
@@ -86,7 +103,7 @@ package {
         private function command(req:Object, reply:Function):void {
             switch (req.cmd) {
                 case "status":
-                    reply({generation:generation, loading:pending != null, game:gameRoot != null, uptime:getTimer(), speech:speech.mode});
+                    reply({generation:generation, loading:pending != null, game:gameRoot != null, uptime:getTimer(), speech:speech.mode, steam:steam});
                     return;
                 case "screenshot": reply(screenshot()); return;
                 case "speech": reply(speech.read(req.since == null ? 0 : Number(req.since))); return;
@@ -97,6 +114,7 @@ package {
                     return;
                 case "log": reply(log); return;
                 case "quit":
+                    if (steam) throw new Error("Close the game normally to let the Steam wrapper finish saving.");
                     reply({closing:true});
                     setTimeout(shutdown, 150);
                     return;

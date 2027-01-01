@@ -12,6 +12,16 @@ python dev/client.py log
 
 The launcher copies the installed runtime and launcher to ignored `.tools/dev`, prepares an instrumented Game.swf there and waits for the first mod generation. Never distribute that directory. Close the Steam game first and keep it closed during development. The game probes the original wrapper through LocalConnection. With the wrapper absent, two initial status errors are normal and the game switches to its standalone save behavior. This host has its own AIR app ID. Test Steam integration and .meow saves separately.
 
+## Steam development
+
+Leave the EBF5 Access release installed. With the game closed, run `./start.ps1 -Steam -Compile` from the repository root. Omit `-Compile` to reuse the last build. Use `./reload.ps1 -Compile`, `./reload.ps1` or `./dev/dev.ps1 watch` as usual. Check for `"steam": true` in `python dev/client.py status`. Close the game normally. The dev server rejects `quit` in this mode.
+
+Steam handles launch and achievements. This session uses real saves, installed settings, labels, macros and factory data. Use the isolated host for automation. Adding `-CaptureOnly` only silences speech. Changes to instrumentation require an updated installed release.
+
+The script checks both installed SWFs against the installer record and temporarily replaces `ebf5-access/AccessMod.swf` with the dev host. After startup or timeout it restores the installed mod. The running host reads the mod and speech helper from this checkout's `.tools/dev`. Normal Steam launches and release builds stay independent of the dev server.
+
+If PowerShell is killed during startup, close the game and check the installation's `ebf5-access` folder. If `AccessMod.swf` still matches `.tools/dev/Host.swf`, restore `AccessMod.swf.before-dev` over it. Remove any leftover `AccessMod.swf.dev-new` before retrying.
+
 ## Game instrumentation
 
 When the release is installed, both `start.ps1` and `dev/dev.ps1 start` use the original game SWF from `ebf5-access/originals` in the Steam folder. Without that backup they use the game SWF in the installation root. Both paths require the supported original hash. Only the copy under `.tools/dev` is instrumented.

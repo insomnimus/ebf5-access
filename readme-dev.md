@@ -25,8 +25,11 @@ After [development setup](dev/README.md), close the Steam game and run these com
 | --- | --- |
 | `./start.ps1 -Compile` | Build the host and mod, then launch the game. Use this on the first run. |
 | `./start.ps1` | Launch the game with the last compiled host and mod. |
+| `./start.ps1 -Steam` | Launch through Steam with hot reload and real saves. Requires the installed release. Add `-Compile` to build first. |
 | `./reload.ps1 -Compile` | Rebuild the mod and load it into the running game. |
 | `./reload.ps1` | Reload the last compiled mod into the running game. |
+
+Both reload commands work in Steam. Close the game normally when finished. See [Steam development](dev/README.md#steam-development) for installation and recovery details.
 
 ## Sound cues
 
