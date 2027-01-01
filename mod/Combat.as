@@ -64,8 +64,8 @@ package {
                 reset();
             }
             if (!hud) return;
-            var gear:Boolean = hud.currentMenu == "equip" || hud.currentMenu == "equip2";
-            if (!state.commandsVisible || hud.setsMenu.visible ||
+            var gear:Boolean = hud.currentMenu == "equip" || hud.currentMenu == "equip2" || hud.setsMenu.visible;
+            if (!state.commandsVisible ||
                 (!gear && COMMANDS.indexOf(hud.currentMenu) < 0)) {
                 if (active) reset();
                 return;

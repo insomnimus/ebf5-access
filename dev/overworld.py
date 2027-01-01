@@ -637,7 +637,18 @@ class OverworldTest(OptionsChecks, unittest.TestCase):
         view = request("input", action="ui.activate")
         self.assertEqual(view["items"][0]["label"], selector["items"][-1]["label"])
         self.assertEqual([row["id"] for row in view["items"]],
-                         ["name", "weapon", "hat", "armor", "flair1", "flair2", "flair3"])
+                         ["name", "weapon", "hat", "armor", "flair1", "flair2", "flair3",
+                          "savePreset", "presets"])
+        for action, button in (("ui.last", "presets"), ("ui.up", "savePreset")):
+            parent = request("input", action=action)
+            self.assertEqual(parent["items"][parent["focused"]]["id"], button)
+            presets = request("input", action="ui.activate")
+            self.assertEqual(presets["screen"], "overworld.equips." + button)
+            self.assertEqual(len(presets["items"]), 6)
+            self.assertEqual("ui.remove" in presets["actions"], button == "presets")
+            self.assertEqual(request("input", action="ui.last")["focused"], 5)
+            self.assertEqual(request("input", action="ui.back"), parent)
+        request("input", action="ui.first")
         for slot in range(1, 7):
             parent = request("input", action="ui.down")
             self.assertEqual(parent["focused"], slot)

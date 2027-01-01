@@ -100,7 +100,7 @@ Press **W** to hear the current wave or **Shift+W** to hear the weather name and
 
 **Item** lists battle items you own and can select under the current challenge rules. Each entry announces the name, quantity, type, description and list position. Use **Ctrl+Down** to review the tooltip. Press **Enter** to aim, **Left** and **Right** to browse eligible targets, then **Enter** to use the item or **Escape** to return to it without spending it.
 
-**Equip** opens the current character’s [equipment slots](#equips). Use Up and Down to browse, Enter to choose replacements and Delete to remove a flair. Comparisons include pending changes. Escape backs out of a replacement list or discards pending changes from the slot list. Press End and then Enter on Confirm to spend one action applying all changes. Presets are unsupported.
+**Equip** opens the current character’s [equipment slots](#equips). Use Up and Down to browse, Enter to choose replacements and Delete to remove a flair. **Load Preset**, just above Confirm, replaces pending changes with a saved set. You can review or adjust it before confirming. Comparisons include pending changes. Escape backs out of a list or discards pending changes from the slot list. Press End and then Enter on Confirm to spend one action applying all changes.
 
 Use **Ctrl+Down** and **Ctrl+Up** to read buffer lines and **Ctrl+Right** and **Ctrl+Left** to change buffers. Line navigation wraps in both directions in all buffers. Press **Ctrl+F** to search the bottom lane or an open move list. Rebind combat controls, including search, under **Alt+F10 → Key Bindings → Combat**.
 
@@ -313,7 +313,11 @@ Press **Enter** on an empty extra slot to browse candidates, then **Enter** to e
 
 Press **Ctrl+E**, choose a character and press Enter. The character’s name comes first, followed by weapon, hat, armor and three flair slots. Press Enter on a slot to browse available replacements. Use **Ctrl+Left/Right** to switch between the highlighted item, current item and the game’s stat changes. **Ctrl+Up/Down** reads lines in each buffer. The comparison covers the seven character stats. Check each item’s buffer for resistances and effects.
 
-Press Enter to equip or Escape to cancel. From the slot list, Escape closes Equips and returns to the overworld. **Delete** removes the current flair from the slot or while browsing replacements. Weapons, hats and armor are required. You can rebind Remove / unequip item under menu hotkeys. Equipment presets are unsupported.
+Press Enter to equip or Escape to cancel. From the slot list, Escape closes Equips and returns to the overworld. **Delete** removes the current flair from the slot or while browsing replacements. Weapons, hats and armor are required. You can rebind Remove / unequip item under menu hotkeys.
+
+**Save Preset** opens six slots for the selected character. Press Enter to save the current gear, overwriting that slot immediately. In **Presets**, Enter equips the saved set and Delete clears the slot immediately. Saving, loading or pressing Escape returns focus to the button that opened the list. Deleting a preset keeps the list open.
+
+Occupied slots read the weapon, hat, armor and three flairs in order. Use the buffers to review combined stat bonuses and individual equipment tooltips. In both the overworld and combat, if another character wears any saved piece, you hear every conflicting item and its wearer. Your equipment and any pending changes stay intact.
 
 ### Forge
 

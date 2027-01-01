@@ -104,6 +104,8 @@ package {
                     if (skillPicker) return "skills/list/equip";
                     if (hud.skillsMenu.visible) return !skillDetail ? "skills/list" : "skills/list/detail";
                     break;
+                case "sets":
+                    return "equips/list/presets";
                 case "equips":
                     if (hud.equipList.visible || hud.equipList2.visible) return "equips/list/equip";
                     if (hud.equipsMenu.visible) return "equips/list";
