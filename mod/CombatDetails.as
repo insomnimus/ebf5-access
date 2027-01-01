@@ -54,8 +54,9 @@ package {
             var slot:int = battle.foes.indexOf(unit);
             var label:String = slot >= 0 && battle.menu && battle.menu.foeBars ?
                 battle.menu.foeBars["nameBox" + slot].text : "";
-            // Death clears the bar before a final attack. An explicit unknown still means hidden.
-            if (!label && unit.dead && !unit.status[status.SHROUD] &&
+            // Death clears the bar. Chibi Knight briefly resets dead at zero HP
+            // before surrendering. An explicit unknown still means hidden.
+            if (!label && (unit.dead || unit.realHP <= 0) && !unit.status[status.SHROUD] &&
                 (foes.isScanned(unit) || debug.bestiary || options.autoScan))
                 return unit.fname;
             return label == strings.getMenusFile().unknown ? "" : label;
