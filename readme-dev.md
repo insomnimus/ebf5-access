@@ -303,7 +303,7 @@ Press **Ctrl+S**, choose a character and press **Enter**. Switch between Base sk
 
 Use **Up/Down** to move one item at a time. Learned skills come first. Within each group, skills follow the original layout from top to bottom and left to right within each row. **Home** and **End** jump to the first and last slots. **Ctrl+Left/Right** selects the current or next level buffer. Read its lines with **Ctrl+Up/Down**. Unlearned skills preview their starting stats. Limit breaks include the character's limit gauge.
 
-Press **Enter** on a skill to inspect it. Use **Up/Down** to review details and **Tab** to compare levels. The next level shows signed changes in parentheses. Unlearned skills only show the next level. Maxed skills only show the current level. The second row offers Learn or Upgrade when available and announces the AP cost and balance. Press **Enter** on that button to spend AP.
+Press **Enter** on a skill to inspect it. Use **Up/Down** to review details and **Tab** to compare levels. The next level shows signed changes in parentheses. Unlearned skills only show the next level. Maxed skills only show the current level. The second row offers Learn or Upgrade when available and announces the AP cost and balance. Press **Enter** on that button to spend AP. The skill stays open on its updated current level. Focus moves to the next Upgrade button or the max-level message.
 
 On either level tab, use **Ctrl+Down** on a status or buff to hear its explanation. For example, Temper grants Brave and increases Attack. Each effect has its own help. Type, element and limit gauge rows also offer help where available.
 

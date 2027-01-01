@@ -28,6 +28,7 @@ package {
         private var tab:int;
         private var names:Array;
         private var detailPositions:Array;
+        private var purchased:Object;
         private var help:Object;
 
         public function SkillsPage(domain:ApplicationDomain, language:Localization, announce:Function,
@@ -49,7 +50,7 @@ package {
             if (!next) {
                 if (hud) buffers.clear();
                 hud = null;
-                player = selected = picker = null;
+                player = selected = picker = purchased = null;
                 icons = groups = rows = entries = null;
                 help = null;
                 character = 0;
@@ -58,7 +59,9 @@ package {
             var who:Object = state.mapPath != "skills" ? next.prevPlayer : null;
             var skill:Object = who && state.skillDetail ? next.skillsMenu.display1.data : null;
             var list:Object = state.skillPicker;
-            var changed:Boolean = next != hud || who != player || skill != selected || list != picker || icons != gui.activeIcons;
+            var upgraded:Boolean = purchased != null && skill == purchased && who == player;
+            purchased = null;
+            var changed:Boolean = upgraded || next != hud || who != player || skill != selected || list != picker || icons != gui.activeIcons;
             if (!changed && !restore) return;
             var opening:Boolean = !hud;
             hud = next;
@@ -87,8 +90,8 @@ package {
                 names = [];
                 if (selected.level) names.push(locale.text("currentLevel"));
                 if (details.nextSpell(selected)) names.push(locale.text("nextLevel"));
-                if (changed) detailPositions = [0,0,0];
-                show(changed ? 1 : previousTab);
+                if (changed) detailPositions = [0, upgraded ? 1 : 0, 0];
+                show(changed ? 1 : previousTab, upgraded);
             } else if (picker) {
                 group = picker == hud.skillEquip1 ? 2 : 4;
                 slots[group] = hud.skillPosition;
@@ -114,7 +117,7 @@ package {
             }
         }
 
-        private function show(number:int):void {
+        private function show(number:int, upgraded:Boolean = false):void {
             if (number < 1 || number > names.length) return;
             if (tab && tab != number) sounds.play("tabChange");
             tab = number;
@@ -130,7 +133,9 @@ package {
                 for (var i:int = 0; i < entries.length; i++)
                     if (entries[i].param2 === slots[group]) index = i;
             }
-            focus(Tabs.label(locale, names[tab - 1], tab, names.length) + ", ");
+            var prefix:String = Tabs.label(locale, names[tab - 1], tab, names.length) + ", ";
+            if (upgraded) prefix += rows[0].label + ", ";
+            focus(prefix);
         }
 
         private function skillOrder(a:Object, b:Object):Number {
@@ -210,7 +215,18 @@ package {
             if (row.disabled) MenuDriver.announceItem(locale, speak, rows, index);
             else if (!player) hud.selectPlayer(row.number);
             else if (entries) MenuDriver.click(entries[index]);
-            else if (row.id == "learn" || row.id == "upgrade") hud.learnSkill();
+            else if (row.id == "learn" || row.id == "upgrade") {
+                // The native purchase returns to the list and may promote the skill to a new spell.
+                var spell:Object = hud.selectedSkill;
+                var level:int = spell.level;
+                hud.learnSkill();
+                if (spell.level > level) {
+                    // selectSkill reads the slot from temp, normally set by the icon click.
+                    spell.temp = slots[group];
+                    hud.selectSkill(spell);
+                    purchased = spell;
+                }
+            }
             else if (row.id == "remove") hud.forgetSkill();
             else MenuDriver.announceItem(locale, speak, rows, index);
         }
