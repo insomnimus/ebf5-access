@@ -1,0 +1,36 @@
+name "Reach the Mystic Woods treetop chest"
+description "Pushes the blocks aside and leaves you facing the eastern chest."
+map 75
+
+assert-on push0 16,7 "Leave and re-enter the map to reset the blocks."
+assert-on push1 16,6 "Leave and re-enter the map to reset the blocks."
+assert-on push2 17,6 "Leave and re-enter the map to reset the blocks."
+assert-on push3 18,6 "Leave and re-enter the map to reset the blocks."
+assert-on push4 15,8 "Leave and re-enter the map to reset the blocks."
+assert (walkable 17,5) "Clear a path to the north side of the blocks first."
+
+start
+move 17,5
+turn south
+activate
+assert-on push2 17,7
+
+move 17,6
+turn west
+activate
+assert-on push1 15,6
+
+move 16,6
+turn south
+activate
+assert-on push0 16,8
+
+move 16,7
+turn east
+activate
+assert-on push2 18,7
+
+move 17,7
+turn south
+speak -q "Block puzzle solved. Facing the chest."
+end
