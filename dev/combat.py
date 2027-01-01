@@ -27,7 +27,7 @@ class CombatTest(unittest.TestCase):
         middle = self.key(38)
         self.assertEqual(middle["screen"], "combat.middle")
         self.assertEqual(len(middle["items"]), 3)
-        self.assertIn("Matt,", self.focused(self.action("first"))["label"])
+        self.assertRegex(self.focused(self.action("first"))["label"], r"^Matt \d+/\d+,")
         start = request("speech", since=0)["next"]
         for modifiers in ({}, {"shift": True}, {"alt": True}, {"alt": True, "shift": True}):
             self.key(53, **modifiers)  # Empty fifth slot must stay silent.
@@ -36,11 +36,11 @@ class CombatTest(unittest.TestCase):
         lines = request("speech", since=start)["lines"]
         self.assertEqual(len(lines), 4)
         self.assertTrue(all(line["interrupt"] for line in lines))
-        name, hp, _ = middle["items"][1]["label"].rsplit(", ", 2)
+        name, hp = middle["items"][1]["label"].split(", ", 1)[0].rsplit(" ", 1)
         self.assertEqual(lines[0]["text"], f"{name} {hp} HP")
         self.assertRegex(lines[1]["text"], r"^Matt \d+/\d+ HP, LIMIT \d+%$")
         for line, unit in zip(lines[2:], (name, "Matt")):
-            self.assertTrue(line["text"].startswith(unit + ", "))
+            self.assertTrue(line["text"].startswith(unit + " "))
             self.assertNotIn(": ", line["text"])
         start = request("speech", since=0)["next"]
         for action in ("up", "up", "down", "down"):
@@ -61,7 +61,7 @@ class CombatTest(unittest.TestCase):
         self.assertTrue(lines[1]["text"].startswith("HP "))
         self.assertEqual(lines[2]["text"], "Stats")
         if enemy.startswith("Unknown Enemy"):
-            self.assertRegex(enemy, r"^Unknown Enemy #\d+,")
+            self.assertRegex(enemy, r"^Unknown Enemy #\d+ ")
             self.assertEqual(lines[3]["text"], "Unavailable")
         else:
             self.assertTrue(lines[3]["text"].startswith("Level "))
@@ -98,6 +98,7 @@ class CombatTest(unittest.TestCase):
         targets = self.action("activate")
         self.assertEqual(targets["screen"], "combat.target")
         self.assertEqual(len(targets["items"]), 2)
+        self.assertEqual(targets["items"][0]["label"], enemy)
         self.assertNotIn("combat.up", targets["actions"])
         self.assertEqual(self.key(38)["focused"], 0)
         self.assertEqual(self.key(39)["focused"], 1)

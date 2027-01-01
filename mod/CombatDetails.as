@@ -108,7 +108,7 @@ package {
                 if (unit.isPlayer && !hidden) label += ", " + limit(unit);
                 return label;
             }
-            var lines:Array = [label];
+            var lines:Array = [];
             if (!hidden) addModifiers(lines, unit);
             if (backup) {
                 // Standby members have no StatusDisplay.
@@ -117,8 +117,8 @@ package {
                     if (unit.status[key] > 0) lines.push(effect(key, false) + " " + unit.status[key]);
                 }
             } else addConditions(lines, unit.statusDisplay, false);
-            if (lines.length == 1) lines.push(locale.text(hidden ? "combat.unavailable" : "combat.noConditions"));
-            return lines.join(", ");
+            if (!lines.length) lines.push(locale.text(hidden ? "combat.unavailable" : "combat.noConditions"));
+            return label + " " + lines.join(", ");
         }
 
         private function limit(unit:Object):String {
@@ -229,7 +229,7 @@ package {
                 groups.push(lines.join(", "));
             }
             var result:String = groups.length ? groups.join("; ") : locale.text("combat.noMatches");
-            return name(unit) + ", " + result;
+            return name(unit) + " " + result;
         }
 
         public function moveLabel(move:Object, disabled:Boolean):String {

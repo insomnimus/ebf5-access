@@ -159,7 +159,7 @@ package {
             var group:Array = unit.isPlayer ? battle.players : battle.foes;
             var members:Array = roster(group);
             var position:int = members.indexOf(unit);
-            var label:String = details.name(unit) + ", " + details.hp(unit);
+            var label:String = details.name(unit) + " " + details.hp(unit);
             // The bomb's countdown bubble is visible independently of Scan Foe.
             if (!unit.isPlayer && unit.graphic && "countdown" in unit.graphic)
                 label += ", " + locale.format("combat.countdown", String(unit.graphic.countdown));
