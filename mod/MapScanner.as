@@ -398,9 +398,11 @@ package {
             var icons:Array = options.altFoes && mapData.battleIconsAlt ? mapData.battleIconsAlt : mapData.battleIcons;
             if (icons && ref && /^foe\d+$/.test(ref.name) && ref.holder) {
                 var slot:int = int(ref.name.substring(3));
-                var known:Boolean = defeated ? !maps.foeJumps[slot] : ref.visible && ref.i && ref.holder.visible;
-                var icon:Class = known ? icons[slot] as Class : null;
-                if (icon) return locale.foeName(icon);
+                if (defeated && maps.foeJumps[slot]) return locale.text("tile.ambush");
+                if (defeated || (ref.visible && ref.i && ref.holder.visible)) {
+                    if (icons[slot] === "mimic") return locale.text("tile.mimic");
+                    if (icons[slot] is Class) return locale.foeName(icons[slot]);
+                }
             }
             return locale.text("tile.foe");
         }
@@ -519,7 +521,7 @@ package {
                 if (!maps.foeJumps[n]) continue;
                 ref = map.getChildByName("foe" + n);
                 if (ref && ref.i && !maps.outOfGrid(ref.X, ref.Y) && cells[ref.Y * width + ref.X] != 33)
-                    add(3, ref, ref.X, ref.Y, locale.text("tile.foe"), false);
+                    add(3, ref, ref.X, ref.Y, locale.text("tile.ambush"), false);
             }
             // Both push spaces and goals use tile 4. Only goals register in blockPuzzle.
             var marks:Object = {};
