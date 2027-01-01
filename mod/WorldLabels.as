@@ -15,13 +15,11 @@ package {
         };
 
         private var locale:Localization;
-        private var items:Object;
         private var maps:Object;
         private var config:ModConfig;
 
         public function WorldLabels(domain:ApplicationDomain, language:Localization, settings:ModConfig) {
             locale = language;
-            items = domain.getDefinition("Items");
             maps = domain.getDefinition("Maps");
             config = settings;
         }
@@ -92,9 +90,7 @@ package {
         public function describe(value:int, name:String, ref:Object = null):String {
             if (value == 9 && ref && ref.item && ref.item.name)
                 return name + " (" + ref.item.name + ")";
-            if (value != 26) return name;
-            var ladder:Object = items.stepladder;
-            return locale.format(ladder.quantity ? "gap.use" : "gap.requires", name, ladder.name);
+            return name;
         }
     }
 }
