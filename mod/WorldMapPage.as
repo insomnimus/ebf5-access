@@ -96,7 +96,7 @@ package {
                 var star:Object = i < 33 ? menu["star" + i] : menu["newstar" + (i - 33)];
                 var npc:Object = npcs.questList[i < 33 ? i : i + 5];
                 if (!npc.flag || !npc.flag2 || (readyOnly && !star.visible)) continue;
-                result.push({ref:npc, cell:cellAt(star.x, star.y), name:scanner.worldLabels.quest(npc).name});
+                result.push({ref:npc, cell:cellAt(star.x, star.y), name:scanner.quest(npc).name});
             }
             return result;
         }

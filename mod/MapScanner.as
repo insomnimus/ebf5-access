@@ -16,7 +16,27 @@ package {
         private var locale:Localization;
         private var labels:WorldLabels;
 
-        public function get worldLabels():WorldLabels { return labels; }
+        // MapData.initNPC assigns these map numbers and timeline slots. Quest
+        // records retain only a localized region, which may span several maps.
+        private static const QUEST_SLOTS:Object = {
+            bessie:[25,1], molly:[25,0], mungus:[35,3], indy:[31,0], osho:[38,3],
+            wohehiv:[32,0], moody:[28,0], jorma:[45,0], erika:[47,0], aniki:[96,0],
+            rebel:[57,0], xavi:[57,1], akira:[56,2], kiev:[323,0], jerry:[21,0],
+            pablo:[63,0], randy:[65,0], lenk:[68,1], izumi:[71,0], rami:[85,0],
+            angela:[180,0], goth:[77,0], weeb:[60,0], maya:[98,0], fizz:[61,0],
+            king:[105,0], gina:[89,0], shione:[185,1], jessica:[185,2], kirsan:[92,0],
+            maka:[114,0], albrecht:[116,1], roku:[116,0], wakizashi:[123,0], canela:[113,0],
+            sam:[126,0], sparky:[126,1], amy:[17,1], bunni:[17,0], jack:[17,3],
+            sally:[17,2], lunar:[17,7]
+        };
+
+        public function quest(npc:Object):Object {
+            var slot:Array = QUEST_SLOTS[npc.nameID];
+            var name:String = Localization.npcName(npc.name);
+            if (!slot) return {name:name, location:npc.location};
+            var key:String = WorldLabels.mapKey(slot[0]);
+            return {name:labels.resolve(key + ":npc" + slot[1], name), location:destinationName(slot[0], npc.location)};
+        }
         private var cursorItems:Object = {};
         private var itemLabels:Object = {};
         private var speak:Function;

@@ -45,7 +45,7 @@ package {
                                   domain:ApplicationDomain, cues:InterfaceSounds, buffers:ItemBuffers) {
             shop = new ShopPage(domain, language, announce, cues, buffers);
             treasure = new TreasurePage(language, announce, cues, buffers);
-            info = new InfoPage(domain, language, announce, cues, buffers, reader.worldLabels);
+            info = new InfoPage(domain, language, announce, cues, buffers, reader);
             inventory = new ItemsPage(domain, language, announce, cues, buffers);
             stats = new StatsPage(domain, language, announce, cues, buffers);
             skills = new SkillsPage(domain, language, announce, cues, buffers);

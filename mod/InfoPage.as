@@ -29,11 +29,11 @@ package {
         private var foeIndex:int;
         private var page:int;
         private var entries:Array;
-        private var labels:WorldLabels;
+        private var scanner:MapScanner;
 
         public function InfoPage(game:ApplicationDomain, language:Localization, announce:Function,
-                                 cues:InterfaceSounds, reader:ItemBuffers, registry:WorldLabels) {
-            labels = registry;
+                                 cues:InterfaceSounds, reader:ItemBuffers, maps:MapScanner) {
+            scanner = maps;
             domain = game;
             locale = language;
             speak = announce;
@@ -125,7 +125,7 @@ package {
 
         private function addQuests(group:Array, status:String = ""):void {
             for each (var npc:Object in group) {
-                var names:Object = labels.quest(npc);
+                var names:Object = scanner.quest(npc);
                 var value:String = names.location + (status ? ", " + status : "");
                 add(npc.nameID, names.name, value, npc);
             }
